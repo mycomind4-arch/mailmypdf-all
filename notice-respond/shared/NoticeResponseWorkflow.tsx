@@ -18,6 +18,7 @@ import {
   completedNoticeResponseSteps,
   createHttpWorkflowMatterClient,
   getNoticeResponseWorkflowProfile,
+  getWorkflowAccessToken,
   type NoticeResponseStepId,
   type NoticeResponseWorkflowProfile,
   type WorkflowMailingAddress,
@@ -54,7 +55,10 @@ const EMPTY_ADDRESS: WorkflowMailingAddress = {
   postal: "",
 };
 
-const client = createHttpWorkflowMatterClient({ basePath: "/api/workflow-runtime" });
+const client = createHttpWorkflowMatterClient({
+  basePath: "/api/workflow-runtime",
+  getAccessToken: getWorkflowAccessToken,
+});
 
 function addressReady(value: WorkflowMailingAddress): boolean {
   return Boolean(

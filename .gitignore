@@ -1,4 +1,7 @@
 node_modules
+
+# Local credential document; never commit secrets.
+credentials.rtfd/
 dist
 dist-test
 .output

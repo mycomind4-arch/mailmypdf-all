@@ -179,9 +179,25 @@ const WORKFLOW_DEFINITIONS: readonly CaseWorkflowDefinition[] = [
   ...Object.values(NOTICE_WORKFLOW_DEFINITIONS),
 ];
 
+// "notice-response" is this module's original vertical id for the embedded
+// /notice/$ case UI. The canonical new-architecture vertical id for the same
+// IRS notice workflows (packages/workflows domain pack, notice-respond/) is
+// "notice-respond" — a one-letter rename that happened elsewhere and was
+// never mirrored here. Both ids identify the same workflow family, so treat
+// them as interchangeable rather than picking one and breaking the other.
+const NOTICE_VERTICAL_ALIASES = new Set(["notice-response", "notice-respond"]);
+
+function verticalIdsMatch(definitionVerticalId: string, requestedVerticalId: string): boolean {
+  if (definitionVerticalId === requestedVerticalId) return true;
+  return (
+    NOTICE_VERTICAL_ALIASES.has(definitionVerticalId) &&
+    NOTICE_VERTICAL_ALIASES.has(requestedVerticalId)
+  );
+}
+
 export function resolveCaseWorkflow(workflowId: string, verticalId: string): CaseWorkflowDefinition {
   const workflow = WORKFLOW_DEFINITIONS.find(
-    (candidate) => candidate.id === workflowId && candidate.verticalId === verticalId,
+    (candidate) => candidate.id === workflowId && verticalIdsMatch(candidate.verticalId, verticalId),
   );
   if (workflow) return workflow;
   throw new CaseError("This workflow does not yet have an enabled case runtime.");

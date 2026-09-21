@@ -13,6 +13,7 @@
     "build:shared": "pnpm --filter @mailmypdf/core build && pnpm --filter @mailmypdf/documents build && pnpm --filter @mailmypdf/intelligence build && pnpm --filter @mailmypdf/workflows build && pnpm --filter @mailmypdf/workflow-ui build && pnpm --filter @mailmypdf/step-workflow build"
   },
   "dependencies": {
+    "@mailmypdf/design-system": "workspace:*",
     "@mailmypdf/dev-agent-swarm": "workspace:*",
     "@mailmypdf/fulfillment": "workspace:*",
     "@mailmypdf/intelligence": "workspace:*",

@@ -37,16 +37,26 @@ export interface StoredAnalysis {
   createdAt: string;
 }
 
+export interface NoticeAnalysisModelResult {
+  documentId: string;
+  model: string;
+  result: NoticeAnalysis;
+}
+
 /**
- * Analyses the case's subject notice and records the conclusion.
+ * Reads the case's subject notice and asks the model for a conclusion,
+ * without persisting anything. Split out of analyseSubjectNotice so the
+ * generic workflow-runtime host (packages/workflows) can persist through its
+ * own store step (which owns version numbering) while still disclosing and
+ * interpreting the document exactly once, through this one code path.
  *
  * Fails closed if the notice has not cleared malware scanning — the gateway
  * refuses to read it, so there is no path that analyses unscanned content.
  */
-export async function analyseSubjectNotice(
+export async function runNoticeAnalysisModel(
   caseId: string,
   context: AuthenticatedUserContext,
-): Promise<StoredAnalysis> {
+): Promise<NoticeAnalysisModelResult> {
   const workflowCase = await loadCase(caseId, context);
   const workflow = resolveCaseWorkflow(workflowCase.workflow_id, workflowCase.vertical_id);
 
@@ -78,10 +88,21 @@ export async function analyseSubjectNotice(
 
   const result = validateNoticeAnalysis(parseJsonResponse<unknown>(text));
 
+  return { documentId: notice.document_id, model, result };
+}
+
+/** Records a previously-computed analysis conclusion. See runNoticeAnalysisModel. */
+export async function persistCaseAnalysis(
+  caseId: string,
+  documentId: string,
+  model: string,
+  result: NoticeAnalysis,
+  context: AuthenticatedUserContext,
+): Promise<StoredAnalysis> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.rpc("record_case_analysis", {
     p_case_id: caseId,
-    p_document_id: notice.document_id,
+    p_document_id: documentId,
     p_model: model,
     p_result: result as unknown as never,
   });
@@ -92,11 +113,24 @@ export async function analyseSubjectNotice(
 
   return {
     version: stored.version,
-    documentId: notice.document_id,
+    documentId,
     model,
     result,
     createdAt: stored.created_at,
   };
+}
+
+/**
+ * Analyses the case's subject notice and records the conclusion in one step.
+ * Used by the v2 case routes; the generic workflow-runtime host instead calls
+ * runNoticeAnalysisModel and persistCaseAnalysis separately.
+ */
+export async function analyseSubjectNotice(
+  caseId: string,
+  context: AuthenticatedUserContext,
+): Promise<StoredAnalysis> {
+  const { documentId, model, result } = await runNoticeAnalysisModel(caseId, context);
+  return persistCaseAnalysis(caseId, documentId, model, result, context);
 }
 
 export async function loadLatestAnalysis(
