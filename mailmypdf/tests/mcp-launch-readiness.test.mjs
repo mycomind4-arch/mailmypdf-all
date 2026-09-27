@@ -14,13 +14,13 @@ test("launch required tools match the canonical tool catalog",()=>{
   const requiredBlock=readiness.match(/const requiredTools=\[([\s\S]*?)\];/)?.[1];
   assert.ok(requiredBlock);
   const required=[...requiredBlock.matchAll(/"([^"]+)"/g)].map(match=>match[1]);
-  assert.equal(names.length,26);
+  assert.equal(names.length,27);
   assert.deepEqual(required.sort(),names.sort());
 });
 
 test("launch readiness invokes only read-only MCP tools",()=>{
   const calls=[...readiness.matchAll(/callTool\("([^"]+)"/g)].map(match=>match[1]);
-  assert.deepEqual([...new Set(calls)].sort(),["find_workflow","get_profile"]);
+  assert.deepEqual([...new Set(calls)].sort(),["find_workflow","get_profile","list_recent_matters"]);
   for(const forbidden of [
     "create_matter",
     "ingest_document",

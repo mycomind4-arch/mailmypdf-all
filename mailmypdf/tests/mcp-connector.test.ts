@@ -39,6 +39,7 @@ test("MCP tool surface stays focused and separates approval from checkout", () =
 
   assert.ok(names.includes("find_workflow"));
   assert.ok(names.includes("create_matter"));
+  assert.ok(names.includes("list_recent_matters"));
   assert.ok(names.includes("ingest_document"));
   assert.ok(names.includes("get_order_status"));
   assert.ok(names.includes("generate_draft"));
@@ -54,7 +55,7 @@ test("MCP tool surface stays focused and separates approval from checkout", () =
   assert.ok(names.includes("list_saved_addresses"));
   assert.ok(names.includes("save_mailing_address"));
   assert.ok(names.includes("archive_mailing_address"));
-  assert.equal(names.length, 26);
+  assert.equal(names.length, 27);
 });
 
 test("every connector tool has a valid capability contract", () => {
@@ -627,7 +628,7 @@ test("modern server/discover advertises the stateless 2026 protocol", async () =
     payload.result._meta["mailmypdf/connectorContract"].schemaVersion,
     MCP_CONNECTOR_CONTRACT_VERSION,
   );
-  assert.equal(payload.result._meta["mailmypdf/connectorContract"].toolCount, 26);
+  assert.equal(payload.result._meta["mailmypdf/connectorContract"].toolCount, 27);
   assert.equal(payload.result.ttlMs, 300_000);
   assert.equal(payload.result.cacheScope, "public");
   assert.ok(payload.result.capabilities.tools);
@@ -671,7 +672,8 @@ test("modern tools/list returns deterministic cacheable public tool metadata", a
   assert.equal(payload.result.resultType, "complete");
   assert.equal(payload.result.ttlMs, 300_000);
   assert.equal(payload.result.cacheScope, "public");
-  assert.equal(payload.result.tools.length, 26);
+  assert.equal(payload.result.tools.length, 27);
+  assert.ok(payload.result.tools.some((tool) => tool.name === "list_recent_matters"));
   assert.ok(payload.result.tools.some((tool) => tool.name === "ingest_document"));
   assert.ok(payload.result.tools.some((tool) => tool.name === "get_document_status"));
   assert.ok(payload.result.tools.some((tool) => tool.name === "get_operation_status"));

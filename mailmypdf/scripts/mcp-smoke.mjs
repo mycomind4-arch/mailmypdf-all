@@ -104,6 +104,7 @@ let tools = [];
     "approve_direct_pdf_mail",
     "prepare_direct_pdf_checkout",
     "create_matter",
+    "list_recent_matters",
     "ingest_document",
     "get_document_status",
     "analyze_matter",
@@ -118,11 +119,11 @@ let tools = [];
     if (!names.has(required)) fail(`tools/list is missing ${required}`);
   }
 
-  if (tools.length !== 26) {
-    fail(`expected 26 MCP tools, found ${tools.length}`);
+  if (tools.length !== 27) {
+    fail(`expected 27 MCP tools, found ${tools.length}`);
   }
 
-  ok("tools/list exposes the expected 26-tool surface");
+  ok("tools/list exposes the expected 27-tool surface");
 }
 
 {
@@ -166,6 +167,16 @@ if (token) {
   const profile = body?.result?.structuredContent;
   if (!profile?.id) fail("authenticated get_profile returned no user id", body);
   ok(`authenticated profile resolved (${profile.email || profile.name || profile.id})`);
+
+  const recent = await rpc(
+    "tools/call",
+    { name: "list_recent_matters", arguments: { limit: 1 } },
+    { name: "list_recent_matters", token },
+  );
+  if (!recent.response.ok || !Array.isArray(recent.body?.result?.structuredContent?.matters)) {
+    fail("authenticated list_recent_matters failed", recent.body);
+  }
+  ok("authenticated recent matters are readable");
 } else {
   console.log("ℹ️ MCP_BEARER_TOKEN not set; authenticated smoke check skipped");
 }
