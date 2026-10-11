@@ -1194,6 +1194,9 @@ importers:
       '@mailmypdf/design-system':
         specifier: workspace:*
         version: link:../packages/design-system
+      '@mailmypdf/dispute-mail-section':
+        specifier: workspace:*
+        version: link:../dispute-mail
       '@mailmypdf/dev-agent-swarm':
         specifier: workspace:*
         version: link:../packages/dev-agent-swarm
@@ -1623,7 +1626,11 @@ importers:
         specifier: ^4.23.12
         version: 4.23.12
 
-  packages/dev-agent-swarm: {}
+  packages/dev-agent-swarm:
+    devDependencies:
+      tsx:
+        specifier: ^4.23.12
+        version: 4.23.12
 
   packages/document-intelligence:
     dependencies:

@@ -1,3 +1,4 @@
+import { evaluateFactoryRemoteChecks } from "@mailmypdf/workflows";
 import type {
   FactoryBuildArtifact,
   FactoryBuildCheck,
@@ -362,7 +363,7 @@ export async function startRemoteFactoryAcceptance(input: {
 
 export async function syncRemoteFactoryAcceptance(input: {
   jobId: string;
-  actorId: string;
+  actorId: string | null;
 }): Promise<FactoryJob> {
   const job = await loadPersistentFactoryJob(input.jobId);
   if (!job) throw new Error("Factory job was not found.");
@@ -374,11 +375,24 @@ export async function syncRemoteFactoryAcceptance(input: {
     throw new Error("Factory job has no remote acceptance run to synchronize.");
   }
 
+  const project = findStudioProject("mailmypdf");
+  if (!project) throw new Error("MailMyPDF Studio project is not configured.");
   const provider = githubProvider();
-  const status = await provider.getCommitStatus(
-    job.buildArtifact.remote.repository,
-    job.buildArtifact.commitSha,
-  );
+  const repository = repositoryFromUrl(project.repoUrl);
+  if (job.buildArtifact.remote.repository !== repository) {
+    throw new Error("Remote factory artifact does not match the configured repository.");
+  }
+  const [currentBase, remoteHead, status] = await Promise.all([
+    provider.getBranchSha(repository, project.defaultBranch),
+    provider.getBranchSha(repository, job.buildArtifact.branch),
+    provider.getCommitStatus(repository, job.buildArtifact.commitSha),
+  ]);
+  if (currentBase.sha !== job.buildArtifact.baseSha) {
+    throw new Error("The default branch moved after factory acceptance started. Rebuild and retest the proposal.");
+  }
+  if (remoteHead.sha !== job.buildArtifact.commitSha) {
+    throw new Error("Remote factory branch moved after acceptance started.");
+  }
   const byName = new Map<string, (typeof status.checks)[number]>();
   for (const check of status.checks) {
     if (!byName.has(check.context)) byName.set(check.context, check);
@@ -398,11 +412,9 @@ export async function syncRemoteFactoryAcceptance(input: {
     });
   }
 
-  if (
-    observed.some(
-      (check) => !check || check.state === "pending",
-    )
-  ) {
+  // Reuse the same newest-run, fail-closed evaluation as final publication
+  // approval; a missing, pending, or cancelled mandatory run cannot graduate.
+  if (!evaluateFactoryRemoteChecks(required, status.checks).ready) {
     return job;
   }
 
@@ -441,12 +453,33 @@ export async function approveRemoteFactoryPublication(input: {
   const project = findStudioProject("mailmypdf");
   if (!project) throw new Error("MailMyPDF Studio project is not configured.");
   const provider = githubProvider();
-  const remoteHead = await provider.getBranchSha(
-    job.buildArtifact.remote.repository,
-    job.buildArtifact.branch,
-  );
+  const repository = job.buildArtifact.remote.repository;
+
+  // The recorded acceptance is historical evidence, not a standing
+  // authorization. A changed base or a failed/queued CI rerun invalidates
+  // final publication approval. Never merge or deploy from this endpoint.
+  const [currentBase, remoteHead, currentCI] = await Promise.all([
+    provider.getBranchSha(repository, project.defaultBranch),
+    provider.getBranchSha(repository, job.buildArtifact.branch),
+    provider.getCommitStatus(repository, job.buildArtifact.commitSha),
+  ]);
+  if (currentBase.sha !== job.buildArtifact.baseSha) {
+    throw new Error(
+      "The default branch moved after factory acceptance. Rebuild and retest the proposal before approval.",
+    );
+  }
   if (remoteHead.sha !== job.buildArtifact.commitSha) {
     throw new Error("Remote factory branch moved after acceptance.");
+  }
+
+  const readiness = evaluateFactoryRemoteChecks(
+    requiredChecks(job),
+    currentCI.checks,
+  );
+  if (!readiness.ready) {
+    throw new Error(
+      `Current GitHub CI does not certify this proposal commit: ${readiness.blockedContexts.join(", ") || "no required checks"}.`,
+    );
   }
   const pullRequest = await provider.findOpenPullRequestByHead(
     job.buildArtifact.remote.repository,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -9,6 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { authenticatedHeaders } from "@/lib/authenticated-client";
+import { FACTORY_CI_POLL_INTERVAL_MS, shouldPollRemoteFactoryCi } from "./factory-ci-polling";
 
 type FactoryEntry = {
   id: string;
@@ -19,11 +20,39 @@ type FactoryEntry = {
   diagnostics: Array<{ code: string; message: string }>;
 };
 
+type FactoryFamilySummary = {
+  familyId: string;
+  label: string;
+  readiness: string;
+  total: number;
+  complete: number;
+  unfinished: number;
+  readyNow: number;
+  reviewRequired: number;
+  orchestratorRequired: number;
+  materializerRequired: number;
+  adapterRequired: number;
+  unlockCount: number;
+};
+
+type FactoryProductionPlan = {
+  total: number;
+  complete: number;
+  unfinished: number;
+  readyNow: number;
+  reviewRequired: number;
+  orchestratorRequired: number;
+  materializerRequired: number;
+  adapterRequired: number;
+  families: FactoryFamilySummary[];
+};
+
 type FactoryReport = {
   total: number;
   chatExecutable: number;
   awaitingChatContract: number;
   workflows: FactoryEntry[];
+  productionPlan: FactoryProductionPlan;
 };
 
 type FactoryJob = {
@@ -128,6 +157,7 @@ export function WorkflowFactoryPage({ request = factoryRequest }: {
     "report" | "job" | "review" | "build" | "remote-build" | "remote-sync" | "remote-approve" | "publish" | "cancel" | null
   >("report");
   const [error, setError] = useState<string | null>(null);
+  const remoteSyncInFlight = useRef(false);
 
   function upsertJob(job: FactoryJob) {
     setJobs((current) => [job, ...current.filter((item) => item.id !== job.id)]);
@@ -163,6 +193,46 @@ export function WorkflowFactoryPage({ request = factoryRequest }: {
     setAdoptExisting(false);
     setNoticeProfileJson("");
   }, [activeJob?.id]);
+
+  // Check CI automatically only while Studio is open. Never approve or publish.
+  useEffect(() => {
+    if (!shouldPollRemoteFactoryCi(activeJob, pending !== null)) return;
+    const jobId = activeJob!.id;
+    let disposed = false;
+    const interval = setInterval(() => {
+      if (document.visibilityState === "hidden" || remoteSyncInFlight.current) return;
+      remoteSyncInFlight.current = true;
+      void (async () => {
+        try {
+          const payload = await request(`/api/studio/workflows/jobs/${jobId}/remote-sync`, {
+            method: "POST",
+          }) as { job: FactoryJob };
+          if (payload.job.id !== jobId) throw new Error("CI synchronization returned a different factory job.");
+          if (disposed) return;
+          setJobs((current) => current.map((job) => job.id === jobId ? payload.job : job));
+          setActiveJob((current) => current?.id === jobId ? payload.job : current);
+        } catch (cause) {
+          if (!disposed) {
+            setError(cause instanceof Error ? cause.message : "Automatic GitHub CI check failed.");
+          }
+        } finally {
+          remoteSyncInFlight.current = false;
+        }
+      })();
+    }, FACTORY_CI_POLL_INTERVAL_MS);
+    return () => {
+      disposed = true;
+      clearInterval(interval);
+    };
+  }, [
+    activeJob?.id,
+    activeJob?.revision,
+    activeJob?.stage,
+    activeJob?.status,
+    activeJob?.buildArtifact?.remote?.pullRequestNumber,
+    pending,
+    request,
+  ]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -292,7 +362,8 @@ export function WorkflowFactoryPage({ request = factoryRequest }: {
   }
 
   async function syncRemote(job: FactoryJob) {
-    if (pending) return;
+    if (pending || remoteSyncInFlight.current) return;
+    remoteSyncInFlight.current = true;
     setPending("remote-sync");
     setError(null);
     try {
@@ -303,6 +374,7 @@ export function WorkflowFactoryPage({ request = factoryRequest }: {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to synchronize remote factory CI.");
     } finally {
+      remoteSyncInFlight.current = false;
       setPending(null);
     }
   }
@@ -596,7 +668,7 @@ export function WorkflowFactoryPage({ request = factoryRequest }: {
               {activeJob.stage === "acceptance" && activeJob.status === "running" && activeJob.buildArtifact?.remote && (
                 <button type="button" onClick={() => void syncRemote(activeJob)} disabled={pending !== null} className="inline-flex items-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-semibold text-paper disabled:opacity-50">
                   <RefreshCw size={16} className={pending === "remote-sync" ? "animate-spin" : ""} />
-                  {pending === "remote-sync" ? "Checking GitHub CI…" : "Check GitHub CI"}
+                  {pending === "remote-sync" ? "Checking GitHub CI…" : "Check GitHub CI now (auto-check every 30s)"}
                 </button>
               )}
               {activeJob.stage === "publication_review" && activeJob.review.reason === "generated-workflow-publication" && activeJob.buildArtifact?.remote && (
@@ -637,6 +709,61 @@ export function WorkflowFactoryPage({ request = factoryRequest }: {
               </button>
             ))}
             {jobs.length === 0 && pending !== "report" && <p className="p-5 text-sm text-stone">No persistent factory jobs yet.</p>}
+          </div>
+        </section>
+
+        <section aria-labelledby="factory-family-title" className="mt-8 rounded-xl border border-rule bg-paper p-5 shadow-sm sm:p-7">
+          <h2 id="factory-family-title" className="font-serif text-2xl text-navy">Production roadmap by workflow family</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-stone">
+            Each catalog workflow is classified against its shared factory adapter.
+            This is a planning backlog, not proof of end-to-end payment, fulfillment, or deployment.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-live="polite">
+            {([
+              ["Catalog", report?.productionPlan.total],
+              ["Executable maturity", report?.productionPlan.complete],
+              ["Factory-ready backlog", report?.productionPlan.readyNow],
+              ["Needs adapter", report?.productionPlan.adapterRequired],
+            ] as const).map(([label, value]) => (
+              <div key={label} className="rounded-lg border border-rule bg-ivory p-3">
+                <div className="font-serif text-2xl text-navy">{value ?? "—"}</div>
+                <div className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-stone">{label}</div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-stone">
+            Additional blockers: {report?.productionPlan.reviewRequired ?? "—"} require reviewed profiles,
+            {" "}{report?.productionPlan.orchestratorRequired ?? "—"} require orchestration,
+            {" "}{report?.productionPlan.materializerRequired ?? "—"} require materialization.
+            Every build still requires its applicable acceptance and publication gates.
+          </p>
+          <div className="mt-6 grid gap-3 md:grid-cols-2">
+            {(report?.productionPlan.families ?? []).map((family) => (
+              <article key={family.familyId} className="rounded-lg border border-rule bg-ivory p-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-navy">{family.label}</h3>
+                  <span className="rounded-full bg-paper px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-stone">
+                    {family.readiness.replaceAll("-", " ")}
+                  </span>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-stone">
+                  <span>Total: <strong className="text-navy">{family.total}</strong></span>
+                  <span>Executable maturity: <strong className="text-navy">{family.complete}</strong></span>
+                  <span>Unfinished: <strong className="text-navy">{family.unfinished}</strong></span>
+                </div>
+                <div className="mt-2 text-xs font-medium text-navy">
+                  {family.readiness === "factory-ready"
+                    ? `${family.readyNow} catalog workflows eligible for supervised adoption`
+                    : family.readiness === "review-gated"
+                      ? `${family.reviewRequired} workflows need reviewed authority-specific profiles`
+                      : family.readiness === "orchestrator-gap"
+                        ? `${family.orchestratorRequired} workflows need a persistent executor`
+                        : family.readiness === "materializer-gap"
+                          ? `${family.materializerRequired} workflows need shared start materialization`
+                          : `${family.adapterRequired} workflows need a reusable family adapter`}
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 

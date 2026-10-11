@@ -244,3 +244,63 @@ test("Studio exposes the remote build, CI sync, and tested-PR approval sequence"
   assert.match(page, /Approve tested GitHub PR/);
   assert.match(page, /Remote PR #/);
 });
+
+test("remote publication approval rechecks live base and mandatory GitHub CI", () => {
+  const server = read("src/studio/factory-remote-executor.server.ts");
+  const approval = server.slice(server.indexOf("export async function approveRemoteFactoryPublication"));
+  assert.match(approval, /provider\.getBranchSha\(repository, project\.defaultBranch\)/);
+  assert.match(approval, /provider\.getBranchSha\(repository, job\.buildArtifact\.branch\)/);
+  assert.match(approval, /provider\.getCommitStatus\(repository, job\.buildArtifact\.commitSha\)/);
+  assert.match(approval, /currentBase\.sha !== job\.buildArtifact\.baseSha/);
+  assert.match(approval, /evaluateFactoryRemoteChecks\(/);
+  assert.match(approval, /requiredChecks\(job\)/);
+  assert.match(approval, /if \(!readiness\.ready\)/);
+  assert.match(approval, /recordPersistentFactoryPublication/);
+  assert.doesNotMatch(approval, /mergePullRequest|merge_pull_request|wrangler deploy|submit.*mail/i);
+});
+
+
+test("remote factory CI synchronization pins the reviewed base and proposal head", () => {
+  const server = read("src/studio/factory-remote-executor.server.ts");
+  // CI readiness is called at runtime; importing only the type would make
+  // the final approval handler fail on an otherwise fully passing proposal.
+  assert.match(
+    server,
+    /import \{ evaluateFactoryRemoteChecks \} from "@mailmypdf\/workflows";/,
+  );
+  const sync = server.slice(
+    server.indexOf("export async function syncRemoteFactoryAcceptance"),
+    server.indexOf("export async function approveRemoteFactoryPublication"),
+  );
+  assert.match(sync, /provider\.getBranchSha\(repository, project\.defaultBranch\)/);
+  assert.match(sync, /provider\.getBranchSha\(repository, job\.buildArtifact\.branch\)/);
+  assert.match(sync, /provider\.getCommitStatus\(repository, job\.buildArtifact\.commitSha\)/);
+  assert.match(sync, /currentBase\.sha !== job\.buildArtifact\.baseSha/);
+  assert.match(sync, /remoteHead\.sha !== job\.buildArtifact\.commitSha/);
+  assert.match(sync, /evaluateFactoryRemoteChecks\(required, status\.checks\)\.ready/);
+  assert.match(sync, /if \(failed\.length > 0\)/);
+});
+
+test("background factory CI sweeps use a secret-gated Worker cron and never auto-publish", () => {
+  const route = read("src/routes/api/internal/factory-ci-sync.ts");
+  const cron = read("src/server.ts");
+  const queue = read("src/studio/factory-job.server.ts");
+  const remote = read("src/studio/factory-remote-executor.server.ts");
+  const deploy = read("deploy.sh");
+
+  assert.match(route, /getConfig\(\)\.jobs\.cleanupSecret/);
+  assert.match(route, /request\.headers\.get\("authorization"\)/);
+  assert.match(route, /status: 401/);
+  assert.match(route, /sweepFactoryRemoteCi/);
+  assert.match(route, /listPersistentPendingRemoteFactoryJobs/);
+  assert.match(route, /syncRemoteFactoryAcceptance\(\{ jobId, actorId: null \}\)/);
+  assert.match(route, /summary\.errors === 0 && summary\.failedAcceptance === 0/);
+  assert.match(cron, /"factory-ci-sync"/);
+  assert.match(cron, /Bearer \$\{cleanupSecret\}/);
+  assert.match(deploy, /"\*\/5 \* \* \* \*"/);
+  assert.match(queue, /\.eq\("stage", "acceptance"\)/);
+  assert.match(queue, /\.eq\("status", "running"\)/);
+  assert.match(queue, /job\.buildArtifact\?\.remote/);
+  assert.match(remote, /actorId: string \| null/);
+  assert.doesNotMatch(route, /approveRemoteFactoryPublication|recordPersistentFactoryPublication|mergePullRequest|publishPersistentFactoryProposal|submitOrderToLob|stripe/);
+});

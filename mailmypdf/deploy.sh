@@ -10,8 +10,8 @@
 # the proof jobs silently never run. The guard below fails loudly rather than
 # letting that recur as a confusing `cd` error.
 #
-# Cron: every 5 minutes → proof processing, publication scheduling, and
-# durable scheduled-mailing processing.
+# Cron: every 5 minutes → proof processing, publication scheduling,
+# durable scheduled-mailing processing, and supervised factory CI sync.
 # Auth: Bearer MAILMYPDF_CLEANUP_SECRET
 #
 # The secure-core jobs (document scanning, retention) are scheduled separately
@@ -52,14 +52,14 @@ with open("wrangler.json") as f:
 config["name"] = "mailmypdf"
 config["triggers"] = {
     "crons": [
-        "*/5 * * * *",   # Every 5 minutes: proof-processor (webhook retries, window expiry)
+        "*/5 * * * *",   # Every 5 minutes: authenticated internal processors
     ]
 }
 
 with open("wrangler.json", "w") as f:
     json.dump(config, f, indent=2)
 
-print("✅ Cron triggers added: proof, publication, and scheduled-mail processors every 5 minutes")
+print("✅ Cron triggers added: proof, publication, scheduled-mail, and factory CI processors every 5 minutes")
 PYEOF
 
 echo "🚀 Deploying to Cloudflare Workers..."
@@ -79,4 +79,4 @@ echo "🔎 Running MCP launch-readiness against $MAILMYPDF_BASE_URL..."
 MCP_BASE_URL="$MAILMYPDF_BASE_URL" pnpm mcp:readiness
 
 echo ""
-echo "✅ Deployed and verified at $MAILMYPDF_BASE_URL! Cron: */5 * * * * → proof, publication, and scheduled-mail processors"
+echo "✅ Deployed and verified at $MAILMYPDF_BASE_URL! Cron: */5 * * * * → proof, publication, scheduled-mail, and factory CI processors"

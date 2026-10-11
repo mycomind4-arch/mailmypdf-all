@@ -90,8 +90,12 @@ export * from "./browser-access-token.js";
 export * from "./workflow-chat-contract.js";
 export * from "./chat-readiness.js";
 export * from "./chat-execution-registry.js";
+export * from "./factory-graduation.js";
+export * from "./factory-family-registry.js";
+export * from "./workflow-artifact-plan.js";
 export * from "./problem-workflow-plan.js";
 export * from "./factory-job.js";
 export * from "./factory-build.js";
 
 export * from "./workflow-materialization.js";
+export * from "./factory-remote-checks.js";
