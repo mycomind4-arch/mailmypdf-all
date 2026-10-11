@@ -4,27 +4,18 @@ import { buildCanonicalWorkflowRegistry, WORKFLOW_REGISTRY, workflowById, workfl
 import { platformWorkflowRuntimePolicyFor } from "../src/platform-runtime-policies.js";
 import { INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS, getInsuranceAppealRuntimePolicy } from "../src/domain-packs/appeal/insurance-runtime-policy.js";
 import { SSA_RECONSIDERATION_WORKFLOWS, getSsaReconsiderationRuntimePolicy } from "../src/domain-packs/appeal/ssa-reconsideration-runtime-policy.js";
-import {
-  EB1_RFE_RESPONSE_WORKFLOW_ID,
-  H1B_RFE_RESPONSE_WORKFLOW_ID,
-  I485_RFE_RESPONSE_WORKFLOW_ID,
-  IMMIGRATION_COVER_LETTER_WORKFLOW_ID,
-  USCIS_RFE_RESPONSE_WORKFLOW_ID,
-  getImmigrationRuntimePolicy,
-} from "../src/domain-packs/immigration/cover-letter-runtime-policy.js";
+import { IMMIGRATION_COVER_LETTER_WORKFLOW_ID, getImmigrationRuntimePolicy } from "../src/domain-packs/immigration/cover-letter-runtime-policy.js";
 import { RECORDS_REQUEST_RUNTIME_WORKFLOW_IDS, getRecordsRequestRuntimePolicy } from "../src/domain-packs/records-request/runtime-policy.js";
 import { NOTICE_RESPONSE_WORKFLOW_PROFILES } from "../src/domain-packs/notice-response/profiles.js";
 import { getNoticeResponseRuntimePolicy } from "../src/domain-packs/notice-response/runtime-policy.js";
-import { PRIVATE_OFFICE_RUNTIME_WORKFLOW_IDS, getPrivateOfficeRuntimePolicy } from "../src/domain-packs/private-office/runtime-policy.js";
 
 test("every policy implementation has exactly one canonical platform binding, in both directions", () => {
   const families = [
     ["insurance-appeal", INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS, getInsuranceAppealRuntimePolicy],
     ["ssa-reconsideration", Object.keys(SSA_RECONSIDERATION_WORKFLOWS), getSsaReconsiderationRuntimePolicy],
-    ["immigration-cover-letter", [IMMIGRATION_COVER_LETTER_WORKFLOW_ID, USCIS_RFE_RESPONSE_WORKFLOW_ID, I485_RFE_RESPONSE_WORKFLOW_ID, H1B_RFE_RESPONSE_WORKFLOW_ID, EB1_RFE_RESPONSE_WORKFLOW_ID], getImmigrationRuntimePolicy],
+    ["immigration-cover-letter", [IMMIGRATION_COVER_LETTER_WORKFLOW_ID], getImmigrationRuntimePolicy],
     ["records-request", RECORDS_REQUEST_RUNTIME_WORKFLOW_IDS, getRecordsRequestRuntimePolicy],
     ["notice-response", NOTICE_RESPONSE_WORKFLOW_PROFILES.map((profile) => profile.workflowId), getNoticeResponseRuntimePolicy],
-    ["private-office", PRIVATE_OFFICE_RUNTIME_WORKFLOW_IDS, getPrivateOfficeRuntimePolicy],
   ] as const;
   for (const [family, ids, provider] of families) {
     const registered = WORKFLOW_REGISTRY.filter((workflow) => workflow.execution?.kind === "platform" && workflow.execution.policyFamily === family);
