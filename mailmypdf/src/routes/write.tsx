@@ -53,6 +53,7 @@ const emptyAddress: Address = {
   postalCode: "",
 };
 const STEPS = ["Write", "Addresses", "Review", "Pay"] as const;
+const localTestCheckoutEnabled = import.meta.env.VITE_MAILMYPDF_TEST_CHECKOUT_BYPASS === "true";
 
 function formatUSD(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
@@ -210,6 +211,14 @@ function WritePage() {
       }
       setCheckout({ orderId: created.orderId, token: created.token });
       void trackLetterCreated("write", { template_id: templateId });
+      if (localTestCheckoutEnabled) {
+        const testResult = await createCheckoutFn({
+          data: { orderId: created.orderId, token: created.token, approvedPriceCents: priceCents },
+        });
+        if ("error" in testResult) throw new Error(testResult.error);
+        window.location.assign(`/orders/${created.orderId}?token=${encodeURIComponent(created.token)}&paid=1`);
+        return;
+      }
       setStep(3);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
@@ -234,7 +243,7 @@ function WritePage() {
     <div className="min-h-screen">
       <PaymentTestModeBanner />
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-6 py-12">
+      <main className="mx-auto max-w-5xl px-6 py-12">
         <Stepper current={step} onStep={(i) => !submitting && i < 3 && canGoTo(i) && setStep(i)} />
 
         <fieldset disabled={submitting} className="mt-10 min-w-0">
@@ -395,17 +404,121 @@ function WriteStep(props: {
   setShowAI: (b: boolean) => void;
   onAIAction: (action: AIAction, prompt?: string) => void;
 }) {
+  const wordCount = props.letterText.trim() ? props.letterText.trim().split(/\s+/).length : 0;
+  const characterCount = props.letterText.length;
+  const sentenceCount = props.letterText.trim()
+    ? props.letterText.split(/[.!?]+/).filter((sentence) => sentence.trim()).length
+    : 0;
+  const hasGreeting = /^(dear|hello|hi)\b/i.test(props.letterText.trim());
+  const hasSignoff = /(sincerely|regards|thank you|best)\s*,?/i.test(props.letterText);
+
   return (
-    <section>
-      <h1 className="font-serif text-4xl">Write your letter</h1>
-      <div className="flex items-center justify-between">
-        <p className="mt-2 text-muted-foreground">
-          Type your letter below. We'll print it on professional paper and mail it for you. Need
-          inspiration?{" "}
-          <a href="/templates" className="text-cobalt underline">
-            Browse templates
-          </a>
-          .
+    <section className="pb-6">
+      <div className="flex flex-wrap items-start justify-between gap-5">
+        <div>
+          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-cobalt">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            Letter studio · private draft
+          </div>
+          <h1 className="mt-3 max-w-2xl text-balance font-serif text-4xl leading-tight md:text-5xl">
+            Write something worth sending.
+          </h1>
+          <p className="mt-3 max-w-2xl text-pretty leading-relaxed text-muted-foreground">
+            Compose in a calm, paper-first workspace. We’ll format the exact words you approve into
+            a polished PDF, then keep the mailing record connected to it.
+          </p>
+        </div>
+        <div className="rounded-full border border-rule bg-card px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          {wordCount ? `${wordCount} words · ${props.pageCount} page${props.pageCount === 1 ? "" : "s"}` : "New draft"}
+        </div>
+      </div>
+
+      <div className="relative mt-8 min-h-[142px] overflow-hidden rounded-2xl border border-[#d9c8b2] bg-[#f3e8d9] px-6 py-5 shadow-[0_12px_30px_rgba(86,65,42,0.08)] md:px-8">
+        <div className="relative z-10 max-w-[68%] md:max-w-[58%]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8a5b43]">Your mailroom guide</div>
+          <h2 className="mt-2 font-serif text-2xl leading-tight text-[#243247]">A good letter starts with a clear first line.</h2>
+          <p className="mt-2 text-xs leading-relaxed text-[#6d6259]">I’ll help you shape the draft, check the details, and get the exact pages ready for review.</p>
+        </div>
+        <img
+          src="/homepage/mail-carrier.png"
+          alt="Illustrated mail carrier holding a stamped envelope"
+          className="pointer-events-none absolute -bottom-16 right-2 h-64 w-auto object-contain md:-bottom-20 md:right-10 md:h-72"
+        />
+        <div className="absolute bottom-4 right-5 h-2 w-24 rounded-full bg-[#d7b895]/50 blur-sm md:right-20" />
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-y border-rule py-3 text-xs text-muted-foreground">
+        <span>Start with your own words or use a reviewed template.</span>
+        <a href="/templates" className="font-medium text-cobalt underline underline-offset-4">
+          Browse templates →
+        </a>
+      </div>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_240px] lg:items-start">
+        <div>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Your letter
+            </div>
+            <span className="text-xs text-muted-foreground">PDF formatting happens after review</span>
+          </div>
+          <textarea
+            value={props.letterText}
+            onChange={(e) => {
+              props.setLetterText(e.target.value);
+              if (props.templateId) props.setTemplateId(undefined);
+            }}
+            onBlur={props.onEstimate}
+            placeholder={"Dear [Recipient],\n\nStart writing your letter here... or use ✦ AI Assist above to generate a draft\n\nSincerely,\n[Your name]"}
+            className="h-[500px] w-full resize-none rounded-xl border border-rule bg-card p-7 font-serif text-[17px] leading-[1.8] shadow-[0_12px_35px_rgba(36,31,24,0.06)] transition-[border-color,box-shadow] placeholder:text-muted-foreground/55 focus:border-stamp focus:outline-none focus:ring-4 focus:ring-stamp/15"
+          />
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span>{wordCount ? `${characterCount.toLocaleString()} characters · ${sentenceCount} sentence${sentenceCount === 1 ? "" : "s"}` : "Your draft is private until you approve it."}</span>
+            <span className="font-medium tabular-nums text-foreground">{formatUSD(props.priceCents)} estimated</span>
+          </div>
+        </div>
+
+        <aside className="rounded-xl border border-rule bg-paper-deep/45 p-5">
+          <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-cobalt">Draft intelligence</div>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            A quick structural check to help the finished letter feel complete.
+          </p>
+          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 border-y border-rule py-4">
+            <div>
+              <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Words</dt>
+              <dd className="mt-1 font-serif text-2xl tabular-nums">{wordCount}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Read time</dt>
+              <dd className="mt-1 font-serif text-2xl tabular-nums">{Math.max(1, Math.ceil(wordCount / 200))}m</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Pages</dt>
+              <dd className="mt-1 font-serif text-2xl tabular-nums">{wordCount ? props.pageCount : "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Format</dt>
+              <dd className="mt-1 font-serif text-2xl">PDF</dd>
+            </div>
+          </dl>
+          <div className="mt-5 space-y-3 text-xs">
+            <p className={wordCount ? "text-foreground" : "text-muted-foreground"}>
+              <span className="mr-2">{wordCount ? "✓" : "○"}</span>Letter body added
+            </p>
+            <p className={hasGreeting ? "text-foreground" : "text-muted-foreground"}>
+              <span className="mr-2">{hasGreeting ? "✓" : "○"}</span>Greeting included
+            </p>
+            <p className={hasSignoff ? "text-foreground" : "text-muted-foreground"}>
+              <span className="mr-2">{hasSignoff ? "✓" : "○"}</span>Sign-off included
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      <div className="mt-6 flex items-center justify-between gap-3">
+        <p className="max-w-xl text-xs leading-relaxed text-muted-foreground">
+          You stay in control: AI can help with phrasing, but nothing is mailed until you review the
+          formatted PDF, addresses, and total.
         </p>
         <button
           type="button"
@@ -495,28 +608,8 @@ function WriteStep(props: {
         </div>
       )}
 
-      <textarea
-        value={props.letterText}
-        onChange={(e) => {
-          props.setLetterText(e.target.value);
-          if (props.templateId) props.setTemplateId(undefined);
-        }}
-        onBlur={props.onEstimate}
-        placeholder="Dear [Recipient],&#10;&#10;Start writing your letter here... or use ✦ AI Assist above to generate a draft&#10;&#10;Sincerely,&#10;[Your name]"
-        className="mt-8 h-[480px] w-full resize-none rounded-lg border border-rule bg-card p-6 font-serif text-base leading-relaxed shadow-sm focus:border-stamp focus:outline-none focus:ring-2 focus:ring-stamp/20"
-      />
-
-      <div className="mt-4 flex items-center justify-between text-sm">
-        <span className="text-muted-foreground">
-          {props.letterText.trim()
-            ? `~${props.pageCount} page${props.pageCount === 1 ? "" : "s"}`
-            : "Start typing to estimate pages"}
-        </span>
-        <span className="font-medium">{formatUSD(props.priceCents)}</span>
-      </div>
-
       {/* Options */}
-      <div className="mt-6 space-y-4 rounded-lg border border-rule bg-card p-6">
+      <div className="mt-8 space-y-4 rounded-xl border border-rule bg-card p-6 shadow-sm">
         <div>
           <label className="flex items-center gap-3 cursor-pointer">
             <input
@@ -552,7 +645,7 @@ function WriteStep(props: {
         type="button"
         onClick={props.onNext}
         disabled={!props.letterText.trim()}
-        className="mt-8 w-full rounded-full bg-primary py-3 text-center text-sm font-medium text-primary-foreground transition-transform hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0"
+        className="mt-8 w-full rounded-full bg-primary py-3.5 text-center text-sm font-medium text-primary-foreground transition-[transform,box-shadow,background-color] hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.99] disabled:opacity-40 disabled:hover:translate-y-0"
       >
         Continue to addresses →
       </button>

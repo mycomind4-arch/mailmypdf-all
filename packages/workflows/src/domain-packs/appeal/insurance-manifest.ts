@@ -41,6 +41,30 @@ export interface InsuranceAppealManifestProfile
 
 export const INSURANCE_APPEAL_MANIFEST_PROFILES: readonly InsuranceAppealManifestProfile[] = Object.freeze([
   {
+    workflowId: "appeal-edd-disqualification",
+    title: "Appeal EDD Disqualification",
+    primaryDocumentId: "edd-disqualification-notice",
+    primaryDocumentLabel: "EDD disqualification notice",
+    extractionSchema: "claim-denial-letter-v1",
+    adapters: ["government", "benefits"],
+  },
+  {
+    workflowId: "appeal-financial-aid-decision",
+    title: "Appeal Financial Aid Decision",
+    primaryDocumentId: "financial-aid-decision",
+    primaryDocumentLabel: "financial aid decision notice",
+    extractionSchema: "claim-denial-letter-v1",
+    adapters: ["government", "benefits"],
+  },
+  {
+    workflowId: "appeal-government-decision",
+    title: "Appeal Government Decision",
+    primaryDocumentId: "government-decision",
+    primaryDocumentLabel: "government decision notice",
+    extractionSchema: "claim-denial-letter-v1",
+    adapters: ["government"],
+  },
+  {
     workflowId: "appeal-denied-claim",
     title: "Appeal Denied Claim",
     primaryDocumentId: "claim-denial-letter",

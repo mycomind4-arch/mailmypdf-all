@@ -1,6 +1,6 @@
 {
   "generatedFrom": "packages/workflows/src/canonical-workflows.json",
-  "total": 441,
+  "total": 449,
   "workflows": [
     {
       "id": "appeal-mail/appeal-car-insurance-claim",
@@ -39,9 +39,9 @@
       "id": "appeal-mail/appeal-edd-disqualification",
       "vertical": "appeal-mail",
       "route": "/appeal-mail/workflows/appeal-edd-disqualification",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -50,9 +50,9 @@
       "id": "appeal-mail/appeal-financial-aid-decision",
       "vertical": "appeal-mail",
       "route": "/appeal-mail/workflows/appeal-financial-aid-decision",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -61,9 +61,9 @@
       "id": "appeal-mail/appeal-government-decision",
       "vertical": "appeal-mail",
       "route": "/appeal-mail/workflows/appeal-government-decision",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -1711,23 +1711,23 @@
       "id": "immigration-mail/eb-1-rfe-response",
       "vertical": "immigration-mail",
       "route": "/immigration-mail/workflows/eb-1-rfe-response",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
-      "sourceVerified": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": true,
       "testStatus": "pending",
-      "lastReviewed": null
+      "lastReviewed": "2026-10-04"
     },
     {
       "id": "immigration-mail/h-1b-rfe-response",
       "vertical": "immigration-mail",
       "route": "/immigration-mail/workflows/h-1b-rfe-response",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
-      "sourceVerified": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": true,
       "testStatus": "pending",
-      "lastReviewed": null
+      "lastReviewed": "2026-10-04"
     },
     {
       "id": "immigration-mail/i-140-rfe-response",
@@ -1744,12 +1744,12 @@
       "id": "immigration-mail/i-485-rfe-response",
       "vertical": "immigration-mail",
       "route": "/immigration-mail/workflows/i-485-rfe-response",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
-      "sourceVerified": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": true,
       "testStatus": "pending",
-      "lastReviewed": null
+      "lastReviewed": "2026-10-03"
     },
     {
       "id": "immigration-mail/immigration-affidavit-package",
@@ -2008,12 +2008,12 @@
       "id": "immigration-mail/uscis-rfe-response",
       "vertical": "immigration-mail",
       "route": "/immigration-mail/workflows/uscis-rfe-response",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
-      "sourceVerified": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": true,
       "testStatus": "pending",
-      "lastReviewed": null
+      "lastReviewed": "2026-10-03"
     },
     {
       "id": "insurance-claims/auto-insurance-claim",
@@ -3372,9 +3372,9 @@
       "id": "private-office/beneficiary-information-request",
       "vertical": "private-office",
       "route": "/private-office/workflows/beneficiary-information-request",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -3416,9 +3416,9 @@
       "id": "private-office/estate-property-dispute",
       "vertical": "private-office",
       "route": "/private-office/workflows/estate-property-dispute",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -3438,9 +3438,9 @@
       "id": "private-office/fiduciary-duty-concern",
       "vertical": "private-office",
       "route": "/private-office/workflows/fiduciary-duty-concern",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -3559,9 +3559,9 @@
       "id": "private-office/probate-records-investigation",
       "vertical": "private-office",
       "route": "/private-office/workflows/probate-records-investigation",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -3592,9 +3592,9 @@
       "id": "private-office/property-estate-reconstruction",
       "vertical": "private-office",
       "route": "/private-office/workflows/property-estate-reconstruction",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -3622,6 +3622,50 @@
       "lastReviewed": null
     },
     {
+      "id": "private-office/probate-estate-administration",
+      "vertical": "private-office",
+      "route": "/private-office/workflows/probate-estate-administration",
+      "maturity": "executable",
+      "hasGoldContent": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": false,
+      "testStatus": "pending",
+      "lastReviewed": null
+    },
+    {
+      "id": "private-office/probate-executor-document-request",
+      "vertical": "private-office",
+      "route": "/private-office/workflows/probate-executor-document-request",
+      "maturity": "executable",
+      "hasGoldContent": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": false,
+      "testStatus": "pending",
+      "lastReviewed": null
+    },
+    {
+      "id": "private-office/probate-creditor-notice",
+      "vertical": "private-office",
+      "route": "/private-office/workflows/probate-creditor-notice",
+      "maturity": "executable",
+      "hasGoldContent": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": false,
+      "testStatus": "pending",
+      "lastReviewed": null
+    },
+    {
+      "id": "private-office/probate-beneficiary-update",
+      "vertical": "private-office",
+      "route": "/private-office/workflows/probate-beneficiary-update",
+      "maturity": "executable",
+      "hasGoldContent": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": false,
+      "testStatus": "pending",
+      "lastReviewed": null
+    },
+    {
       "id": "private-office/security-deposit-dispute",
       "vertical": "private-office",
       "route": "/private-office/workflows/security-deposit-dispute",
@@ -3633,12 +3677,56 @@
       "lastReviewed": null
     },
     {
+      "id": "private-office/family-trust-asset-inventory",
+      "vertical": "private-office",
+      "route": "/private-office/workflows/family-trust-asset-inventory",
+      "maturity": "executable",
+      "hasGoldContent": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": false,
+      "testStatus": "pending",
+      "lastReviewed": null
+    },
+    {
+      "id": "private-office/family-trust-distribution-request",
+      "vertical": "private-office",
+      "route": "/private-office/workflows/family-trust-distribution-request",
+      "maturity": "executable",
+      "hasGoldContent": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": false,
+      "testStatus": "pending",
+      "lastReviewed": null
+    },
+    {
+      "id": "private-office/family-trust-beneficiary-communication",
+      "vertical": "private-office",
+      "route": "/private-office/workflows/family-trust-beneficiary-communication",
+      "maturity": "executable",
+      "hasGoldContent": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": false,
+      "testStatus": "pending",
+      "lastReviewed": null
+    },
+    {
+      "id": "private-office/family-trust-successor-trustee-transition",
+      "vertical": "private-office",
+      "route": "/private-office/workflows/family-trust-successor-trustee-transition",
+      "maturity": "executable",
+      "hasGoldContent": false,
+      "hasApiEndpoint": true,
+      "sourceVerified": false,
+      "testStatus": "pending",
+      "lastReviewed": null
+    },
+    {
       "id": "private-office/trust-accounting-demand",
       "vertical": "private-office",
       "route": "/private-office/workflows/trust-accounting-demand",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null
@@ -3647,9 +3735,9 @@
       "id": "private-office/trust-beneficiary-notice",
       "vertical": "private-office",
       "route": "/private-office/workflows/trust-beneficiary-notice",
-      "maturity": "catalog",
+      "maturity": "executable",
       "hasGoldContent": false,
-      "hasApiEndpoint": false,
+      "hasApiEndpoint": true,
       "sourceVerified": false,
       "testStatus": "pending",
       "lastReviewed": null

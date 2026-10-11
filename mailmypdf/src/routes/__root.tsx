@@ -15,10 +15,9 @@ import "../../../packages/workflow-ui/src/workflow-ui.css";
 import appCss from "../styles.css?url";
 import { registerWorkflowAccessTokenProvider } from "@mailmypdf/workflows";
 import { ensureSupabase, supabase } from "../integrations/supabase/client";
-import { AnalyticsConsent } from "../components/analytics-consent";
-import { getConsent, startPageTracking } from "../lib/analytics";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { absoluteUrl } from "../lib/site-url";
+import { MailroomGuide } from "../components/mailroom-guide";
 
 // Registered at module scope (not inside a component effect) so every new
 // root-level workflow package's browser client — which cannot import this
@@ -32,10 +31,6 @@ if (typeof window !== "undefined") {
     return data.session?.access_token ?? null;
   });
 }
-
-// Plausible is optional and is loaded only after the user has granted
-// analytics consent, matching the published privacy policy.
-const ANALYTICS_DOMAIN = process.env.PUBLIC_PLAUSIBLE_DOMAIN || process.env.PLAUSIBLE_DOMAIN;
 
 function NotFoundComponent() {
   return (
@@ -107,8 +102,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "MailMyPDF — Mail a PDF letter without a printer" },
       { name: "twitter:description", content: "Mail a finished PDF online or use a guided document workflow to prepare, review, send, track, and preserve mailing evidence for important correspondence." },
-      { property: "og:image", content: absoluteUrl("/og-image.png") },
-      { name: "twitter:image", content: absoluteUrl("/og-image.png") },
+      { property: "og:image", content: absoluteUrl("/pos-og-image.png") },
+      { name: "twitter:image", content: absoluteUrl("/pos-og-image.png") },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -141,56 +136,13 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function PlausibleAnalytics() {
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    const refresh = () => setEnabled(Boolean(getConsent()?.analytics));
-    refresh();
-    window.addEventListener("mmp-consent-changed", refresh);
-    return () => window.removeEventListener("mmp-consent-changed", refresh);
-  }, []);
-
-  useEffect(() => {
-    if (!enabled || !ANALYTICS_DOMAIN) return;
-    const id = "mmp-plausible";
-    if (document.getElementById(id)) return;
-
-    const script = document.createElement("script");
-    script.id = id;
-    script.defer = true;
-    script.src = "https://plausible.io/js/script.js";
-    script.dataset.domain = ANALYTICS_DOMAIN;
-    document.head.appendChild(script);
-
-    return () => {
-      script.remove();
-    };
-  }, [enabled]);
-
-  return null;
-}
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-
-  useEffect(() => {
-    const cleanup = startPageTracking();
-    const handleConsent = () => {
-      startPageTracking();
-    };
-    window.addEventListener("mmp-consent-changed", handleConsent);
-    return () => {
-      cleanup();
-      window.removeEventListener("mmp-consent-changed", handleConsent);
-    };
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
-      <PlausibleAnalytics />
-      <AnalyticsConsent />
+      <MailroomGuide />
     </QueryClientProvider>
   );
 }

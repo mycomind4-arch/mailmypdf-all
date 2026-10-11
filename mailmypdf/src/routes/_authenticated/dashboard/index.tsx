@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { mailingStatus } from "@mailmypdf/workflow-ui";
 import { getUserOrders } from "@/lib/user.functions";
 import { authenticatedHeaders } from "@/lib/authenticated-client";
-import { FileUp, PenLine } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock3, FileUp, PenLine, TriangleAlert } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({
@@ -23,18 +23,36 @@ function MailDesk() {
   });
   const orders = query.data?.orders ?? [];
   const attention = orders.filter((order) => mailingStatus(order.status).needsAttention);
+  const inTransit = orders.filter((order) => mailingStatus(order.status).inTransit);
+  const confirmed = orders.filter((order) => mailingStatus(order.status).paymentConfirmed);
   return (
     <div className="space-y-8 pb-10">
-      <section className="envelope-card p-6 sm:p-9">
-        <p className="eyebrow">Your Mail Desk</p>
-        <h1 className="mt-4 font-serif text-3xl leading-tight sm:text-5xl">
-          What do you need to send?
-        </h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          Bring your PDF or start a letter. Review every page, choose your mailing options, and see
-          the full price before you pay.
-        </p>
-        <div className="mt-7 grid gap-4 sm:grid-cols-2">
+      <section className="relative overflow-hidden rounded-xl border border-rule bg-card p-6 shadow-card sm:p-9">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-cobalt/[.06] blur-3xl" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[43%] lg:block">
+          <img
+            src="/images/workspace/mail-desk-still-life.png"
+            alt=""
+            className="h-full w-full object-cover object-center opacity-85"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-card via-card/65 to-transparent" />
+        </div>
+        <div className="relative">
+          <div className="flex flex-wrap items-start justify-between gap-5">
+            <div>
+              <p className="eyebrow">Your Mail Desk</p>
+              <h1 className="mt-4 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">
+                Send something with confidence.
+              </h1>
+              <p className="mt-4 max-w-2xl text-muted-foreground">
+                Prepare a document, review every detail, and keep a clear record from draft to delivery.
+              </p>
+            </div>
+            <Link to="/dashboard/orders" className="hidden items-center gap-2 text-sm text-cobalt underline-offset-4 hover:underline sm:inline-flex">
+              View your mailings <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="mt-7 grid gap-3 sm:grid-cols-2">
           <Link
             to="/send"
             className="flex items-start gap-4 rounded-lg border border-cobalt bg-cobalt p-5 text-white hover:bg-cobalt/90"
@@ -60,10 +78,33 @@ function MailDesk() {
               </span>
             </span>
           </Link>
+          </div>
+          <p className="mt-5 text-sm text-muted-foreground">
+            Review → approve → pay → track. Nothing is sent without your approval.
+          </p>
         </div>
-        <p className="mt-5 text-sm text-muted-foreground">
-          Review → approve → pay → track. Opening a workflow does not send a mailing.
-        </p>
+      </section>
+      <section aria-label="Mail desk summary" className="grid grid-cols-2 overflow-hidden rounded-xl border border-rule bg-card shadow-sm sm:grid-cols-4">
+        <div className="border-b border-rule p-4 sm:border-b-0 sm:border-r">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><Clock3 className="h-4 w-4 text-cobalt" /> Tracked</div>
+          <div className="mt-2 font-serif text-3xl">{orders.length}</div>
+          <div className="mt-1 text-[11px] text-muted-foreground">mailings in your desk</div>
+        </div>
+        <div className="border-b border-rule p-4 sm:border-b-0 sm:border-r">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><TriangleAlert className="h-4 w-4 text-stamp" /> Attention</div>
+          <div className="mt-2 font-serif text-3xl">{attention.length}</div>
+          <div className="mt-1 text-[11px] text-muted-foreground">records to review</div>
+        </div>
+        <div className="border-r border-rule p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Confirmed</div>
+          <div className="mt-2 font-serif text-3xl">{confirmed.length}</div>
+          <div className="mt-1 text-[11px] text-muted-foreground">payment received</div>
+        </div>
+        <div className="p-4">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><ArrowRight className="h-4 w-4 text-cobalt" /> In motion</div>
+          <div className="mt-2 font-serif text-3xl">{inTransit.length}</div>
+          <div className="mt-1 text-[11px] text-muted-foreground">reported in transit</div>
+        </div>
       </section>
       <section className="envelope-card p-6 sm:p-7" aria-labelledby="mailings-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">

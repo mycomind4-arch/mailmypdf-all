@@ -179,7 +179,11 @@ function OrderDetails({
           </button>
           {view.needsAttention && (
             <p className="mt-3 text-sm">
-              <Link to="/contact" className="text-cobalt underline">
+              <Link
+                to="/support"
+                search={{ workflowId: "", orderId: order.id, issue: status.startsWith("failed") ? "mailing failure" : "order status" }}
+                className="text-cobalt underline"
+              >
                 Contact support
               </Link>{" "}
               and include order #{order.id.slice(0, 8).toUpperCase()}.

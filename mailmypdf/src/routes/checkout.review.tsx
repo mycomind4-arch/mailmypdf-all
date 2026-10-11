@@ -32,6 +32,7 @@ function CheckoutReviewPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reviewed, setReviewed] = useState(false);
 
   useEffect(() => {
     loadQuote();
@@ -57,6 +58,10 @@ function CheckoutReviewPage() {
   }
 
   async function handleProceedToPayment() {
+    if (!reviewed) {
+      setError("Please confirm that you reviewed the recipient, document, service, and total.");
+      return;
+    }
     try {
       setSubmitting(true);
       setError(null);
@@ -239,12 +244,25 @@ function CheckoutReviewPage() {
 
               {/* CTA Buttons */}
               <div className="space-y-2">
+                <label className="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-left text-xs leading-5 text-amber-950 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                  <input
+                    type="checkbox"
+                    checked={reviewed}
+                    onChange={(event) => setReviewed(event.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 rounded border-amber-400"
+                  />
+                  <span>
+                    I reviewed the exact document, recipient, mailing service, and total. I
+                    understand that payment starts the mailing process and that MailMyPDF is a
+                    document and mailing service, not legal or tax advice.
+                  </span>
+                </label>
                 <button
                   onClick={handleProceedToPayment}
-                  disabled={submitting}
+                  disabled={submitting || !reviewed}
                   className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 text-white rounded-lg font-bold transition"
                 >
-                  {submitting ? "Processing..." : "Proceed to Payment"}
+                  {submitting ? "Opening secure checkout..." : "Confirm review & proceed"}
                 </button>
                 <button
                   onClick={() => window.history.back()}

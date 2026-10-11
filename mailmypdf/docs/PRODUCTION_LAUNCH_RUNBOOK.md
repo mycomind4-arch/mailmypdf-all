@@ -89,6 +89,8 @@ Set a 32+ character `MAILMYPDF_CLEANUP_SECRET`.
 
 The Cloudflare Worker cron runs every five minutes and invokes:
 
+- `/api/internal/scheduled-mailings` — claims and processes due durable scheduled mailings
+
 - `/api/internal/proof-processor`
 - `/api/internal/publication-scheduler`
 

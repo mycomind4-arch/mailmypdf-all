@@ -1,24 +1,63 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { distributedRateLimit } from "@/lib/distributed-rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+
+const AI_ASSIST_MAX_BODY_BYTES = 1_000_000;
+const AI_ASSIST_INPUT = z.object({
+  action: z.enum(["generate", "improve", "formal", "friendly", "firm", "shorten", "expand"]),
+  prompt: z.string().max(10_000).optional().default(""),
+  currentText: z.string().max(24_000).optional().default(""),
+  letterType: z.string().max(120).optional().default(""),
+});
+
+function json(status: number, body: unknown, headers?: HeadersInit): Response {
+  return Response.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      ...headers,
+    },
+  });
+}
 
 export const Route = createFileRoute("/api/ai-assist")({
   server: {
     handlers: {
+      GET: async () => json(405, { error: "Method not allowed" }, { Allow: "POST" }),
       POST: async ({ request }: { request: Request }) => {
         try {
-          const body = await request.json();
-          const { action, prompt, currentText, letterType } = body;
-
-          // Validate
-          const validActions = ["generate", "improve", "formal", "friendly", "firm", "shorten", "expand"];
-          if (!validActions.includes(action)) {
-            return Response.json({ error: "Invalid action" }, { status: 400 });
+          const contentLength = Number(request.headers.get("content-length") ?? "0");
+          if (Number.isFinite(contentLength) && contentLength > AI_ASSIST_MAX_BODY_BYTES) {
+            return json(413, { error: "The letter request is too large." });
           }
+
+          const limiter = await distributedRateLimit(getClientIp(request), "ai-assist", {
+            maxRequests: 10,
+            windowMs: 60_000,
+          });
+          const rateHeaders = {
+            "X-RateLimit-Limit": "10",
+            "X-RateLimit-Remaining": String(limiter.remaining),
+          };
+          if (!limiter.allowed) {
+            return json(429, { error: "Too many writing requests. Please wait a minute and try again." }, {
+              ...rateHeaders,
+              "Retry-After": String(Math.max(1, Math.ceil(limiter.resetMs / 1000))),
+            });
+          }
+
+          const parsed = AI_ASSIST_INPUT.safeParse(await request.json());
+          if (!parsed.success) {
+            return json(400, { error: "The letter request is incomplete or invalid." }, rateHeaders);
+          }
+          const { action, prompt, currentText, letterType } = parsed.data;
 
           const env = (globalThis as any).__env__ as any;
           const aiBinding = env?.AI;
 
           if (!aiBinding) {
-            return Response.json({ error: "AI service not configured" }, { status: 500 });
+            return json(503, { error: "Writing assistance is temporarily unavailable." }, rateHeaders);
           }
 
           const systemPrompt = `You are a professional letter writing assistant for MailMyPDF, a service that prints and physically mails letters. You help users write clear, effective letters for real-world situations — legal notices, business correspondence, personal letters, official filings, and more.
@@ -70,12 +109,13 @@ Guidelines:
 
           const text = result?.response || "";
           if (!text) {
-            return Response.json({ error: "AI returned no content" }, { status: 500 });
+            return json(502, { error: "Writing assistance returned no content." }, rateHeaders);
           }
 
-          return Response.json({ text: text.trim(), action });
-        } catch (e: any) {
-          return Response.json({ error: e?.message || "AI assistance failed" }, { status: 500 });
+          return json(200, { text: text.trim(), action }, rateHeaders);
+        } catch (e) {
+          console.error("[ai-assist] request failed", e);
+          return json(502, { error: "Writing assistance failed. Please try again." });
         }
       },
     },

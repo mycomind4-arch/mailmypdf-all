@@ -185,9 +185,14 @@
     font-family: var(--font-serif);
     font-weight: 400;
     letter-spacing: -0.012em;
+    text-wrap: balance;
   }
 
   h1 { letter-spacing: -0.028em; }
+
+  p, li {
+    text-wrap: pretty;
+  }
 
   /* Subtle paper texture — extremely faint */
   body {

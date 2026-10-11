@@ -4,6 +4,10 @@ import appealSsdiDenial from "./appeal-ssdi-denial";
 import legalDefenseWrongfulStolenVehicleArrest from "./legal-defense-wrongful-stolen-vehicle-arrest";
 import noticeCp2000Response from "./notice-cp2000-response";
 import noticeIrsNotice from "./notice-irs-notice";
+import uscisRfeResponse from "./uscis-rfe-response";
+import i485RfeResponse from "./i-485-rfe-response";
+import h1bRfeResponse from "./h-1b-rfe-response";
+import eb1RfeResponse from "./eb-1-rfe-response";
 
 /**
  * One authored authority record. `id` must match a canonical workflow id in
@@ -37,4 +41,8 @@ export const AUTHORED_SEO_ENTRIES: readonly AuthoredWorkflowSeoEntry[] = [
   appealSsdiDenial,
   noticeIrsNotice,
   noticeCp2000Response,
+  uscisRfeResponse,
+  i485RfeResponse,
+  h1bRfeResponse,
+  eb1RfeResponse,
 ];

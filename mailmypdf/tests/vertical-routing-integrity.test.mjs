@@ -7,6 +7,8 @@ const root = process.cwd();
 const sections = fs.readFileSync(path.join(root, "src/lib/section-registry.ts"), "utf8");
 const registry = fs.readFileSync(path.join(root, "src/verticals/registry.ts"), "utf8");
 const ecosystem = fs.readFileSync(path.join(root, "src/lib/ecosystem.ts"), "utf8");
+const publicWorkflows = fs.readFileSync(path.join(root, "src/routes/ecosystem.tsx"), "utf8");
+const workflowsAlias = fs.readFileSync(path.join(root, "src/routes/workflows.tsx"), "utf8");
 
 const canonicalSections = [
   "appeal-mail",
@@ -74,4 +76,12 @@ test("navigation does not send users to legacy deployment domains", () => {
 
   assert.doesNotMatch(navigationSources, /(?:appeal-mail|notice-respond|immigration-mail|dispute-mail|benefits-appeal)\.pages\.dev/i);
   assert.doesNotMatch(navigationSources, /mycomind4-arch-mailmypdf-(?:smallbusiness|private-office)\.pages\.dev/i);
+});
+
+test("public workflows entry point uses canonical product families and marketing navigation", () => {
+  assert.match(publicWorkflows, /SECTION_REGISTRY/);
+  assert.equal(publicWorkflows.includes("workflowAuthorityPages"), false);
+  assert.equal(publicWorkflows.includes("apps/verticals"), false);
+  assert.match(publicWorkflows, /MailMyPDF product families/);
+  assert.match(workflowsAlias, /redirect\(\{ to: "\/ecosystem" \}\)/);
 });

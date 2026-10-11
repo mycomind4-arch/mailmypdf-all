@@ -67,6 +67,18 @@ import {
   RecoveryCaseError,
 } from "./recovery-case-service";
 import { createRecoveryCaseStore } from "./recovery-store.server";
+import {
+  addResolveEvidence,
+  advanceResolveMatter,
+  approveResolveAction,
+  createResolveMatter,
+  executeResolveAction,
+  getResolveMatter,
+  listResolveNextActions,
+  previewResolveAction,
+  ResolveError,
+} from "@/lib/resolve/resolve.server";
+import { findResolutionWorkflows } from "@/lib/resolve/registry";
 
 export class McpToolExecutionError extends Error {
   constructor(
@@ -308,6 +320,10 @@ export async function executeMcpTool(
     }
   }
 
+  if (name === "find_resolution_workflow") {
+    return { workflows: findResolutionWorkflows(requiredString(args.query, "query"), boundedLimit(args.limit)) };
+  }
+
   if (name === "find_workflow") {
     const query = requiredString(args.query, "query");
     return { workflows: findWorkflowMatches(query, boundedLimit(args.limit)) };
@@ -360,6 +376,15 @@ export async function executeMcpTool(
   if (name === "create_matter") {
     const workflowId = requiredString(args.workflow_id, "workflow_id");
     const sectionId = requiredString(args.section_id, "section_id");
+    if (sectionId === "resolve") {
+      try {
+        const context = await requireAuthenticatedUser(request);
+        return await createResolveMatter(workflowId, context);
+      } catch (error) {
+        if (error instanceof ResolveError) throw new McpToolExecutionError(error.status, error.message, error.details);
+        throw error;
+      }
+    }
     const workflow = getWorkflowDescriptor(workflowId);
     if (!workflow) throw new McpToolExecutionError(404, "Workflow not found");
     if (workflow.sectionId !== sectionId) {
@@ -407,6 +432,29 @@ export async function executeMcpTool(
           ? "Choose the matching matter with the user, then call get_matter for current progress and the safest continuation step."
           : "No matters were found. Use find_workflow before creating a new matter.",
     };
+  }
+
+  if (["add_evidence", "advance_matter", "preview_action", "approve_action", "execute_action", "list_next_actions"].includes(name)) {
+    const context = await requireAuthenticatedUser(request);
+    try {
+      if (name === "add_evidence") {
+        return await addResolveEvidence({
+          matterId: requiredString(args.matter_id, "matter_id"),
+          kind: requiredString(args.kind, "kind"),
+          title: requiredString(args.title, "title"),
+          data: object(args.data, "data"),
+          secureDocumentId: typeof args.secure_document_id === "string" ? args.secure_document_id : null,
+        }, context);
+      }
+      if (name === "advance_matter") return await advanceResolveMatter(requiredString(args.matter_id, "matter_id"), context);
+      if (name === "preview_action") return await previewResolveAction({ matterId: requiredString(args.matter_id, "matter_id"), capabilityId: requiredString(args.capability_id, "capability_id"), idempotencyKey: idempotencyKey(args.idempotency_key) }, context);
+      if (name === "approve_action") return await approveResolveAction(requiredString(args.action_id, "action_id"), context);
+      if (name === "execute_action") return await executeResolveAction(requiredString(args.action_id, "action_id"), request, context);
+      return await listResolveNextActions(requiredString(args.matter_id, "matter_id"), context);
+    } catch (error) {
+      if (error instanceof ResolveError) throw new McpToolExecutionError(error.status, error.message, error.details);
+      throw error;
+    }
   }
 
   if (name === "get_order_status") {
@@ -769,6 +817,15 @@ export async function executeMcpTool(
     const snapshot = object(await callRuntime(request, base, "GET"), "matter response");
     const matter = object(snapshot.matter, "matter");
     const workflowId = requiredString(matter.workflowId, "matter.workflowId");
+    if (workflowId.startsWith("resolve:")) {
+      try {
+        const context = await requireAuthenticatedUser(request);
+        return await getResolveMatter(matterId, context);
+      } catch (error) {
+        if (error instanceof ResolveError) throw new McpToolExecutionError(error.status, error.message, error.details);
+        throw error;
+      }
+    }
     const verticalId = requiredString(matter.verticalId, "matter.verticalId");
     const status = requiredString(matter.status, "matter.status");
     const documents = Array.isArray(snapshot.documents) ? snapshot.documents : [];

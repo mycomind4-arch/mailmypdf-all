@@ -20,8 +20,8 @@ export async function requireAuthenticatedUser(request: Request): Promise<Authen
   const token = authHeader.slice("Bearer ".length).trim();
   if (!token) throw new AuthenticationError("A bearer access token is required");
 
-  const url = process.env.SUPABASE_URL;
-  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY;
+  const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
+  const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_ANON_KEY;
   if (!url || !publishableKey) throw new Error("Supabase user authentication is not configured");
 
   const supabase = createClient(url, publishableKey, {

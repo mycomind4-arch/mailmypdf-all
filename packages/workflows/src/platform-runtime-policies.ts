@@ -3,9 +3,12 @@ import { getSsaReconsiderationRuntimePolicy } from "./domain-packs/appeal/ssa-re
 import { getImmigrationRuntimePolicy } from "./domain-packs/immigration/cover-letter-runtime-policy.js";
 import { getRecordsRequestRuntimePolicy } from "./domain-packs/records-request/runtime-policy.js";
 import { getNoticeResponseRuntimePolicy } from "./domain-packs/notice-response/runtime-policy.js";
+import { getPrivateOfficeRuntimePolicy } from "./domain-packs/private-office/runtime-policy.js";
 import { workflowByRuntimeId, type RuntimePolicyFamily } from "./canonical-workflow-registry.js";
 import type { WorkflowRuntimePolicyProvider } from "./runtime-policy-registry.js";
 import type { WorkflowRuntimePolicy } from "./matter-runtime-server.js";
+
+export { getPrivateOfficeRuntimePolicy } from "./domain-packs/private-office/runtime-policy.js";
 
 /**
  * Canonical host-facing runtime policy resolver for workflows migrated into the
@@ -18,6 +21,7 @@ const providers: Record<RuntimePolicyFamily, WorkflowRuntimePolicyProvider> = {
   "immigration-cover-letter": getImmigrationRuntimePolicy,
   "records-request": getRecordsRequestRuntimePolicy,
   "notice-response": getNoticeResponseRuntimePolicy,
+  "private-office": getPrivateOfficeRuntimePolicy,
 };
 
 export function platformWorkflowRuntimePolicyFor(workflowId: string): WorkflowRuntimePolicy | null {

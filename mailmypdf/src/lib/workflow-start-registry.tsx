@@ -12,6 +12,9 @@
 import type { ComponentType } from "react"
 
 import AppealCarInsuranceClaimStart from "@mailmypdf/appeal-mail/workflows/appeal-car-insurance-claim/start"
+import AppealEddDisqualificationStart from "@mailmypdf/appeal-mail/workflows/appeal-edd-disqualification/start"
+import AppealFinancialAidDecisionStart from "@mailmypdf/appeal-mail/workflows/appeal-financial-aid-decision/start"
+import AppealGovernmentDecisionStart from "@mailmypdf/appeal-mail/workflows/appeal-government-decision/start"
 import AppealDeniedClaimStart from "@mailmypdf/appeal-mail/workflows/appeal-denied-claim/start"
 import AppealDentalInsuranceDenialStart from "@mailmypdf/appeal-mail/workflows/appeal-dental-insurance-denial/start"
 import AppealInsuranceClaimDenialStart from "@mailmypdf/appeal-mail/workflows/appeal-insurance-claim-denial/start"
@@ -25,6 +28,7 @@ import AppealSsdiDenialStart from "@mailmypdf/appeal-mail/workflows/appeal-ssdi-
 import AppealSsiDenialStart from "@mailmypdf/appeal-mail/workflows/appeal-ssi-denial/start"
 import AppealTimelyFilingDenialStart from "@mailmypdf/appeal-mail/workflows/appeal-timely-filing-denial/start"
 import ImmigrationFilingCoverLetterStart from "@mailmypdf/immigration-mail/workflows/immigration-filing-cover-letter/start"
+import ImmigrationRfeResponseStart from "@/components/immigration-rfe-response-start"
 import Cp2000ResponseStart from "@mailmypdf/notice-respond/workflows/cp2000-response/start"
 import Cp504ResponseStart from "@mailmypdf/notice-respond/workflows/cp504-response/start"
 import IrsBalanceDueNoticeResponseStart from "@mailmypdf/notice-respond/workflows/irs-balance-due-notice-response/start"
@@ -37,9 +41,13 @@ import PublicRecordsRequestStart from "@mailmypdf/records-request/workflows/publ
 import { SecuredTransactionEligibilityIntake as SecuredTransactionEligibilityStart } from "@mailmypdf/secured-transactions-section/workflows/secured-transaction-eligibility/start/EligibilityIntake"
 import NameCapacityResolutionStart from "@mailmypdf/secured-transactions-section/workflows/name-capacity-resolution/start"
 import ObligationValueStart from "@mailmypdf/secured-transactions-section/workflows/obligation-value/start"
+import PrivateOfficeWorkflowStart from "@/components/private-office-workflow-start"
 
 const WORKFLOW_START_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "appeal-mail:appeal-car-insurance-claim": AppealCarInsuranceClaimStart,
+  "appeal-mail:appeal-edd-disqualification": AppealEddDisqualificationStart,
+  "appeal-mail:appeal-financial-aid-decision": AppealFinancialAidDecisionStart,
+  "appeal-mail:appeal-government-decision": AppealGovernmentDecisionStart,
   "appeal-mail:appeal-denied-claim": AppealDeniedClaimStart,
   "appeal-mail:appeal-dental-insurance-denial": AppealDentalInsuranceDenialStart,
   "appeal-mail:appeal-insurance-claim-denial": AppealInsuranceClaimDenialStart,
@@ -53,6 +61,10 @@ const WORKFLOW_START_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "appeal-mail:appeal-ssi-denial": AppealSsiDenialStart,
   "appeal-mail:appeal-timely-filing-denial": AppealTimelyFilingDenialStart,
   "immigration-mail:immigration-filing-cover-letter": ImmigrationFilingCoverLetterStart,
+  "immigration-mail:uscis-rfe-response": ImmigrationRfeResponseStart,
+  "immigration-mail:i-485-rfe-response": ImmigrationRfeResponseStart,
+  "immigration-mail:h-1b-rfe-response": ImmigrationRfeResponseStart,
+  "immigration-mail:eb-1-rfe-response": ImmigrationRfeResponseStart,
   "notice-respond:cp2000-response": Cp2000ResponseStart,
   "notice-respond:cp504-response": Cp504ResponseStart,
   "notice-respond:irs-balance-due-notice-response": IrsBalanceDueNoticeResponseStart,
@@ -65,6 +77,21 @@ const WORKFLOW_START_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "secured-transactions:secured-transaction-eligibility": SecuredTransactionEligibilityStart,
   "secured-transactions:name-capacity-resolution": NameCapacityResolutionStart,
   "secured-transactions:obligation-value": ObligationValueStart,
+  "private-office:beneficiary-information-request": PrivateOfficeWorkflowStart,
+  "private-office:estate-property-dispute": PrivateOfficeWorkflowStart,
+  "private-office:fiduciary-duty-concern": PrivateOfficeWorkflowStart,
+  "private-office:probate-records-investigation": PrivateOfficeWorkflowStart,
+  "private-office:property-estate-reconstruction": PrivateOfficeWorkflowStart,
+  "private-office:probate-estate-administration": PrivateOfficeWorkflowStart,
+  "private-office:probate-executor-document-request": PrivateOfficeWorkflowStart,
+  "private-office:probate-creditor-notice": PrivateOfficeWorkflowStart,
+  "private-office:probate-beneficiary-update": PrivateOfficeWorkflowStart,
+  "private-office:family-trust-asset-inventory": PrivateOfficeWorkflowStart,
+  "private-office:family-trust-distribution-request": PrivateOfficeWorkflowStart,
+  "private-office:family-trust-beneficiary-communication": PrivateOfficeWorkflowStart,
+  "private-office:family-trust-successor-trustee-transition": PrivateOfficeWorkflowStart,
+  "private-office:trust-accounting-demand": PrivateOfficeWorkflowStart,
+  "private-office:trust-beneficiary-notice": PrivateOfficeWorkflowStart,
 }
 
 export function workflowStartComponent(sectionId: string, workflowId: string): ComponentType | undefined {

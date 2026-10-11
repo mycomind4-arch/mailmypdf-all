@@ -35,11 +35,13 @@ async function checkSupabase(): Promise<HealthCheck> {
     const { error } = await supabaseAdmin.from("orders").select("id").limit(1);
     const latencyMs = Date.now() - start;
     if (error) {
-      return { name: "supabase", status: "degraded", latencyMs, message: error.message };
+      console.error("[health] Supabase dependency check failed", error);
+      return { name: "supabase", status: "degraded", latencyMs, message: "Dependency check failed" };
     }
     return { name: "supabase", status: "healthy", latencyMs };
   } catch (e) {
-    return { name: "supabase", status: "unhealthy", message: e instanceof Error ? e.message : "Unknown error" };
+    console.error("[health] Supabase dependency check failed", e);
+    return { name: "supabase", status: "unhealthy", message: "Dependency unavailable" };
   }
 }
 

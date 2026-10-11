@@ -4,6 +4,11 @@ import { CircleHelp, CreditCard, FileText, Mail, ShieldCheck } from "lucide-reac
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/support")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    orderId: typeof search.orderId === "string" ? search.orderId.slice(0, 80) : "",
+    workflowId: typeof search.workflowId === "string" ? search.workflowId.slice(0, 120) : "",
+    issue: typeof search.issue === "string" ? search.issue.slice(0, 160) : "",
+  }),
   head: () => ({
     meta: [
       { title: "Support | MailMyPDF" },
@@ -20,6 +25,16 @@ export const Route = createFileRoute("/support")({
 });
 
 function SupportPage() {
+  const search = Route.useSearch();
+  const context = [
+    search.orderId ? `Order: ${search.orderId}` : "",
+    search.workflowId ? `Workflow: ${search.workflowId}` : "",
+    search.issue ? `Issue: ${search.issue}` : "",
+  ].filter(Boolean).join("\n");
+  const supportHref = `mailto:help@mailmypdf.ai?subject=${encodeURIComponent(
+    search.orderId ? `Help with MailMyPDF order ${search.orderId}` : "MailMyPDF support request",
+  )}${context ? `&body=${encodeURIComponent(`${context}\n\nPlease describe what happened:\n`)}` : ""}`;
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
@@ -37,11 +52,17 @@ function SupportPage() {
               mailing status, tracking, or a MailMyPDF connection used from an AI assistant.
             </p>
             <a
-              href="mailto:help@mailmypdf.ai"
+              href={supportHref}
               className="mt-8 inline-flex rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground"
             >
-              Email help@mailmypdf.ai
+              Email support with context
             </a>
+            {context && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                We’ll include the reference information already available from this page. Please
+                do not email passwords, payment details, or unnecessary sensitive documents.
+              </p>
+            )}
           </div>
         </section>
 

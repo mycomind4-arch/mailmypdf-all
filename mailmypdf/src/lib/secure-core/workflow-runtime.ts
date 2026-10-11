@@ -8,8 +8,13 @@ import {
   getNoticeResponseRuntimePolicy,
   getRecordsRequestRuntimePolicy,
   getImmigrationRuntimePolicy,
+  getPrivateOfficeRuntimePolicy,
   getSsaReconsiderationRuntimePolicy,
   IMMIGRATION_COVER_LETTER_WORKFLOW_ID,
+  USCIS_RFE_RESPONSE_WORKFLOW_ID,
+  I485_RFE_RESPONSE_WORKFLOW_ID,
+  H1B_RFE_RESPONSE_WORKFLOW_ID,
+  EB1_RFE_RESPONSE_WORKFLOW_ID,
   IMMIGRATION_MAIL_VERTICAL_ID,
   insuranceDraftPack,
   isWorkflowExecutable,
@@ -322,7 +327,9 @@ export function resolveCaseWorkflow(workflowId: string, verticalId: string): Cas
     return ssaReconsiderationCaseWorkflow(workflowId as SsaReconsiderationWorkflowId);
   }
   if (verticalId === IMMIGRATION_MAIL_VERTICAL_ID && getImmigrationRuntimePolicy(workflowId)) {
-    return IMMIGRATION_COVER_LETTER;
+    return workflowId === USCIS_RFE_RESPONSE_WORKFLOW_ID || workflowId === I485_RFE_RESPONSE_WORKFLOW_ID || workflowId === H1B_RFE_RESPONSE_WORKFLOW_ID || workflowId === EB1_RFE_RESPONSE_WORKFLOW_ID
+      ? { ...IMMIGRATION_RFE_RESPONSE, id: workflowId }
+      : IMMIGRATION_COVER_LETTER;
   }
   // Generic appeal-mail execution is allowed only for workflows the canonical
   // execution registry marks executable. Public/catalog presence is not runtime permission.
@@ -367,6 +374,31 @@ export function resolveCaseWorkflow(workflowId: string, verticalId: string): Cas
       // false (packages/workflows/src/domain-packs/records-request/runtime-policy.ts)
       // — its analysis is deterministically derived from user input, not a
       // disclosed source document, so there is never a real subject_notice to check.
+      requiresSourceDocument: false,
+    });
+  }
+  if (
+    verticalId === "private-office" &&
+    isWorkflowExecutable("private-office", workflowId) &&
+    getPrivateOfficeRuntimePolicy(workflowId)
+  ) {
+    return Object.freeze({
+      id: workflowId,
+      verticalId: "private-office",
+      noticeFamily: "consumer",
+      responseModes: ["matter-correspondence"],
+      analysisInstructions:
+        "This workflow prepares factual private-office correspondence concerning a probate, " +
+        "estate, fiduciary, beneficiary, or family-trust matter. Use only the user's confirmed " +
+        "facts, dates, role, recipient, requested action, and enclosed records. Do not infer " +
+        "legal rights, fiduciary breaches, beneficiary status, court deadlines, tax treatment, " +
+        "or likely outcomes.",
+      draftInstructions:
+        "Prepare professional correspondence for the stated private-office matter. Preserve " +
+        "the user's factual uncertainty, identify requests clearly, and reference only records " +
+        "actually included. Do not give legal advice, make legal conclusions, threaten action, " +
+        "invent authority, calculate deadlines, or promise a court, trustee, executor, or other " +
+        "recipient will respond or comply.",
       requiresSourceDocument: false,
     });
   }
@@ -559,4 +591,27 @@ const IMMIGRATION_COVER_LETTER: CaseWorkflowDefinition = Object.freeze({
     "document kinds. It is not the filing and must not argue eligibility, cite " +
     "immigration law, state fees, or promise approval or processing times. An " +
     "enclosure kind is only a label: its contents have not been read.",
+});
+
+const IMMIGRATION_RFE_RESPONSE: CaseWorkflowDefinition = Object.freeze({
+  id: USCIS_RFE_RESPONSE_WORKFLOW_ID,
+  verticalId: IMMIGRATION_MAIL_VERTICAL_ID,
+  noticeFamily: "immigration",
+  responseModes: ["complete-response", "partial-response", "explain-missing-evidence"],
+  analysisInstructions:
+    "This workflow prepares a response to a USCIS Request for Evidence (RFE). Confirm " +
+    "that the uploaded document is an RFE or equivalent USCIS request for additional " +
+    "evidence. Extract the form or benefit type, applicant or beneficiary, petitioner " +
+    "if stated, receipt or case number, notice date, response deadline only if printed, " +
+    "every requested evidence item, any USCIS response address or submission instructions, " +
+    "and any included response cover sheet instructions. Do not infer a deadline, filing " +
+    "address, eligibility, legal standard, or outcome from general knowledge.",
+  draftInstructions:
+    "Prepare a professional RFE response cover letter and exhibit index using only the " +
+    "user-confirmed facts, the RFE's stated requests, and documents actually included. " +
+    "Address each requested item in the notice order, identify any item the user cannot " +
+    "provide without inventing an explanation, and distinguish a document-preparation " +
+    "draft from a legal brief or completed USCIS filing. Never claim USCIS received the " +
+    "response, guarantee approval, invent evidence, cite eligibility rules not supplied " +
+    "by the user, or substitute a guessed mailing address for the one in the notice.",
 });

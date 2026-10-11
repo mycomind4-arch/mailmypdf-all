@@ -36,6 +36,28 @@ function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMsg, setPasswordMsg] = useState<string | null>(null);
   const [passwordSaving, setPasswordSaving] = useState(false);
+  const [privacyMessage, setPrivacyMessage] = useState<string | null>(null);
+  const [privacyBusy, setPrivacyBusy] = useState(false);
+
+  async function requestDocumentDeletion() {
+    if (!window.confirm("Request deletion of all uploaded MailMyPDF documents? This cannot be undone.")) return;
+    setPrivacyBusy(true);
+    setPrivacyMessage(null);
+    try {
+      const response = await fetch("/api/v2/privacy/delete", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ confirm: true }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Deletion request failed");
+      setPrivacyMessage(result.message);
+    } catch (error) {
+      setPrivacyMessage(error instanceof Error ? error.message : "Deletion request failed");
+    } finally {
+      setPrivacyBusy(false);
+    }
+  }
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -143,6 +165,33 @@ function SettingsPage() {
       </div>
 
       <ConnectedApps />
+
+      {/* Privacy controls */}
+      <div className="envelope-card p-6">
+        <h3 className="font-serif text-lg">Privacy & document controls</h3>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+          Uploaded documents are scanned, protected, and removed according to the retention policy.
+          You can export your secure-document metadata or request deletion of active uploads at any time.
+          Mailing and accounting records may be retained when needed to provide proof of service.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <a
+            href="/api/v2/privacy/export"
+            className="inline-flex items-center rounded-full border border-rule px-5 py-2 text-sm font-medium hover:border-cobalt"
+          >
+            Download my secure data
+          </a>
+          <button
+            type="button"
+            onClick={() => void requestDocumentDeletion()}
+            disabled={privacyBusy}
+            className="inline-flex items-center rounded-full border border-red-300 px-5 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+          >
+            {privacyBusy ? "Requesting deletion…" : "Delete uploaded documents"}
+          </button>
+        </div>
+        {privacyMessage && <p role="status" className="mt-4 text-sm text-muted-foreground">{privacyMessage}</p>}
+      </div>
 
       {/* Password change */}
       <div className="envelope-card p-6">

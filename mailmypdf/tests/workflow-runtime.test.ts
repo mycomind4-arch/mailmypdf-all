@@ -237,3 +237,33 @@ test("the immigration cover letter resolves only under the immigration-mail vert
   assert.match(workflow.draftInstructions, /not the filing/);
   assert.throws(() => resolveCaseWorkflow("immigration-filing-cover-letter", "appeal-mail"), /enabled case runtime/);
 });
+
+test("the USCIS RFE response resolves to the immigration runtime", () => {
+  assert.ok(platformWorkflowRuntimePolicyFor("uscis-rfe-response"));
+  const workflow = resolveCaseWorkflow("uscis-rfe-response", "immigration-mail");
+  assert.deepEqual(workflow.responseModes, ["complete-response", "partial-response", "explain-missing-evidence"]);
+  assert.match(workflow.analysisInstructions, /Request for Evidence/);
+  assert.match(workflow.draftInstructions, /guarantee approval/);
+  assert.throws(() => resolveCaseWorkflow("uscis-rfe-response", "private-office"), /enabled case runtime/);
+});
+
+test("the I-485 RFE response resolves under immigration-mail", () => {
+  const workflow = resolveCaseWorkflow("i-485-rfe-response", "immigration-mail");
+  assert.equal(workflow.id, "i-485-rfe-response");
+  assert.equal(workflow.noticeFamily, "immigration");
+  assert.match(workflow.analysisInstructions, /I-485|Request for Evidence/);
+});
+
+test("the H-1B RFE response resolves under immigration-mail", () => {
+  const workflow = resolveCaseWorkflow("h-1b-rfe-response", "immigration-mail");
+  assert.equal(workflow.id, "h-1b-rfe-response");
+  assert.equal(workflow.noticeFamily, "immigration");
+  assert.match(workflow.analysisInstructions, /Request for Evidence/);
+});
+
+test("the EB-1 RFE response resolves under immigration-mail", () => {
+  const workflow = resolveCaseWorkflow("eb-1-rfe-response", "immigration-mail");
+  assert.equal(workflow.id, "eb-1-rfe-response");
+  assert.equal(workflow.noticeFamily, "immigration");
+  assert.match(workflow.analysisInstructions, /Request for Evidence/);
+});

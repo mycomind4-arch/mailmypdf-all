@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.mailmypdf.local</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>/Users/macdizzle/dev/mailmypdf-all-main/scripts/local-host.sh</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/macdizzle/dev/mailmypdf-all-main/mailmypdf</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>5</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/macdizzle/Library/Logs/mailmypdf-local.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/macdizzle/Library/Logs/mailmypdf-local.error.log</string>
+</dict>
+</plist>

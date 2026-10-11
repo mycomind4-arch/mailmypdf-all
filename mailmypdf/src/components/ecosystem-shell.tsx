@@ -129,7 +129,7 @@ function EcosystemHeader({ config }: { config: EcosystemShellConfig }) {
           showMobileControls={false}
         />
       ) : null}
-      <header className="sticky top-0 z-50 border-b border-rule/60 bg-card/95 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-rule/60 bg-card/90 shadow-[0_4px_18px_-16px_rgba(11,37,69,.55)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Brand */}
         <Link to="/" className={`flex items-center gap-2.5 group ${isAuth ? "lg:hidden" : ""}`}>
@@ -168,7 +168,7 @@ function EcosystemHeader({ config }: { config: EcosystemShellConfig }) {
                 Mail a PDF
               </NavLink>
               <RecentDropdown config={config} />
-              <NavLink to={config.workflowsUrl} className="ml-2 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+              <NavLink to={config.workflowsUrl} className="ml-2 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0">
                 New Matter
                 <ArrowRight size={14} />
               </NavLink>
@@ -206,7 +206,7 @@ function EcosystemHeader({ config }: { config: EcosystemShellConfig }) {
               <NavLink to={config.authUrl} className="ml-2 inline-flex h-10 items-center rounded-md border border-rule bg-card px-4 text-sm font-medium text-foreground transition-colors hover:border-brand/50 hover:text-brand">
                 Sign In
               </NavLink>
-              <NavLink to={config.workflowsUrl} className="ml-2.5 inline-flex h-10 items-center rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-hover">
+              <NavLink to={config.workflowsUrl} className="ml-2.5 inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white shadow-[0_6px_16px_-10px_rgba(37,99,235,.9)] transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-brand-hover hover:shadow-[0_10px_20px_-10px_rgba(37,99,235,.9)] active:translate-y-0">
                 {config.ctaLabel ?? "Start a Workflow"}
               </NavLink>
               <NavLink
@@ -222,7 +222,7 @@ function EcosystemHeader({ config }: { config: EcosystemShellConfig }) {
 
         {/* Mobile toggle */}
         <button
-          className="flex h-9 w-9 items-center justify-center rounded-md border border-rule md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-rule bg-card text-foreground transition-[background-color,border-color] hover:border-cobalt/35 hover:bg-paper-deep md:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Menu"
           aria-expanded={mobileOpen}

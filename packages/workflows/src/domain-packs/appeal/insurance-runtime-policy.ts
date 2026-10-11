@@ -14,6 +14,9 @@ import { insuranceAppealWorkflowSpecs } from "./insurance-workflows.js";
 
 export const INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS = Object.freeze([
   "appeal-denied-claim",
+  "appeal-edd-disqualification",
+  "appeal-financial-aid-decision",
+  "appeal-government-decision",
   ...insuranceAppealWorkflowSpecs.map((workflow) => workflow.workflowId),
 ] as const);
 

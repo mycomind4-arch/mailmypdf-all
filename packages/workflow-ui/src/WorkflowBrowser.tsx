@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { StatusPill } from "./StatusPill";
+import { WorkflowArtwork } from "./WorkflowArtwork";
 
 export type WorkflowAvailabilityFilter = "all" | "ready" | "not-connected";
 
@@ -12,6 +13,8 @@ export interface WorkflowBrowserItem {
   ready: boolean;
   description?: string;
   meta?: string;
+  imageSrc?: string;
+  artworkSeed?: string;
 }
 
 export interface WorkflowBrowserProps {
@@ -110,6 +113,9 @@ export function WorkflowBrowser({
         <div className="wf-browser-list">
           {rows.map((item) => (
             <a key={item.id} href={item.href} className="wf-browser-row">
+              <div className="wf-browser-row-media">
+                {item.artworkSeed ? <WorkflowArtwork sectionLabel={item.sectionLabel} title={item.title} seed={item.artworkSeed} /> : <img src={item.imageSrc ?? ""} alt="" loading="lazy" decoding="async" />}
+              </div>
               <div className="wf-browser-row-main">
                 <div className="wf-browser-row-top">
                   <span className="wf-card-eyebrow">{item.sectionLabel}</span>

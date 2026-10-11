@@ -12,8 +12,8 @@ import {
 } from "../src/lib/workflow-registry"
 
 test("canonical workflow registry includes all original identities and recovered bureau intakes", () => {
-  assert.equal(WORKFLOW_REGISTRY_COUNT, 441)
-  assert.equal(WORKFLOW_REGISTRY.length, 441)
+  assert.equal(WORKFLOW_REGISTRY_COUNT, 449)
+  assert.equal(WORKFLOW_REGISTRY.length, 449)
   for (const slug of ["equifax-dispute", "experian-dispute", "transunion-dispute"]) {
     assert.equal(workflowById(`dispute-mail/${slug}`)?.maturity, "domain-ready")
   }
