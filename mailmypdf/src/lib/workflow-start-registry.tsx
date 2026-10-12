@@ -15,6 +15,9 @@ import { getNoticeResponseFactoryArtifact } from "@mailmypdf/workflows"
 import { workflowById } from "@mailmypdf/workflows/canonical-registry"
 
 import AppealCarInsuranceClaimStart from "@mailmypdf/appeal-mail/workflows/appeal-car-insurance-claim/start"
+import AppealEddDisqualificationStart from "@mailmypdf/appeal-mail/workflows/appeal-edd-disqualification/start"
+import AppealFinancialAidDecisionStart from "@mailmypdf/appeal-mail/workflows/appeal-financial-aid-decision/start"
+import AppealGovernmentDecisionStart from "@mailmypdf/appeal-mail/workflows/appeal-government-decision/start"
 import AppealDeniedClaimStart from "@mailmypdf/appeal-mail/workflows/appeal-denied-claim/start"
 import AppealDentalInsuranceDenialStart from "@mailmypdf/appeal-mail/workflows/appeal-dental-insurance-denial/start"
 import AppealInsuranceClaimDenialStart from "@mailmypdf/appeal-mail/workflows/appeal-insurance-claim-denial/start"
@@ -46,6 +49,9 @@ import ObligationValueStart from "@mailmypdf/secured-transactions-section/workfl
 
 const WORKFLOW_START_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "appeal-mail:appeal-car-insurance-claim": AppealCarInsuranceClaimStart,
+  "appeal-mail:appeal-edd-disqualification": AppealEddDisqualificationStart,
+  "appeal-mail:appeal-financial-aid-decision": AppealFinancialAidDecisionStart,
+  "appeal-mail:appeal-government-decision": AppealGovernmentDecisionStart,
   "appeal-mail:appeal-denied-claim": AppealDeniedClaimStart,
   "appeal-mail:appeal-dental-insurance-denial": AppealDentalInsuranceDenialStart,
   "appeal-mail:appeal-insurance-claim-denial": AppealInsuranceClaimDenialStart,

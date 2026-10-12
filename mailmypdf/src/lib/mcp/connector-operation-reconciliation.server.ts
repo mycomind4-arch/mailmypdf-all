@@ -85,7 +85,7 @@ export function createConnectorReceiptResolver(deps: {
 }) {
   return async function resolveConnectorReceipt(operation: ConnectorOperation) {
     if (operation.kind !== "prepare_checkout") {
-      return requireReviewForStaleConnectorOperation(operation);
+      return requireReviewForStaleConnectorOperation();
     }
 
     const candidates = await deps.findCheckoutCandidates(operation);

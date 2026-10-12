@@ -17,7 +17,7 @@ export interface ApprovedPacketForCheckout {
   responsePages: number;
   supportingPages: number;
   totalCents: number;
-  mailClass: "standard" | "certified" | "registered";
+  mailClass: "standard" | "certified" | "certified_return_receipt" | "registered";
   recipient: CheckoutMailingAddress;
 }
 

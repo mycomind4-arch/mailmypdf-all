@@ -33,7 +33,7 @@ export type PricingKey = "standard" | "certified" | "registered";
 
 export type MailType = "first_class" | "certified" | "certified_return_receipt" | "registered";
 
-export type MailClass = "standard" | "certified" | "registered";
+export type MailClass = "standard" | "certified" | "certified_return_receipt" | "registered";
 
 export type PricingBand =
   | "FREE"
@@ -75,6 +75,10 @@ export interface WorkflowPricingProfile {
   supportingPageRateCents: number;
   /** Certified mail surcharge (cents, on top of standard mail) */
   certifiedMailSurchargeCents: number;
+  /** Certified mail + electronic return receipt surcharge (cents, on top of standard mail) */
+  certifiedReturnReceiptMailSurchargeCents: number;
+  /** Mail class pre-selected for this workflow (customers may downgrade). */
+  defaultMailClass: MailClass;
   /** Registered mail surcharge (cents, on top of standard mail) */
   registeredMailSurchargeCents: number;
   /** Commercial status — only 'production' can accept payment */
@@ -92,6 +96,8 @@ export interface FulfillmentCostConfig {
   certifiedCostCents: number;
   /** Lob cost per piece for registered mail (cents) */
   registeredCostCents: number;
+  /** Lob add-on fee for USPS Electronic Return Receipt (cents) */
+  returnReceiptCostCents: number;
   /** Additional per-page cost for extra pages (cents) */
   extraPageCostCents: number;
   /** Margin added on top of Lob cost (cents) */
@@ -227,7 +233,10 @@ export const FULFILLMENT_COSTS: FulfillmentCostConfig = {
   standardCostCents: 105,    // ~$1.05 per piece (USPS First-Class 1oz)
   certifiedCostCents: 695,   // $6.95 per piece (USPS Certified Mail)
   registeredCostCents: 2450, // $24.50 per piece (USPS Registered Mail)
-  extraPageCostCents: 5,     // ~$0.05 per extra page (USPS additional ounce)
+  returnReceiptCostCents: 291, // $2.91 Lob add-on for USPS Electronic Return Receipt
+  // Lob extra B&W page, Developer tier, post 2026-07-12 (Startup $0.09, Growth $0.08).
+  // Source: https://help.lob.com/print-and-mail/ready-to-get-started/pricing-details
+  extraPageCostCents: 10,
   mailMarginCents: 300,      // $3.00 margin on premium mail services
 };
 
@@ -235,6 +244,8 @@ export const FULFILLMENT_COSTS: FulfillmentCostConfig = {
 export const MAIL_CLASS_PRICES: Record<MailClass, number> = {
   standard: 499,    // $4.99
   certified: FULFILLMENT_COSTS.certifiedCostCents + FULFILLMENT_COSTS.mailMarginCents, // $9.95
+  certified_return_receipt:
+    FULFILLMENT_COSTS.certifiedCostCents + FULFILLMENT_COSTS.returnReceiptCostCents + FULFILLMENT_COSTS.mailMarginCents, // $12.86 default
   registered: FULFILLMENT_COSTS.registeredCostCents + FULFILLMENT_COSTS.mailMarginCents, // $27.50
 };
 
@@ -259,6 +270,8 @@ export function getMailCost(mailClass: MailClass): number {
   switch (mailClass) {
     case "standard": return FULFILLMENT_COSTS.standardCostCents;
     case "certified": return FULFILLMENT_COSTS.certifiedCostCents;
+    case "certified_return_receipt":
+      return FULFILLMENT_COSTS.certifiedCostCents + FULFILLMENT_COSTS.returnReceiptCostCents;
     case "registered": return FULFILLMENT_COSTS.registeredCostCents;
   }
 }
@@ -292,6 +305,8 @@ export const DIGITAL_ONLY_CAPABILITIES: WorkflowCapabilities = {
 // ═══════════════════════════════════════════════════════════════════════════
 
 const ALL_MAIL_SERVICES: MailClass[] = ["standard", "certified", "registered"];
+// Only profiles that opt in expose certified + electronic return receipt.
+const ALL_MAIL_SERVICES_WITH_RETURN_RECEIPT: MailClass[] = ["standard", "certified", "certified_return_receipt", "registered"];
 const STANDARD_MAIL_ONLY: MailClass[] = ["standard"];
 const STANDARD_AND_CERTIFIED: MailClass[] = ["standard", "certified"];
 
@@ -308,6 +323,11 @@ const profile = (
     includedPages?: number;
     includedMail?: "none" | "standard";
     availableMailServices?: MailClass[];
+    /** Per-profile override of the certified surcharge (cents on top of standard mail). */
+    certifiedMailSurchargeCents?: number;
+    /** Per-profile override of the certified + return receipt surcharge (cents on top of standard mail). */
+    certifiedReturnReceiptMailSurchargeCents?: number;
+    defaultMailClass?: MailClass;
     extraPageRateCents?: number;
     supportingPageRateCents?: number;
     commercialStatus?: CommercialStatus;
@@ -325,7 +345,10 @@ const profile = (
   availableMailServices: opts.availableMailServices ?? ALL_MAIL_SERVICES,
   extraPageRateCents: opts.extraPageRateCents ?? 40,
   supportingPageRateCents: opts.supportingPageRateCents ?? 25,
-  certifiedMailSurchargeCents: getMailSurcharge("certified"),
+  certifiedMailSurchargeCents: opts.certifiedMailSurchargeCents ?? getMailSurcharge("certified"),
+  certifiedReturnReceiptMailSurchargeCents:
+    opts.certifiedReturnReceiptMailSurchargeCents ?? getMailSurcharge("certified_return_receipt"),
+  defaultMailClass: opts.defaultMailClass ?? "standard",
   registeredMailSurchargeCents: getMailSurcharge("registered"),
   commercialStatus: opts.commercialStatus ?? "production",
   capabilities: opts.capabilities ?? DEFAULT_CAPABILITIES,
@@ -380,6 +403,12 @@ const mailmypdfProfiles: WorkflowPricingProfile[] = [
 const noticeRespondProfiles: WorkflowPricingProfile[] = [
   profile("cp2000-response", "notice-respond", "ADVANCED", 6999, {
     includedMail: "standard",
+    // docs/workflows/cp2000/fulfillment-payments-decision.md: the deadline-driven reply
+    // defaults to certified + electronic return receipt; standard stays an explicit downgrade.
+    availableMailServices: ALL_MAIL_SERVICES_WITH_RETURN_RECEIPT,
+    defaultMailClass: "certified_return_receipt",
+    certifiedMailSurchargeCents: 1495,
+    certifiedReturnReceiptMailSurchargeCents: 1995,
     pricingRationale: "Specialized IRS CP2000 discrepancy analysis with evidence mapping, findings extraction, strategy generation, and draft validation",
     commercialStatus: "production",
   }),
@@ -1095,6 +1124,15 @@ export function getWorkflowPricingProfile(workflowId: string): WorkflowPricingPr
   return catalogByWorkflowId.get(workflowId);
 }
 
+/**
+ * Mail class a workflow pre-selects in review. Unknown workflows and workflows
+ * without an opinion get "standard". The server still prices whatever class the
+ * approved packet records, so this is a UI default, never a price input.
+ */
+export function getDefaultMailClass(workflowId: string): MailClass {
+  return getWorkflowPricingProfile(workflowId)?.defaultMailClass ?? "standard";
+}
+
 export function getWorkflowPricingProfileOrThrow(workflowId: string): WorkflowPricingProfile {
   const profile = catalogByWorkflowId.get(workflowId);
   if (!profile) throw new Error(`No pricing profile found for workflow: ${workflowId}`);
@@ -1199,6 +1237,11 @@ export function calculateQuote(input: QuoteInput): Quote {
       const base = profile.includedMail === "standard" ? 0 : PRICES.standard;
       mailServiceCost = base + profile.certifiedMailSurchargeCents;
       mailUpgradeCost = profile.certifiedMailSurchargeCents;
+    } else if (input.mailClass === "certified_return_receipt") {
+      // Certified + electronic return receipt: standard price + combined surcharge
+      const base = profile.includedMail === "standard" ? 0 : PRICES.standard;
+      mailServiceCost = base + profile.certifiedReturnReceiptMailSurchargeCents;
+      mailUpgradeCost = profile.certifiedReturnReceiptMailSurchargeCents;
     } else if (input.mailClass === "registered") {
       // Registered: standard price + registered surcharge
       const base = profile.includedMail === "standard" ? 0 : PRICES.standard;

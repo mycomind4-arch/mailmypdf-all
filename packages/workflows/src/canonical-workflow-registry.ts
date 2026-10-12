@@ -2,7 +2,7 @@ import seeds from "./canonical-workflows.json" with { type: "json" };
 
 export type WorkflowId = `${string}/${string}`;
 export type CanonicalWorkflowMaturity = "catalog" | "source-verified" | "domain-ready" | "executable";
-export type RuntimePolicyFamily = "insurance-appeal" | "ssa-reconsideration" | "immigration-cover-letter" | "records-request" | "notice-response";
+export type RuntimePolicyFamily = "insurance-appeal" | "ssa-reconsideration" | "immigration-cover-letter" | "records-request" | "notice-response" | "private-office";
 export type WorkflowExecutionBinding = Readonly<{
   entry: "workspace-start" | "public-start";
   /** Separate, explicit verification for an authority-page execution CTA. */
@@ -34,7 +34,7 @@ export type WorkflowDefinition = Readonly<{
 }>;
 
 const policyFamilies = new Set<RuntimePolicyFamily>([
-  "insurance-appeal", "ssa-reconsideration", "immigration-cover-letter", "records-request", "notice-response",
+  "insurance-appeal", "ssa-reconsideration", "immigration-cover-letter", "records-request", "notice-response", "private-office",
 ]);
 
 /** Validate authored metadata, then derive every path and maturity label once. */

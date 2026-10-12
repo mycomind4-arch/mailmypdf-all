@@ -163,3 +163,26 @@ test("Lob webhook verifier validates HMAC and timestamp", async () => {
     event_type: { id: "letter.delivered" },
   });
 });
+
+test("Lob provider sends certified_return_receipt as extra_service", async () => {
+  let body = "";
+  await createLobLetter(
+    {
+      referenceId: "order-err",
+      pdfUrl: "https://example.test/packet.pdf",
+      to: address,
+      from: address,
+      idempotencyKey: "mail:err",
+      extraService: "certified_return_receipt",
+    },
+    {
+      apiKey: "test-key",
+      maxAttempts: 1,
+      fetchImpl: async (_url, init) => {
+        body = String(init?.body ?? "");
+        return new Response(JSON.stringify({ id: "ltr_err" }), { status: 200, headers: { "content-type": "application/json" } });
+      },
+    },
+  );
+  assert.match(body, /extra_service=certified_return_receipt/);
+});

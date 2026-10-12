@@ -1,0 +1,337 @@
+{
+  "$schema": "../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "workflow",
+  "extends": ["_shared/uscis-response-core"],
+  "identity": {
+    "id": "i-864-affidavit-of-support-rfe-response",
+    "canonicalId": "immigration-mail/i-864-affidavit-of-support-rfe-response",
+    "title": "I-864 Affidavit of Support RFE Response",
+    "vertical": "immigration-mail",
+    "family": "uscis-notice-response",
+    "registryStatus": "new-canonical-required",
+    "status": "research-complete",
+    "maturityTarget": "executable",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-02-27",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12",
+    "pricingProfileKey": "rfe",
+    "selectionRank": 2
+  },
+  "buildTargets": {
+    "registry": ["packages/workflows/src/canonical-workflows.json (new canonical record + execution binding)", "mailmypdf/WORKFLOW_INVENTORY.json (pnpm registry:generate)"],
+    "landing": ["immigration-mail/workflows/i-864-affidavit-of-support-rfe-response/config.ts (new)"],
+    "seo": ["mailmypdf/src/lib/workflow-seo-entries/i-864-affidavit-of-support-rfe-response.ts (new; must pass seo:authority:validate >= 85)"],
+    "manifest": ["immigration-mail/workflows/i-864-affidavit-of-support-rfe-response/manifest.ts (new)"],
+    "steps": ["immigration-mail/workflows/i-864-affidavit-of-support-rfe-response/start/workflow.ts", "immigration-mail/workflows/i-864-affidavit-of-support-rfe-response/start/index.tsx (StepShell + @mailmypdf/step-workflow)"],
+    "calculators": ["packages/workflows/src/domain-packs/immigration/i864-sufficiency.ts (new, pure function, 100% branch coverage)", "packages/workflows/src/domain-packs/immigration/poverty-guidelines-2026.ts (new, data module with effectiveDate)"],
+    "noticeModel": ["packages/document-intelligence/src/schemas/uscis-rfe-i864.ts (new)"],
+    "requestTaxonomy": ["packages/workflows/src/domain-packs/immigration/i864-rfe-profile.ts (new)"],
+    "officialForms": ["packages/forms/src/registry.ts (register I-864 08/24/26, I-864A)"],
+    "pricing": ["packages/pricing/src/index.ts (map canonical id to 'rfe')"],
+    "acceptance": ["immigration-mail/tests/acceptance/i-864-affidavit-of-support-rfe-response/"]
+  },
+  "selection": {
+    "rank": 2,
+    "why": "Affidavit-of-support defects are reported as the most common reason for I-485 RFEs; the fix needs a new government form, multi-person ink signatures and arithmetic, which a guided tool does better than a blank template. The new 08/24/26 edition became mandatory on 2026-10-01, creating fresh RFEs for old-edition filings.",
+    "demand": [
+      { "keyword": "i-864a", "usMonthlyVolume": 4400, "cpcUsd": 2.84, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "joint sponsor i-864", "usMonthlyVolume": 210, "cpcUsd": 1.23, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "i-864 rfe", "usMonthlyVolume": 20, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "uscis request for evidence affidavit of support (autocomplete)", "sourceId": "src.kw.autocomplete" }
+    ],
+    "conversionThesis": [
+      "Exact-match 'I-864 RFE' volume is small, but the I-864/I-864A/joint-sponsor cluster is large and the RFE moment is high-intent.",
+      "Calculator content (2026 poverty guidelines, household size, assets) is a durable SEO and lead-magnet asset.",
+      "Multi-signer coordination (joint sponsor in another state) is a pain point MailMyPDF solves with the contributor portal plus mailing."
+    ],
+    "outOfScope": "Consular (NVC/DOS) affidavit-of-support requests are answered through DOS systems, not by mail to USCIS. Detect and route away."
+  },
+  "sources": [
+    { "id": "src.i864.page", "title": "I-864, Affidavit of Support Under Section 213A of the INA", "publisher": "USCIS", "url": "https://www.uscis.gov/i-864", "kind": "agency-page", "lastUpdated": "2026-09-04", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.i864.instr", "title": "Instructions for Form I-864", "publisher": "USCIS", "url": "https://www.uscis.gov/sites/default/files/document/forms/i-864instr.pdf", "kind": "form-instructions", "edition": "08/24/26", "retrievedAt": "2026-10-12", "verification": "verified-primary", "notes": "Full text extracted and read (18 pages)." },
+    { "id": "src.i864p", "title": "I-864P, HHS Poverty Guidelines for Affidavit of Support", "publisher": "USCIS", "url": "https://www.uscis.gov/i-864p", "kind": "agency-page", "lastUpdated": "2026-02-27", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.irs.transcript", "title": "Get Transcript", "publisher": "IRS", "url": "https://www.irs.gov/individuals/get-transcript", "kind": "agency-page", "retrievedAt": "2026-10-12", "verification": "cited-not-fetched", "notes": "Referenced by I-864 instructions." }
+  ],
+  "facts": [
+    { "id": "fact.i864.edition", "statement": "Current edition is 08/24/26 (published 2026-08-31); the 10/17/24 edition was accepted only during a 30-day grace period; from 2026-10-01 only the 08/24/26 edition is accepted, and other editions are handled under 8 CFR 103.2(b)(8). USCIS will not reject an I-485 filed with an earlier I-864 edition.", "sourceIds": ["src.i864.page"], "verification": "verified-primary", "volatile": true, "recheck": "monthly", "productImpact": "Edition guard; marketing hook for RFEs caused by the old edition." },
+    { "id": "fact.i864.credit-release", "statement": "The 08/24/26 edition includes a privacy release authorizing USCIS to request information from consumer reporting agencies; a credit or security freeze can delay review, so sponsors should respond promptly to release requests.", "sourceIds": ["src.i864.page"], "verification": "verified-primary", "productImpact": "Sponsor briefing must disclose this before they sign." },
+    { "id": "fact.i864.contract", "statement": "The I-864 is a contract between sponsor and the U.S. Government; agencies may seek repayment of designated means-tested benefits; the obligation continues until the immigrant becomes a citizen, is credited with 40 qualifying quarters, dies, or ceases to be an LPR (or the sponsor dies); divorce does not end it.", "sourceIds": ["src.i864.instr", "src.i864.page"], "verification": "verified-primary", "productImpact": "Contributor portal must show this before a sponsor signs; never minimized in copy." },
+    { "id": "fact.i864.threshold", "statement": "Sponsors must show household income of at least 125% of the HHS poverty guidelines for household size (100% for a petitioning sponsor on active duty in the U.S. Armed Forces or Coast Guard sponsoring a spouse or child; not available to joint or substitute sponsors).", "sourceIds": ["src.i864.instr", "src.i864p"], "verification": "verified-primary" },
+    { "id": "fact.i864.poverty-2026", "statement": "2026 guidelines effective 2026-03-01 (125% column, 48 states/DC/territories): household 2 $27,050; 3 $34,150; 4 $41,250; 5 $48,350; 6 $55,450; 7 $62,550; 8 $69,650; +$7,100 each additional. Alaska 125%: 2 $33,813; 3 $42,688; 4 $51,563; 5 $60,438; 6 $69,313; 7 $78,188; 8 $87,063; +$8,875. Hawaii 125%: 2 $31,113; 3 $39,275; 4 $47,438; 5 $55,600; 6 $63,763; 7 $71,925; 8 $80,088; +$8,163. 100% column (48 states): 2 $21,640; 3 $27,320; 4 $33,000; 5 $38,680; 6 $44,360; 7 $50,040; 8 $55,720; +$5,680. Alaska 100%: 2 $27,050; 3 $34,150; 4 $41,250; 5 $48,350; 6 $55,450; 7 $62,550; 8 $69,650; +$7,100. Hawaii 100%: 2 $24,890; 3 $31,420; 4 $37,950; 5 $44,480; 6 $51,010; 7 $57,540; 8 $64,070; +$6,530.", "sourceIds": ["src.i864p"], "verification": "verified-primary", "volatile": true, "recheck": "every February-March (new HHS guidelines)", "effectiveDate": "2026-03-01" },
+    { "id": "fact.i864.household-size", "statement": "Household size counts the sponsor, spouse, unmarried children under 21 (even without custody, with a narrow exception), every dependent on the most recent federal return, all immigrants sponsored on this affidavit, previously sponsored immigrants still under an I-864 obligation, and optionally relatives living with the sponsor who sign I-864A (counted only to use their income); nobody is counted twice.", "sourceIds": ["src.i864.instr"], "verification": "verified-primary" },
+    { "id": "fact.i864.tax-evidence", "statement": "Provide an IRS transcript or a photocopy of the federal individual income tax return for the most recent tax year counting from the date of signing; with a photocopy include every W-2 and 1099 (not needed with a transcript unless a joint return is filed and the sponsor qualifies on own income); include all schedules when self-employed; no state returns; plain (uncertified) transcripts or copies are acceptable unless an official asks.", "sourceIds": ["src.i864.instr"], "verification": "verified-primary" },
+    { "id": "fact.i864.not-required-to-file", "statement": "If the sponsor was not required to file a federal return because income was too low, attach a typed or printed explanation; for any other reason, attach an explanation with evidence of the exemption; residence abroad does not exempt U.S. citizens or LPRs; required-but-unfiled returns must be filed first and the transcript or copy attached.", "sourceIds": ["src.i864.instr"], "verification": "verified-primary" },
+    { "id": "fact.i864.assets", "statement": "If income is short, assets of the sponsor, I-864A household members and the intending immigrant may be combined; required value is 5x the shortfall, 3x when a U.S. citizen sponsors a spouse or a child 18 or older, and 1x for an orphan who will be adopted in the U.S. and acquire citizenship under INA 320. Assets must be convertible to cash within one year without considerable hardship; home equity requires ownership proof, a recent licensed appraisal and lien evidence; a car counts only if another working car is not counted.", "sourceIds": ["src.i864.instr"], "verification": "verified-primary" },
+    { "id": "fact.i864.joint-sponsor", "statement": "A joint sponsor is a U.S. citizen, LPR or national, at least 18, domiciled in the U.S., who alone meets 125% for everyone they sponsor without combining with the petitioner; at most two joint sponsors; the petitioner must still sign an I-864 and provide the most recent tax evidence (unless not required to file).", "sourceIds": ["src.i864.instr"], "verification": "verified-primary" },
+    { "id": "fact.i864.i864a", "statement": "Income of household members (spouse, dependents, or relatives living in the residence, each at least 18) counts only if they sign Form I-864A; the intending immigrant spouse's income counts if it will continue from the same source after LPR status (I-864A only if they have accompanying children).", "sourceIds": ["src.i864.instr"], "verification": "verified-primary" },
+    { "id": "fact.i864.domicile", "statement": "A sponsor whose residence is outside the U.S. but claims U.S. domicile must attach an explanation and evidence (qualifying employment abroad, temporary stay abroad with ties, or good-faith intent to re-establish domicile by the immigrant's admission or adjustment).", "sourceIds": ["src.i864.instr"], "verification": "verified-primary" },
+    { "id": "fact.i864.signature", "statement": "Every affidavit must carry the sponsor's signature; stamped or typewritten names are not accepted; a photocopied, faxed or scanned copy of the original ink-signed affidavit is valid; unsigned forms are rejected; sponsor family name, address, SSN and signature are required for lockbox acceptance.", "sourceIds": ["src.i864.instr", "src.i864.page"], "verification": "verified-primary" },
+    { "id": "fact.i864.fill-rules", "statement": "Type or print in black ink; 'N/A' for inapplicable items and 'None' for zero answers unless directed otherwise; extra space in Part 11 or attached sheets with name, A-number, page/part/item and signature/date on each sheet; Item 16 (most recent tax year and total income) must never be left blank.", "sourceIds": ["src.i864.instr"], "verification": "verified-primary" },
+    { "id": "fact.i864.substitute-sponsor", "statement": "A substitute sponsor applies only when the I-130 petitioner died after approval; the beneficiary must also file an explanation asking that the revoked I-130 be reinstated, plus the approval notice.", "sourceIds": ["src.i864.instr"], "verification": "verified-primary", "productImpact": "Humanitarian reinstatement is discretionary and legal -> strong referral." },
+    { "id": "fact.i864.change-of-address", "statement": "Non-citizen sponsors must file Form I-865 within 10 days of moving; civil penalties apply for failure.", "sourceIds": ["src.i864.instr"], "verification": "verified-primary", "productImpact": "Post-approval reminder content (not in the RFE packet)." }
+  ],
+  "noticeModel": {
+    "documentTypes": ["USCIS Request for Evidence (I-485 or related) whose requests concern the Affidavit of Support"],
+    "identificationSignals": ["'Form I-864' or 'Affidavit of Support'", "'joint sponsor'", "'I-864A'", "'household size'", "'125 percent'", "'federal income tax'"],
+    "rejectSignals": ["National Visa Center / Department of State letterhead or 'CEAC' (consular case: route away)", "RFE whose only requests are non-financial (route to i-485-rfe-response)", "Notice of Intent to Deny (route to notice-of-intent-to-deny-response)"],
+    "extractionSchema": {
+      "id": "uscis.rfe.i864.v1",
+      "version": 1,
+      "documentKinds": ["uscis_notice"],
+      "strict": true,
+      "fields": [
+        { "id": "notice_kind", "label": "Notice kind", "type": "text", "description": "Type of notice as titled.", "required": true, "sourceRequired": true, "allowedValues": ["request_for_evidence", "notice_of_intent_to_deny", "other"] },
+        { "id": "form_number", "label": "Form number", "type": "text", "description": "Form the notice concerns (usually I-485).", "required": true, "sourceRequired": true },
+        { "id": "receipt_number", "label": "Receipt number", "type": "text", "description": "Receipt number as printed.", "required": true, "sourceRequired": true, "sensitivity": "T2", "validationPattern": "^[A-Z]{3}[0-9]{10}$" },
+        { "id": "a_number", "label": "A-Number", "type": "text", "description": "A-number if printed.", "required": false, "sourceRequired": true, "sensitivity": "T2", "validationPattern": "^A?[0-9]{8,9}$" },
+        { "id": "applicant_name", "label": "Applicant (intending immigrant)", "type": "text", "description": "Applicant name as printed.", "required": true, "sourceRequired": true },
+        { "id": "petitioner_name", "label": "Petitioner / sponsor", "type": "text", "description": "Petitioner name if printed.", "required": false, "sourceRequired": true },
+        { "id": "notice_date", "label": "Notice date", "type": "date", "description": "Date printed on the notice.", "required": true, "sourceRequired": true },
+        { "id": "response_due_date", "label": "Response due date", "type": "date", "description": "Printed due date.", "required": false, "sourceRequired": true },
+        { "id": "response_period_text", "label": "Response period text", "type": "text", "description": "Verbatim deadline sentence.", "required": true, "sourceRequired": true, "maxLength": 600 },
+        { "id": "response_destination", "label": "Response destination", "type": "postal_address", "description": "Address printed for the response.", "required": false, "sourceRequired": true },
+        { "id": "online_response_instructions", "label": "Online response instructions", "type": "text", "description": "Online response statement if any.", "required": false, "sourceRequired": true, "maxLength": 600 },
+        { "id": "requested_items_verbatim", "label": "Requested items (verbatim)", "type": "text_list", "description": "Each request quoted verbatim in order.", "required": true, "sourceRequired": true },
+        { "id": "requires_original_notice_return", "label": "Notice must be returned", "type": "boolean", "description": "Notice instructs returning the notice/cover sheet.", "required": true, "sourceRequired": true },
+        { "id": "cover_sheet_present", "label": "Cover sheet present", "type": "boolean", "description": "Response cover sheet or barcode page present.", "required": true, "sourceRequired": false },
+        { "id": "tax_years_mentioned", "label": "Tax years mentioned", "type": "text_list", "description": "Any tax year named in the requests.", "required": false, "sourceRequired": true },
+        { "id": "household_size_stated", "label": "Household size stated", "type": "integer", "description": "Household size if the notice states one.", "required": false, "sourceRequired": true },
+        { "id": "page_count", "label": "Notice page count", "type": "integer", "description": "Pages uploaded.", "required": true, "sourceRequired": false }
+      ]
+    }
+  },
+  "evidenceKinds": [
+    { "value": "sponsor_status_proof", "label": "Sponsor's proof of U.S. citizenship, nationality or LPR status", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "domicile_evidence", "label": "Evidence of U.S. domicile while living abroad", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "asset_valuation", "label": "Asset ownership and valuation (appraisal, statements, lien records)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "military_duty_proof", "label": "Proof of active duty (for the 100% rule)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true }
+  ],
+  "requestTaxonomy": [
+    { "id": "i864.tax-evidence", "label": "Most recent federal tax transcript or return", "detectionCues": ["most recent", "federal income tax", "tax transcript", "tax return", "IRS"], "evidenceKinds": ["tax_transcript_or_return"], "factIds": ["fact.i864.tax-evidence"], "userGuidance": "An IRS transcript is usually simplest; download it from IRS Get Transcript." },
+    { "id": "i864.w2-1099", "label": "W-2s / 1099s for a photocopied return", "detectionCues": ["W-2", "1099", "wage and tax statement"], "evidenceKinds": ["income_record"], "factIds": ["fact.i864.tax-evidence"] },
+    { "id": "i864.self-employment", "label": "Self-employment schedules", "detectionCues": ["Schedule C", "Schedule E", "Schedule F", "self-employed", "business income"], "evidenceKinds": ["tax_transcript_or_return"], "factIds": ["fact.i864.tax-evidence"] },
+    { "id": "i864.not-required-to-file", "label": "Explanation for not filing a federal return", "detectionCues": ["not required to file", "did not file", "explanation"], "evidenceKinds": ["sworn_declaration"], "requiredDocumentIds": ["doc.not-required-to-file"], "factIds": ["fact.i864.not-required-to-file"] },
+    { "id": "i864.income-insufficient", "label": "Income below the 125% guideline", "detectionCues": ["insufficient", "does not meet", "125 percent", "poverty guidelines", "below"], "evidenceKinds": ["official_form_signed", "income_record", "asset_valuation"], "requiredDocumentIds": ["doc.i864-joint", "doc.i864a"], "factIds": ["fact.i864.threshold", "fact.i864.assets", "fact.i864.joint-sponsor"], "userGuidance": "The calculator shows which fix works: household member (I-864A), assets, or a joint sponsor." },
+    { "id": "i864.household-size", "label": "Household size error or explanation", "detectionCues": ["household size", "dependents", "Part 5"], "evidenceKinds": ["official_form_signed", "tax_transcript_or_return"], "requiredDocumentIds": ["doc.i864-petitioner"], "factIds": ["fact.i864.household-size"] },
+    { "id": "i864.i864a", "label": "Household member contract (I-864A) or proof of relationship/residence", "detectionCues": ["I-864A", "household member", "same residence", "contract between sponsor"], "evidenceKinds": ["official_form_signed", "residence_record", "income_record"], "requiredDocumentIds": ["doc.i864a"], "factIds": ["fact.i864.i864a"] },
+    { "id": "i864.joint-sponsor", "label": "Joint sponsor affidavit and evidence", "detectionCues": ["joint sponsor", "second sponsor", "additional sponsor"], "evidenceKinds": ["official_form_signed", "sponsor_status_proof", "tax_transcript_or_return", "domicile_evidence"], "requiredDocumentIds": ["doc.i864-joint"], "factIds": ["fact.i864.joint-sponsor"] },
+    { "id": "i864.status-proof", "label": "Sponsor proof of status", "detectionCues": ["proof of citizenship", "permanent resident card", "naturalization certificate", "status"], "evidenceKinds": ["sponsor_status_proof"] },
+    { "id": "i864.domicile", "label": "Sponsor domicile", "detectionCues": ["domicile", "residing abroad", "principal residence"], "evidenceKinds": ["domicile_evidence"], "requiredDocumentIds": ["doc.domicile-explanation"], "factIds": ["fact.i864.domicile"] },
+    { "id": "i864.employment-current", "label": "Current employment or income evidence", "detectionCues": ["employment letter", "pay stubs", "current income", "employer"], "evidenceKinds": ["income_record"] },
+    { "id": "i864.assets", "label": "Assets to supplement income", "detectionCues": ["assets", "appraisal", "net value", "bank statements"], "evidenceKinds": ["asset_valuation", "financial_account_record"], "factIds": ["fact.i864.assets"] },
+    { "id": "i864.signature-or-edition", "label": "Unsigned, invalid signature, or outdated edition", "detectionCues": ["signature", "unsigned", "edition", "current version"], "evidenceKinds": ["official_form_signed"], "requiredDocumentIds": ["doc.i864-petitioner"], "factIds": ["fact.i864.edition", "fact.i864.signature", "fact.signature-valid"] },
+    { "id": "i864.intending-immigrant-income", "label": "Intending immigrant's continuing income", "detectionCues": ["intending immigrant's income", "continue from the same source", "beneficiary income"], "evidenceKinds": ["income_record", "tax_transcript_or_return"], "factIds": ["fact.i864.i864a"] },
+    { "id": "i864.military", "label": "Active-duty 100% rule evidence", "detectionCues": ["active duty", "armed forces", "military"], "evidenceKinds": ["military_duty_proof"], "factIds": ["fact.i864.threshold"] },
+    { "id": "i864.substitute-sponsor", "label": "Substitute sponsor / deceased petitioner", "detectionCues": ["substitute sponsor", "deceased", "death of the petitioner", "reinstate"], "evidenceKinds": ["official_form_signed", "civil_termination_record"], "escalationIds": ["esc.i864.substitute-sponsor"], "factIds": ["fact.i864.substitute-sponsor"] }
+  ],
+  "escalation": [
+    { "id": "esc.i864.substitute-sponsor", "trigger": "Petitioner died / substitute sponsor / reinstatement requested.", "detectionCues": ["substitute sponsor", "deceased petitioner", "humanitarian reinstatement"], "severity": "strong-referral", "userMessage": "Cases where the petitioner has died involve a discretionary reinstatement request. We recommend an immigration attorney. MailMyPDF can help organize the forms and evidence after you acknowledge this.", "allowedActions": ["organize-evidence", "draft-after-acknowledgement"], "factIds": ["fact.i864.substitute-sponsor"] },
+    { "id": "esc.i864.consular", "trigger": "Notice is from the National Visa Center / Department of State.", "detectionCues": ["National Visa Center", "Department of State", "CEAC", "consular"], "severity": "hard-stop", "userMessage": "This request is from the National Visa Center / Department of State, which uses its own online process rather than mail to USCIS. MailMyPDF's USCIS workflow does not apply. Follow the instructions on your NVC notice.", "allowedActions": ["view-referral-resources"] }
+  ],
+  "officialForms": [
+    { "id": "form.i864", "agency": "USCIS", "formNumber": "I-864", "title": "Affidavit of Support Under Section 213A of the INA", "edition": "08/24/26", "editionRule": "Only the 08/24/26 edition on or after 2026-10-01.", "sourceUrl": "https://www.uscis.gov/i-864", "instructionsUrl": "https://www.uscis.gov/sites/default/files/document/forms/i-864instr.pdf", "signatures": ["sponsor (wet ink)", "interpreter if used", "preparer if other than sponsor (OQ-02)"], "fillRules": ["Courier New 10 bold typed values", "N/A / None rules", "Part 6 Item 16 never blank", "Part 11 for overflow with name, A-number, page/part/item, signature and date on each extra sheet", "One I-864 per intending immigrant on a separate petition; photocopies allowed for derivatives immigrating within 6 months", "Household size computed by eng.i864-sufficiency, user-confirmed"], "factIds": ["fact.i864.edition", "fact.i864.fill-rules", "fact.typed-font"] },
+    { "id": "form.i864a", "agency": "USCIS", "formNumber": "I-864A", "title": "Contract Between Sponsor and Household Member", "edition": "[VERIFY current edition on uscis.gov/i-864a]", "editionRule": "Current edition only.", "sourceUrl": "https://www.uscis.gov/i-864a", "signatures": ["sponsor (wet ink)", "household member (wet ink)"], "fillRules": ["Household member must be at least 18", "Attach household member's tax evidence"], "factIds": ["fact.i864.i864a"] }
+  ],
+  "requiredDocuments": [
+    { "id": "doc.notice", "title": "The RFE", "origin": "agency-notice", "when": "always", "position": 1, "factIds": ["fact.all-at-once-with-original-notice"] },
+    { "id": "doc.cover-letter", "title": "RFE response cover letter", "origin": "generated", "when": "always", "templateId": "tpl.rfe-cover-letter", "signature": { "required": false, "signers": ["applicant"], "method": "wet-ink-scan" }, "position": 2 },
+    { "id": "doc.exhibit-index", "title": "Exhibit index", "origin": "generated", "when": "always", "templateId": "tpl.exhibit-index", "position": 3 },
+    { "id": "doc.i864-petitioner", "title": "Petitioning sponsor's new Form I-864 (08/24/26) + tax evidence", "origin": "official-form", "when": "any request in i864.* except substitute-only", "officialFormId": "form.i864", "signature": { "required": true, "signers": ["petitioning sponsor"], "method": "wet-ink-scan" }, "position": 4, "factIds": ["fact.i864.joint-sponsor"] },
+    { "id": "doc.i864-joint", "title": "Joint sponsor's Form I-864 + status, domicile and tax evidence", "origin": "official-form", "when": "calculator.result == joint_sponsor_needed or request i864.joint-sponsor", "officialFormId": "form.i864", "signature": { "required": true, "signers": ["joint sponsor"], "method": "wet-ink-scan" }, "position": 5 },
+    { "id": "doc.i864a", "title": "Form I-864A for each household member whose income/assets are used", "origin": "official-form", "when": "calculator uses household member income or assets", "officialFormId": "form.i864a", "signature": { "required": true, "signers": ["sponsor", "household member"], "method": "wet-ink-scan" }, "position": 6 },
+    { "id": "doc.not-required-to-file", "title": "Explanation: not required to file a federal tax return", "origin": "generated", "when": "sponsor states not required to file", "templateId": "tpl.i864.not-required-to-file", "signature": { "required": false, "signers": ["sponsor"], "method": "wet-ink-scan" }, "position": 7 },
+    { "id": "doc.domicile-explanation", "title": "Domicile explanation with evidence", "origin": "generated", "when": "sponsor mailing/physical address outside U.S.", "templateId": "tpl.i864.domicile-explanation", "position": 7 }
+  ],
+  "engines": [
+    {
+      "id": "eng.i864-sufficiency",
+      "name": "I-864 sufficiency calculator",
+      "status": "new",
+      "extends": ["packages/workflows/src/domain-packs/immigration (pure TS)"],
+      "purpose": "Deterministically compute household size, threshold, income sufficiency, asset requirement and joint-sponsor need from user-confirmed inputs, with every number shown to the user with its rule.",
+      "contract": {
+        "input": "{ sponsorRole: petitioner|joint|substitute, residenceRegion: contiguous|alaska|hawaii, activeDutySponsoringSpouseOrChild:boolean, isUsCitizen:boolean, beneficiaryRelationship: spouse|child_under_18|child_18_plus|parent|sibling|other|orphan_adoption, counts: {spouse, childrenUnder21, otherTaxDependents, immigrantsOnThisAffidavit, previouslySponsoredStillObligated, i864aRelatives}, incomes: {sponsor, i864aMembers[], intendingImmigrantContinuing}, assets: {sponsor, i864aMembers, intendingImmigrant} }",
+        "output": "{ householdSize, guidelineYear: 2026, percent: 125|100, thresholdCents, totalIncomeCents, shortfallCents, assetMultiplier: 5|3|1, assetsRequiredCents, assetsAvailableCents, result: sufficient_income|sufficient_with_assets|joint_sponsor_needed, explanationLines[] }",
+        "rules": ["100% only for petitioning sponsor on active duty sponsoring spouse/child (fact.i864.threshold)", "3x multiplier only when a U.S. citizen sponsors a spouse or a child 18+ (fact.i864.assets)", "Joint sponsor computed independently; never combined with petitioner", "Guideline table versioned with effectiveDate; calculation refuses to run with a table older than the current HHS year after March 15 (watcher job)", "Outputs are informational for the user; the form values are user-confirmed"]
+      },
+      "factIds": ["fact.i864.threshold", "fact.i864.poverty-2026", "fact.i864.household-size", "fact.i864.assets", "fact.i864.joint-sponsor"],
+      "acceptanceTests": [
+        "Household 2, contiguous, income $27,050 -> sufficient_income (boundary is inclusive)",
+        "Household 2, contiguous, income $24,000, USC sponsoring spouse, assets $9,150 -> sufficient_with_assets (3 x $3,050)",
+        "Household 2, contiguous, income $24,000, sponsoring parent, assets $9,150 -> joint_sponsor_needed (needs 5 x $3,050 = $15,250)",
+        "Household 10, contiguous -> threshold $69,650 + 2 x $7,100 = $83,850",
+        "Alaska household 4 at 100% active duty -> $41,250",
+        "Spouse counted in Part 5 Item 1 is not double-counted in Item 3"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl.i864.not-required-to-file",
+      "title": "Explanation: sponsor not required to file a federal income tax return",
+      "format": "statement",
+      "slots": [
+        { "slot": "sponsor_name", "from": "confirmed:sponsor.fullName", "required": true },
+        { "slot": "tax_year", "from": "confirmed:sponsor.mostRecentTaxYear", "required": true },
+        { "slot": "reason", "from": "user:sponsor.notRequiredReason", "required": true },
+        { "slot": "evidence_refs", "from": "computed:eng.coverage-matrix.exhibitRefs", "required": false }
+      ],
+      "body": "EXPLANATION REGARDING FEDERAL INCOME TAX FILING\nSponsor: {{sponsor_name}}\nTax year: {{tax_year}}\n\n{{sponsor_name}} was not required to file a U.S. federal individual income tax return for {{tax_year}} because {{reason}}.{{#if evidence_refs}} Supporting evidence is enclosed as {{evidence_refs}}.{{/if}}",
+      "rules": ["Only for 'income below filing requirement' or another stated exemption with evidence", "If the sponsor was required to file but did not, block: they must file and attach the transcript/copy (fact.i864.not-required-to-file)", "No tax advice about whether filing was required; the user asserts it"],
+      "factIds": ["fact.i864.not-required-to-file"]
+    },
+    {
+      "id": "tpl.i864.domicile-explanation",
+      "title": "Sponsor domicile explanation",
+      "format": "statement",
+      "slots": [
+        { "slot": "sponsor_name", "from": "confirmed:sponsor.fullName", "required": true },
+        { "slot": "basis", "from": "user:sponsor.domicileBasis", "required": true },
+        { "slot": "facts", "from": "user:sponsor.domicileFacts", "required": true },
+        { "slot": "evidence_refs", "from": "computed:eng.coverage-matrix.exhibitRefs", "required": true }
+      ],
+      "body": "EXPLANATION OF DOMICILE\nSponsor: {{sponsor_name}}\n\nBasis: {{basis}}\n\n{{facts}}\n\nSupporting evidence: {{evidence_refs}}.",
+      "rules": ["basis must be one of: qualifying employment abroad; temporary stay abroad with maintained U.S. ties; good-faith intent to re-establish U.S. domicile no later than admission/adjustment (fact.i864.domicile)", "User facts only"],
+      "factIds": ["fact.i864.domicile"]
+    },
+    {
+      "id": "tpl.i864.sponsor-briefing",
+      "title": "Sponsor briefing shown in the contributor portal before signing (not mailed)",
+      "format": "instruction-sheet",
+      "slots": [
+        { "slot": "sponsor_name", "from": "confirmed:sponsor.fullName", "required": true },
+        { "slot": "applicant_name", "from": "extraction:applicant_name", "required": true }
+      ],
+      "body": "Before you sign Form I-864 for {{applicant_name}}, {{sponsor_name}}, please read:\n\n- Form I-864 is a contract between you and the U.S. Government. If the person you sponsor receives certain means-tested public benefits, the agency may ask you to repay them and can sue you.\n- Your obligation continues until the person becomes a U.S. citizen, is credited with 40 quarters of work, dies, or stops being a permanent resident (or you die). Divorce does not end it.\n- The current form includes a release that lets USCIS request information from consumer reporting agencies. If you have a credit freeze, respond promptly to any release request.\n- You must sign in ink. A typed name or pasted signature image is not accepted.\n- This is general information from USCIS instructions, not legal advice.",
+      "rules": ["Shown verbatim; sponsor must tick acknowledgement before the signature page is generated", "Not included in the USCIS packet"],
+      "factIds": ["fact.i864.contract", "fact.i864.credit-release", "fact.i864.signature"]
+    }
+  ],
+  "steps": [
+    { "id": "notice", "label": "Your RFE", "purpose": "Upload the RFE; detect affidavit-of-support requests; route NVC notices away.", "uses": ["secureUpload", "documentScanning", "classification", "extraction"], "engines": ["eng.escalation-gate"], "completeWhen": ["notice_clean", "notice_kind == request_for_evidence", "not_consular"] },
+    { "id": "notice-details", "label": "Confirm details", "purpose": "Confirm identifiers, dates, destination and channel.", "engines": ["eng.destination-resolver"], "requires": ["notice"], "completeWhen": ["identifiers_confirmed", "destination_confirmed"] },
+    { "id": "requests", "label": "What USCIS asked for", "purpose": "Itemize every request (I-864 and any others in the same RFE).", "engines": ["eng.request-itemizer"], "requires": ["notice-details"], "completeWhen": ["all_items_categorized_or_reviewed"] },
+    { "id": "timeline", "label": "Deadline plan", "purpose": "Due date, target delivery, ship-by, urgency; signer lead time warning.", "engines": ["eng.uscis-deadline"], "requires": ["notice-details"], "completeWhen": ["deadline_confirmed"] },
+    { "id": "sponsors", "label": "Sponsors & household", "purpose": "Identify the petitioner, any joint sponsor(s) and household members; invite them to the contributor portal.", "engines": ["eng.contributor-portal"], "requires": ["requests"], "completeWhen": ["roles_identified", "invites_sent_or_self"] },
+    { "id": "calculator", "label": "Income check", "purpose": "Household size, 125%/100% threshold, income, assets and joint-sponsor need, each line explained.", "engines": ["eng.i864-sufficiency"], "requires": ["sponsors"], "completeWhen": ["calculation_confirmed_by_user"] },
+    { "id": "evidence", "label": "Tax & income evidence", "purpose": "Collect transcripts/returns, W-2s/1099s, schedules, status and domicile proof per signer.", "engines": ["eng.coverage-matrix"], "requires": ["calculator"], "completeWhen": ["every_item_has_evidence_or_marked_unavailable"] },
+    { "id": "forms", "label": "Forms & ink signatures", "purpose": "Generate I-864 / I-864A from confirmed values; each signer reads the briefing, prints, signs in ink and uploads.", "engines": ["eng.official-form-fill", "eng.wet-ink-signature-loop"], "requires": ["evidence"], "completeWhen": ["all_forms_signed_and_verified"] },
+    { "id": "draft", "label": "Response letter", "purpose": "Cover letter and exhibit index from coverage.", "uses": ["draft", "draftProvenance", "validation"], "requires": ["forms"], "completeWhen": ["draft_validated", "no_unresolved_placeholders"] },
+    { "id": "review", "label": "Review packet", "purpose": "Validation, exact simplex packet, destination, class, delivery estimate, price; approval.", "engines": ["eng.uscis-packet-assembler", "eng.fulfillment-router"], "requires": ["draft", "timeline"], "completeWhen": ["no_error_findings", "exact_packet_approved"] },
+    { "id": "mail", "label": "Pay & send", "purpose": "Pay and send; record tracking and proof; remind non-citizen sponsors about I-865 on moves.", "uses": ["payment", "mailing", "tracking", "proofAudit"], "requires": ["review"], "completeWhen": ["submitted_via_channel", "proof_recorded"] }
+  ],
+  "gates": [
+    { "id": "not-consular", "kind": "policy", "label": "Notice is a USCIS (not NVC/DOS) request", "required": true, "enforcedBy": "eng.escalation-gate" },
+    { "id": "calculation-confirmed", "kind": "fact_confirmation", "label": "User confirmed household size and income inputs", "required": true },
+    { "id": "sponsor-briefing-ack", "kind": "consent", "label": "Each sponsor acknowledged the I-864 contract briefing", "required": true },
+    { "id": "ink-signatures", "kind": "signature", "label": "Every form signature page is a verified wet-ink scan", "required": true, "enforcedBy": "eng.wet-ink-signature-loop" },
+    { "id": "exact-packet-review", "kind": "human_review", "label": "Exact packet approved", "beforeCapability": "approval", "required": true }
+  ],
+  "validation": {
+    "factual": [
+      { "id": "form_values_match_calculator", "description": "Household size and income totals on the generated I-864 equal the confirmed calculator values.", "severity": "error" },
+      { "id": "tax_year_is_most_recent", "description": "Tax evidence year equals the most recent tax year relative to the signing date (user-confirmed).", "severity": "error", "factIds": ["fact.i864.tax-evidence"] }
+    ],
+    "requirement": [
+      { "id": "edition_08_24_26", "description": "Every I-864 page shows edition 08/24/26.", "severity": "error", "factIds": ["fact.i864.edition"] },
+      { "id": "item16_present", "description": "Part 6 Item 16 tax year and total income present (or 'zero'/'N/A' as instructed).", "severity": "error", "factIds": ["fact.i864.fill-rules"] },
+      { "id": "w2s_with_copied_return", "description": "If a photocopied return is used, every W-2/1099 is attached.", "severity": "error", "factIds": ["fact.i864.tax-evidence"] },
+      { "id": "joint_sponsor_independent", "description": "Joint sponsor meets 125% alone for all persons they sponsor.", "severity": "error", "factIds": ["fact.i864.joint-sponsor"] },
+      { "id": "max_two_joint_sponsors", "description": "No more than two joint sponsors.", "severity": "error", "factIds": ["fact.i864.joint-sponsor"] },
+      { "id": "petitioner_still_files", "description": "Petitioning sponsor's signed I-864 and tax evidence included even when a joint sponsor is used.", "severity": "error", "factIds": ["fact.i864.joint-sponsor"] },
+      { "id": "no_state_returns", "description": "Warn and exclude state tax returns.", "severity": "warning", "factIds": ["fact.i864.tax-evidence"] }
+    ]
+  },
+  "pricing": {
+    "profileKey": "rfe",
+    "band": "ADVANCED",
+    "basePriceCents": 7999,
+    "includedPages": 40,
+    "extraPageCents": 25,
+    "contributorSeats": "Unlimited contributors included at launch (conversion lever); revisit after cohort data.",
+    "mailOptions": "Same as i-485-rfe-response",
+    "status": "proposal"
+  },
+  "landing": {
+    "seoTitle": "I-864 RFE Response: Affidavit of Support Fix & Mail",
+    "seoDescription": "Respond to an Affidavit of Support RFE: check the 2026 income rule, prepare a new I-864 or joint sponsor, collect ink signatures, and mail one complete packet.",
+    "eyebrow": "Immigration Mail · Affidavit of Support",
+    "heroTitle": "Fix the Affidavit of Support problem in your RFE, and send it right.",
+    "heroDescription": "Check household size against the 2026 poverty guidelines, see whether assets, a household member or a joint sponsor closes the gap, prepare the current 08/24/26 Form I-864, collect ink signatures from every sponsor, and mail one complete packet with tracked delivery.",
+    "whatYouDo": [
+      "See exactly what USCIS asked for about the I-864",
+      "Check income against the 2026 guidelines for your household size",
+      "Prepare current-edition I-864 and I-864A forms for every sponsor",
+      "Collect ink signatures and tax evidence from sponsors anywhere"
+    ],
+    "whatYouNeed": [
+      "Every page of your RFE",
+      "Sponsor's most recent federal tax transcript or return",
+      "Household details: spouse, children, tax dependents",
+      "Contact details for any joint sponsor or household member"
+    ],
+    "outputs": [
+      "New Form I-864 (and I-864A) filled from your confirmed answers",
+      "A response letter and exhibit index",
+      "One complete packet with tracked delivery"
+    ],
+    "workflowSteps": [
+      ["Upload your RFE", "We find every affidavit-of-support request"],
+      ["Check the numbers", "Household size, income, assets, joint sponsor"],
+      ["Gather from sponsors", "Secure links for documents and ink signatures"],
+      ["Review the packet", "Exact pages, address and price"],
+      ["Send with proof", "Tracked delivery to the notice address"]
+    ],
+    "readyItems": [
+      ["Tax evidence", "IRS transcript or return for the most recent year"],
+      ["Sponsor details", "Names, status and addresses of every sponsor"],
+      ["Household facts", "Who lives with the sponsor and who is a tax dependent"]
+    ],
+    "faqs": [
+      ["What income does a sponsor need in 2026?", "At least 125% of the HHS poverty guidelines for the household size (100% for certain active-duty sponsors). For a household of two in the 48 contiguous states that is $27,050 under the guidelines effective March 1, 2026."],
+      ["Which Form I-864 edition should I use?", "From October 1, 2026, USCIS accepts only the 08/24/26 edition of Form I-864. MailMyPDF fills the current edition."],
+      ["Can my sponsor sign electronically?", "No. USCIS requires a handwritten signature. A scanned copy of a form signed in ink is accepted, but a typed name or pasted signature image is not. Sponsors print the signature page, sign in ink and upload a scan through a secure link."],
+      ["When do I need a joint sponsor?", "When the petitioner's household income, plus any household members or assets that can be counted, does not reach the required level. A joint sponsor must meet the requirement on their own, and the petitioner still signs an I-864."],
+      ["Is signing an I-864 a big commitment?", "Yes. USCIS describes it as a contract with the U.S. Government that can make the sponsor responsible for repaying certain public benefits. Divorce does not end the obligation. Every sponsor sees USCIS's explanation before signing."]
+    ],
+    "indexable": true,
+    "contentStatus": "scaffold"
+  },
+  "seo": {
+    "primaryKeyword": "I-864 RFE",
+    "secondaryKeywords": ["affidavit of support RFE", "I-864 request for evidence", "RFE affidavit of support joint sponsor", "I-864 2026 poverty guidelines", "I-864A household member", "I-864 new edition 08/24/26", "I-864 tax transcript most recent year"],
+    "intent": "Transactional: sponsor or applicant fixing an affidavit-of-support deficiency before a deadline.",
+    "entryToCreate": "mailmypdf/src/lib/workflow-seo-entries/i-864-affidavit-of-support-rfe-response.ts (AuthoredWorkflowSeoEntry; sources: src.i864.page, src.i864.instr, src.i864p, src.pm.v1.e6, src.pa-2026-05, src.uscis.tips-mail)",
+    "internalLinks": ["immigration-mail/i-485-rfe-response", "immigration-mail/notice-of-intent-to-deny-response", "immigration-mail/immigration-affidavit-package"],
+    "contentAssets": ["2026 I-864 income calculator (poverty-guideline table with effective date, household-size explainer); strongest link-earning asset", "Joint sponsor checklist", "Tax transcript vs. return explainer (from I-864 instructions)"],
+    "freshnessRule": "Update the guideline table and every page that states a dollar figure within 7 days of each new I-864P publication (DG-12 analogue for data)."
+  },
+  "marketing": {
+    "positioning": "The only RFE workflow that does the affidavit-of-support math, fills the current I-864, and gets ink signatures from sponsors who live elsewhere, then mails it all as one packet.",
+    "audience": ["Petitioning spouses/parents whose income falls short", "Joint sponsors helping a family member", "Applicants whose I-864 used an old edition or was unsigned"],
+    "hooks": ["New I-864 edition required since October 1, 2026", "2026 poverty guidelines calculator", "No printer needed for your sponsor"],
+    "channels": ["SEO calculator page", "Search ads on 'i-864a', 'joint sponsor i-864' (low CPC per src.kw.dataforseo)", "Retargeting from calculator to RFE workflow"],
+    "complianceRules": ["Never imply a sponsor 'qualifies' as a legal conclusion; show the arithmetic", "Always show the contract obligations near sponsor CTAs", "No 'not a big deal' framing of sponsorship"]
+  },
+  "aiPrompts": {
+    "analysisInstructions": "Confirm the document is a USCIS RFE (not an NVC/Department of State request) and extract the printed identifiers, dates, destination and each request verbatim. Tag requests about the Affidavit of Support with the I-864 taxonomy (tax evidence, W-2/1099, self-employment schedules, not-required-to-file explanation, insufficient income, household size, I-864A, joint sponsor, status, domicile, employment, assets, signature/edition, intending-immigrant income, military, substitute sponsor). Extract any tax years or household size stated. Do not calculate sufficiency; the deterministic calculator does that.",
+    "draftInstructions": "Write the RFE response cover letter listing, per request, the enclosed affidavit(s) of support, contracts, and tax evidence with exhibit references. Use only calculator outputs and values the user confirmed. Do not state that the sponsor 'qualifies' or that income is 'sufficient' as a conclusion; you may state the enclosed documents and the household size and income figures shown on the enclosed forms. Never alter numbers from the forms.",
+    "systemGuardrails": ["The calculator, not the model, produces every number", "Never fill SSNs into any text other than the form field", "Sponsor briefing text is fixed and not model-generated"]
+  },
+  "acceptance": {
+    "scenarios": [
+      { "id": "i864-old-edition", "description": "RFE: I-864 submitted on 10/17/24 edition after 2026-10-01; sponsor income sufficient.", "expect": { "forms": ["I-864 08/24/26 (petitioner)"], "calculator": "sufficient_income", "signatures": 1 }, "required": true },
+      { "id": "i864-joint-sponsor", "description": "Petitioner income $24,000, household 2, sponsoring parent, no assets.", "expect": { "calculator": "joint_sponsor_needed", "forms": ["I-864 petitioner", "I-864 joint sponsor"], "contributors": 1 }, "required": true },
+      { "id": "i864-assets-spouse", "description": "USC petitioner, spouse beneficiary, income $24,000, savings $9,500.", "expect": { "calculator": "sufficient_with_assets", "multiplier": 3 }, "required": true },
+      { "id": "i864-not-required", "description": "Sponsor below filing threshold, no return filed.", "expect": { "documents": ["tpl.i864.not-required-to-file"], "item16": "N/A" }, "required": true },
+      { "id": "i864-nvc-notice", "description": "Uploaded notice is an NVC letter.", "expect": { "escalation": "esc.i864.consular", "workflow": "stopped" }, "required": true },
+      { "id": "i864-signature-image", "description": "Sponsor tries to upload a saved signature image instead of a signed page.", "expect": { "result": "rejected", "driftGuard": "DG-01" }, "required": true }
+    ]
+  },
+  "openQuestions": [
+    { "id": "OQ-I864-01", "question": "Confirm current Form I-864A edition and whether it changed alongside the 08/24/26 I-864.", "owner": "engineering", "blocking": "build" },
+    { "id": "OQ-I864-02", "question": "Can the official I-864 PDF be filled programmatically (AcroForm vs XFA)? Record field map and SHA-256 of the retained PDF.", "owner": "engineering", "blocking": "build", "howToResolve": "Download the official PDF, inspect with pdf-lib, store under forms/generated with sha256 as packages/forms expects." },
+    { "id": "OQ-I864-03", "question": "Preparer section on I-864 when the sponsor completes it through MailMyPDF: self-prepared or does MailMyPDF count as preparer?", "owner": "legal", "blocking": "launch" }
+  ]
+}

@@ -90,8 +90,27 @@ export function assertRecipient(value: unknown): Recipient {
   };
 }
 
+/**
+ * Prices a packet and refuses any premium mail class the workflow's pricing
+ * profile does not actually sell. calculateQuote silently ignores an
+ * unavailable class, and the requested class is what gets persisted and later
+ * sent to Lob, so without this a premium class could ship unpaid.
+ */
+function quoteForMailClass(input: Parameters<typeof calculateQuote>[0]): Quote {
+  const quote = calculateQuote(input);
+  if (input.mailClass && input.mailClass !== "standard" && quote.mailService !== input.mailClass) {
+    throw new CaseError("That mailing method is not available for this workflow");
+  }
+  return quote;
+}
+
 export function assertMailClass(value: unknown): MailClass {
-  if (value === "standard" || value === "certified" || value === "registered") return value;
+  if (
+    value === "standard" ||
+    value === "certified" ||
+    value === "certified_return_receipt" ||
+    value === "registered"
+  ) return value;
   throw new CaseError("Select a mailing method");
 }
 
@@ -179,7 +198,7 @@ export async function materializePacketPreview(
     await persistMeasuredPageCounts(caseId, packet.manifest, context);
   }
 
-  const quote = calculateQuote({
+  const quote = quoteForMailClass({
     workflowId: workflowCase.workflow_id,
     verticalId: workflowCase.vertical_id,
     actualPages: packet.responsePages,
@@ -308,7 +327,7 @@ export async function materializeApprovedPacket(
   const packet = await assemblePacket(letter, documents);
   await persistMeasuredPageCounts(caseId, packet.manifest, context);
 
-  const quote = calculateQuote({
+  const quote = quoteForMailClass({
     workflowId: workflowCase.workflow_id,
     verticalId: workflowCase.vertical_id,
     actualPages: packet.responsePages,

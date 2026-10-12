@@ -184,7 +184,7 @@ export async function ensureCheckoutSession(input: {
       .eq("id", input.order.id)
       .eq("stripe_session_id", session.id);
     if (error) throw new Error("Unable to persist checkout receipt correlation.");
-    return bound as T;
+    return bound as unknown as T;
   };
 
   if (input.order.stripe_session_id) {

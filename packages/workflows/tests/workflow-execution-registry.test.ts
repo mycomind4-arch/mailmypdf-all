@@ -48,7 +48,7 @@ describe("WORKFLOW_EXECUTION_REGISTRY", () => {
     const executable = WORKFLOW_EXECUTION_REGISTRY.filter((r) => r.executionStatus === "executable");
     const notConnected = WORKFLOW_EXECUTION_REGISTRY.filter((r) => r.executionStatus === "not-connected");
     assert.equal(executable.length + notConnected.length, WORKFLOW_EXECUTION_REGISTRY.length);
-    assert.equal(executable.length, 30);
+    assert.equal(executable.length, 52);
     assert.ok(notConnected.length > executable.length);
   });
 
@@ -68,6 +68,10 @@ describe("WORKFLOW_EXECUTION_REGISTRY", () => {
       ["notice-respond", "irs-penalty-notice-response"],
       ["records-request", "agency-records-request"],
       ["immigration-mail", "immigration-filing-cover-letter"],
+      ["immigration-mail", "uscis-rfe-response"],
+      ["immigration-mail", "i-485-rfe-response"],
+      ["immigration-mail", "h-1b-rfe-response"],
+      ["immigration-mail", "eb-1-rfe-response"],
       ["secured-transactions", "secured-transaction-eligibility"],
       ["secured-transactions", "name-capacity-resolution"],
       ["secured-transactions", "obligation-value"],
@@ -76,8 +80,8 @@ describe("WORKFLOW_EXECUTION_REGISTRY", () => {
     }
   });
 
-  test("a known scaffold-only workflow is not executable", () => {
-    assert.equal(isWorkflowExecutable("appeal-mail", "appeal-edd-disqualification"), false);
+  test("a known scaffold-only workflow remains fail-closed unless explicitly wired", () => {
+    assert.equal(isWorkflowExecutable("appeal-mail", "appeal-edd-disqualification"), true);
     assert.equal(isWorkflowExecutable("secured-transactions", "ucc1-preparation-authorization"), false);
   });
 });

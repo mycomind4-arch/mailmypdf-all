@@ -96,7 +96,7 @@ export const Route = createFileRoute("/api/v1/documents/")({
 
             const MAX_TOTAL_ATTACHMENT_BYTES = 40 * 1024 * 1024;
             let totalAttachmentBytes = 0;
-            const attachmentBytes = new Map<string, Uint8Array>();
+            const attachmentBytes = new Map<string, Uint8Array<ArrayBufferLike>>();
             const rows: PacketDocumentRow[] = [];
 
             for (let index = 0; index < attachmentFiles.length; index += 1) {
@@ -137,13 +137,16 @@ export const Route = createFileRoute("/api/v1/documents/")({
                     "EMPTY_ATTACHMENT",
                   );
                 }
-                bytes = await generatePlainTextPdf(attachmentText);
+                bytes = await generatePlainTextPdf(attachmentText) as Uint8Array<ArrayBuffer>;
                 attachmentMime = "application/pdf";
                 attachmentName = attachmentName.replace(/\.[^.]+$/, "") + ".pdf";
               }
 
               const documentId = crypto.randomUUID();
-              attachmentBytes.set(documentId, bytes);
+              // Copy provider/browser bytes into an ArrayBuffer-backed view so
+              // packet assembly remains compatible with Web Crypto's strict
+              // BufferSource types across Node and browser TypeScript libs.
+              attachmentBytes.set(documentId, bytes as Uint8Array<ArrayBuffer>);
               rows.push({
                 document_id: documentId,
                 role: "evidence",

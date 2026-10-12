@@ -35,6 +35,8 @@ type Address = {
   postalCode: string;
 };
 
+const localTestCheckoutEnabled = import.meta.env.VITE_MAILMYPDF_TEST_CHECKOUT_BYPASS === "true";
+
 const emptyAddress: Address = {
   name: "",
   line1: "",
@@ -128,6 +130,18 @@ function SendPage() {
         return;
       }
       setCheckout({ orderId: created.orderId, token: created.token });
+      if (localTestCheckoutEnabled) {
+        const testResult = await createCheckoutFn({
+          data: {
+            orderId: created.orderId,
+            token: created.token,
+            approvedPriceCents: priceCents,
+          },
+        });
+        if ("error" in testResult) throw new Error(testResult.error);
+        window.location.assign(`/orders/${created.orderId}?token=${encodeURIComponent(created.token)}&paid=1`);
+        return;
+      }
       setStep(3);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");

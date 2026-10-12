@@ -1,6 +1,6 @@
 import type { PlatformId } from "@mailmypdf/core";
 
-export type MailingClass = "standard" | "certified" | "registered";
+export type MailingClass = "standard" | "certified" | "certified_return_receipt" | "registered";
 
 export interface MailingRequest {
   id: PlatformId;

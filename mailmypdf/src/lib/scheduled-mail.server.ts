@@ -503,6 +503,7 @@ export async function processScheduledMailing(scheduleId: string): Promise<Sched
   if (!schedule.order_id || schedule.batch_id) {
     return blockSchedule(schedule, "Only single approved direct-mail orders are executable in this release.");
   }
+  const scheduledOrderId = schedule.order_id;
 
   // Operational safety interlock: never charge unless automatic provider
   // submission is intentionally enabled and Lob is configured.
@@ -516,7 +517,7 @@ export async function processScheduledMailing(scheduleId: string): Promise<Sched
 
   let state: ApprovedDirectMailExecutionState;
   try {
-    state = await loadApprovedDirectMailExecutionState(schedule.order_id, schedule.owner_id);
+    state = await loadApprovedDirectMailExecutionState(scheduledOrderId, schedule.owner_id);
   } catch (error) {
     if (error instanceof McpDirectMailError && error.status < 500) {
       return blockSchedule(schedule, error.message);
@@ -627,7 +628,7 @@ export async function processScheduledMailing(scheduleId: string): Promise<Sched
 
   const paidAt = new Date().toISOString();
   const transition = await getStateMachineService().transitionOrder(
-    schedule.order_id,
+    scheduledOrderId,
     "paid_pending_manual_fulfillment",
     {
       triggeredBy: "scheduled_job",
@@ -646,7 +647,7 @@ export async function processScheduledMailing(scheduleId: string): Promise<Sched
   );
 
   if (!transition.ok || !transition.persisted) {
-    const recorded = await scheduledPaymentEventExists(schedule.order_id, schedule.id);
+    const recorded = await scheduledPaymentEventExists(scheduledOrderId, schedule.id);
     if (!recorded) {
       throw new ScheduledMailError(
         503,

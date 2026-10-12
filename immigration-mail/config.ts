@@ -47,6 +47,16 @@ export const immigrationMailConfig = {
     {
       "slug": "h-1b-rfe-response",
       "title": "H-1B RFE Response",
+      "description": "Organize specialty-occupation, LCA, employer-employee, assignment, and beneficiary evidence around the actual H-1B RFE."
+    },
+    {
+      "slug": "eb-1-rfe-response",
+      "title": "EB-1 RFE Response",
+      "description": "Organize extraordinary-ability criteria, acclaim, final-merits, and supporting evidence around the actual EB-1 RFE."
+    },
+    {
+      "slug": "h-1b-rfe-response",
+      "title": "H-1B RFE Response",
       "description": "Structure an H-1B RFE response packet using the notice and supporting material you provide."
     },
     {

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { StatusPill, type StatusPillTone } from "./StatusPill";
+import { WorkflowArtwork } from "./WorkflowArtwork";
 
 export interface WorkflowDetailMetric {
   label: string;
@@ -37,6 +38,8 @@ export interface WorkflowDetailSummaryProps {
   unavailableLabel?: string;
   metrics?: WorkflowDetailMetric[];
   guide?: WorkflowDetailGuide;
+  imageSrc?: string;
+  artworkSeed?: string;
   children?: ReactNode;
 }
 
@@ -54,6 +57,8 @@ export function WorkflowDetailSummary({
   unavailableLabel = "Runtime not connected",
   metrics = [],
   guide,
+  imageSrc,
+  artworkSeed,
   children,
 }: WorkflowDetailSummaryProps) {
   return (
@@ -74,6 +79,12 @@ export function WorkflowDetailSummary({
           <span className="wf-detail-unavailable">{unavailableLabel}</span>
         )}
       </header>
+
+      {imageSrc && (
+        <div className="wf-detail-hero">
+          {artworkSeed ? <WorkflowArtwork sectionLabel={sectionLabel} title={title} seed={artworkSeed} variant="hero" /> : <img src={imageSrc} alt="" />}
+        </div>
+      )}
 
       {metrics.length > 0 && (
         <div className="wf-detail-metrics">

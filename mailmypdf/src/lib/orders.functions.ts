@@ -92,7 +92,20 @@ export const getMailCheckoutQuote = createServerFn({ method: "POST" })
     return { totalCents };
   });
 
-type CheckoutResult = { clientSecret: string } | { error: string };
+type CheckoutResult = { clientSecret: string; testBypass?: boolean } | { error: string };
+
+function localTestCheckoutEnabled(): boolean {
+  if (process.env.MAILMYPDF_TEST_CHECKOUT_BYPASS !== "true") return false;
+  if ((process.env.PAYMENTS_ENV || "sandbox") !== "sandbox") return false;
+
+  const configuredBase = process.env.MAILMYPDF_BASE_URL || "http://localhost:8080";
+  try {
+    const hostname = new URL(configuredBase).hostname;
+    return hostname === "localhost" || hostname === "127.0.0.1";
+  } catch {
+    return false;
+  }
+}
 
 export const createCheckoutForOrder = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => checkoutInput.parse(data))
@@ -118,6 +131,57 @@ export const createCheckoutForOrder = createServerFn({ method: "POST" })
     if (!canTransition(order.status as OrderStatus, "checkout_created"))
       return { error: "This order has already been paid or is no longer available." };
 
+    const { mailCheckoutQuote } = await import("@/lib/mail-checkout-quote.server");
+    const { totalCents } = await mailCheckoutQuote(order);
+    if (!approvedMailPriceMatches(data.approvedPriceCents, totalCents))
+      return { error: "The checkout total changed. Go back and review the price again." };
+
+    // Local-only QA path: preserve the normal paid → Lob lifecycle without
+    // opening Stripe Checkout. This is deliberately impossible on live
+    // payment environments or non-local base URLs.
+    if (localTestCheckoutEnabled()) {
+      const testLobKey = process.env.LOB_TEST_API_KEY;
+      if (!testLobKey || !testLobKey.startsWith("test_")) {
+        return { error: "Local checkout bypass needs a Lob test key (LOB_TEST_API_KEY)." };
+      }
+
+      const syntheticSessionId = `test_checkout_${order.id}`;
+      const { data: updated, error: updateError } = await supabaseAdmin
+        .from("orders")
+        .update({
+          status: "paid_pending_manual_fulfillment",
+          paid_at: new Date().toISOString(),
+          stripe_session_id: syntheticSessionId,
+        })
+        .eq("id", order.id)
+        .eq("status", "draft")
+        .select("id");
+
+      if (updateError) return { error: updateError.message };
+      if (!updated || updated.length !== 1) {
+        return { error: "This order was already completed or is no longer available." };
+      }
+
+      await supabaseAdmin.from("order_events").insert([
+        {
+          order_id: order.id,
+          type: "payment.received",
+          label: "Test payment accepted (local preview)",
+          metadata: { stripe_session_id: syntheticSessionId, amount_total: totalCents },
+        },
+        { order_id: order.id, type: "order.pending_fulfillment", label: "Preparing for mailing" },
+      ]);
+
+      try {
+        const { submitOrderToLob } = await import("@/lib/lob.server");
+        await submitOrderToLob(order.id, { apiKey: testLobKey });
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : "Lob test submission failed." };
+      }
+
+      return { clientSecret: "test_checkout_bypass", testBypass: true };
+    }
+
     try {
       const stripe = createStripeClient();
 
@@ -134,10 +198,7 @@ export const createCheckoutForOrder = createServerFn({ method: "POST" })
         }
       }
 
-      const { mailCheckoutQuote } = await import("@/lib/mail-checkout-quote.server");
-      const { totalCents, description } = await mailCheckoutQuote(order);
-      if (!approvedMailPriceMatches(data.approvedPriceCents, totalCents))
-        return { error: "The checkout total changed. Go back and review the price again." };
+      const { description } = await mailCheckoutQuote(order);
 
       const returnUrl = new URL(`/orders/${order.id}`, `${getMailMyPdfBaseUrl()}/`);
       returnUrl.searchParams.set("token", order.lookup_token);

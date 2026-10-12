@@ -5,6 +5,7 @@ import {
   createInsuranceAppealManifestForWorkflow,
   INSURANCE_APPEAL_MANIFEST_PROFILES,
   INSURANCE_APPEAL_REQUIRED_CAPABILITIES,
+  INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS,
 } from "../src/index.js";
 
 describe("Insurance appeal manifest factory", () => {
@@ -72,10 +73,10 @@ describe("Insurance appeal manifest factory", () => {
 
 
 test("shared insurance profiles cover every platform runtime id and expose chat fields", () => {
-  assert.equal(INSURANCE_APPEAL_MANIFEST_PROFILES.length, 11);
+  assert.equal(INSURANCE_APPEAL_MANIFEST_PROFILES.length, INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS.length);
   assert.equal(
     new Set(INSURANCE_APPEAL_MANIFEST_PROFILES.map((profile) => profile.workflowId)).size,
-    11,
+    INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS.length,
   );
 
   const defined = createInsuranceAppealManifestForWorkflow(

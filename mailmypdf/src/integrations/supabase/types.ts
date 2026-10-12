@@ -2142,6 +2142,36 @@ export type Database = {
         }
         Relationships: []
       }
+      resolve_matter_state: {
+        Row: { matter_id: string; owner_id: string; resolution_workflow_id: string; state: string; facts: Json; created_at: string; updated_at: string }
+        Insert: { matter_id: string; owner_id: string; resolution_workflow_id: string; state?: string; facts?: Json; created_at?: string; updated_at?: string }
+        Update: { matter_id?: string; owner_id?: string; resolution_workflow_id?: string; state?: string; facts?: Json; updated_at?: string }
+        Relationships: []
+      }
+      resolve_evidence: {
+        Row: { id: string; matter_id: string; owner_id: string; kind: string; title: string; data: Json; secure_document_id: string | null; verified: boolean; created_at: string }
+        Insert: { id?: string; matter_id: string; owner_id: string; kind: string; title: string; data?: Json; secure_document_id?: string | null; verified?: boolean; created_at?: string }
+        Update: { kind?: string; title?: string; data?: Json; secure_document_id?: string | null; verified?: boolean }
+        Relationships: []
+      }
+      resolve_actions: {
+        Row: { id: string; matter_id: string; owner_id: string; capability_id: string; provider_id: string; status: string; request: Json; preview: Json; provider_reference: string | null; idempotency_key: string; approved_at: string | null; executed_at: string | null; error: Json | null; created_at: string; updated_at: string }
+        Insert: { id?: string; matter_id: string; owner_id: string; capability_id: string; provider_id: string; status?: string; request?: Json; preview?: Json; provider_reference?: string | null; idempotency_key: string; approved_at?: string | null; executed_at?: string | null; error?: Json | null; created_at?: string; updated_at?: string }
+        Update: { status?: string; provider_reference?: string | null; approved_at?: string | null; executed_at?: string | null; error?: Json | null; updated_at?: string }
+        Relationships: []
+      }
+      resolve_deadlines: {
+        Row: { id: string; matter_id: string; owner_id: string; action_id: string | null; kind: string; due_at: string; status: string; description: string; created_at: string; updated_at: string }
+        Insert: { id?: string; matter_id: string; owner_id: string; action_id?: string | null; kind: string; due_at: string; status?: string; description: string; created_at?: string; updated_at?: string }
+        Update: { status?: string; updated_at?: string }
+        Relationships: []
+      }
+      resolve_outcomes: {
+        Row: { id: string; matter_id: string; owner_id: string; action_id: string | null; status: string; summary: string; recovered_cents: number | null; provider_reference: string | null; metadata: Json; created_at: string }
+        Insert: { id?: string; matter_id: string; owner_id: string; action_id?: string | null; status: string; summary: string; recovered_cents?: number | null; provider_reference?: string | null; metadata?: Json; created_at?: string }
+        Update: never
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

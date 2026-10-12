@@ -28,7 +28,7 @@ function PrivacyPage() {
 
           <section>
             <h2 className="font-serif text-xl text-foreground">How we use your data</h2>
-            <p className="mt-3">We use this data to authenticate your account, securely ingest and scan documents, run the document workflow you requested, analyze source material when a workflow requires it, generate and save reviewable drafts, construct and price mailing packets, record your explicit approval, prepare secure checkout, fulfill paid mailing orders, provide status and tracking, prevent abuse, and support your account. With your opt-in, we may collect analytics to improve the product. We do not sell your personal data.</p>
+            <p className="mt-3">We use this data to authenticate your account, securely ingest and scan documents, run the document workflow you requested, analyze source material when a workflow requires it, generate and save reviewable drafts, construct and price mailing packets, record your explicit approval, prepare secure checkout, fulfill paid mailing orders, provide status and tracking, prevent abuse, and support your account. We do not sell your personal data.</p>
           </section>
 
           <section>
@@ -52,8 +52,8 @@ function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="font-serif text-xl text-foreground">Analytics opt-in</h2>
-            <p className="mt-3">MailMyPDF asks for your consent before collecting analytics. Essential storage is required for the service to function. Analytics and personalization are optional — you can use the service fully without opting in.</p>
+            <h2 className="font-serif text-xl text-foreground">Browser storage</h2>
+            <p className="mt-3">MailMyPDF does not show an optional analytics or advertising cookie choice. Essential browser storage may be used where required for authentication, security, session continuity, or core product functionality.</p>
           </section>
 
           <section>

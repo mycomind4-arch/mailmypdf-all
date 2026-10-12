@@ -1,4 +1,5 @@
 import type { WorkflowLandingConfig } from "@mailmypdf/design-system"
+import { cp2000Faqs, cp2000LongForm, cp2000Sources } from "./landing-content"
 
 export const workflowConfig = {
   id: "cp2000-response",
@@ -8,10 +9,10 @@ export const workflowConfig = {
   path: "/notice-respond/workflows/cp2000-response",
   startPath: "/notice-respond/workflows/cp2000-response/start",
   title: "IRS CP2000 Response",
-  seoTitle: "IRS CP2000 Notice Response | Notice Respond | MailMyPDF",
-  seoDescription: "Respond to an IRS CP2000 proposed adjustment notice with guided discrepancy review, supporting-document organization, response drafting, packet review, and mailing proof.",
+  seoTitle: "CP2000 Response: How to Reply & Mail It (Free Guide)",
+  seoDescription: "Got an IRS CP2000 notice? See how to respond, agree or disagree, meet your deadline, and mail your reply with proof of delivery. Not tax advice.",
   eyebrow: "IRS CP2000 response workflow",
-  heroTitle: "Respond to an IRS CP2000 Notice",
+  heroTitle: "How to Respond to an IRS CP2000 Notice",
   heroDescription: "Start with the actual CP2000 notice, review each income or payment item the IRS says does not match your return, choose whether you agree, disagree, or partially agree, organize supporting records, and review the exact response packet before anything is mailed.",
   heroImage: "/workflow-images/cp2000-response.png",
   heroImageAlt: "IRS CP2000 response workflow",
@@ -94,32 +95,7 @@ export const workflowConfig = {
       "Include any relevant IRS, employer, bank, broker, or payer correspondence about the same item or tax year.",
     ],
   ],
-  faqs: [
-    [
-      "What is an IRS CP2000 notice?",
-      "A CP2000 is a proposed adjustment notice generated when income or payment information reported to the IRS by third parties does not match information on your filed tax return. It identifies proposed changes and gives you an opportunity to respond.",
-    ],
-    [
-      "Is a CP2000 the same as a final tax bill?",
-      "No. A CP2000 presents proposed changes. You can review the individual items and respond by agreeing, disagreeing, or partially agreeing based on your records.",
-    ],
-    [
-      "What if I agree with some proposed items but disagree with others?",
-      "The workflow is designed for an item-by-item response. You can accept some proposed changes while disputing others and attach supporting records for the items you dispute.",
-    ],
-    [
-      "Will this workflow calculate a different deadline for me?",
-      "No. It preserves the response date printed on your notice rather than inventing or calculating a substitute deadline. You should review that printed date carefully.",
-    ],
-    [
-      "What happens if I do not respond?",
-      "The IRS may continue the proposed-adjustment process and can later issue a formal notice carrying separate rights and deadlines. This workflow is intended to help you organize and review a timely response to the CP2000 you received.",
-    ],
-    [
-      "Can I review everything before it is mailed?",
-      "Yes. The draft, supporting documents, final packet, mailing destination, and approval step remain reviewable before the packet moves to mailing.",
-    ],
-  ],
+  faqs: cp2000Faqs,
   relatedWorkflows: [
     {
       title: "IRS CP14 Response",
@@ -137,8 +113,8 @@ export const workflowConfig = {
       description: "Use this for an IRS balance-due notice that does not match the CP2000 proposed-adjustment workflow.",
     },
   ],
-  primaryCtaLabel: "Start CP2000 Response",
-  secondaryCtaLabel: "See how it works",
+  primaryCtaLabel: "Start your response",
+  secondaryCtaLabel: "Read the guide",
   overview: "The IRS says a CP2000 is a proposed-adjustment notice issued when income or payment information reported by third parties does not match the tax return on file. It is not itself a bill. The notice explains the proposed changes and tells you how and when to respond. This workflow turns the notice into an item-by-item review so your response can match the records you actually have.",
   responseOptions: [
     ["Agree", "Confirm the proposed items you agree with and prepare the response materials the notice asks for."],
@@ -152,11 +128,9 @@ export const workflowConfig = {
     "Using a generic IRS mailing address instead of the reply address or submission instructions on the actual CP2000.",
     "Sending original supporting records instead of retaining originals and reviewing exactly what is included in the response packet.",
   ],
-  sources: [
-    { title: "Understanding your CP2000 series notice", publisher: "Internal Revenue Service", href: "https://www.irs.gov/individuals/understanding-your-cp2000-series-notice" },
-    { title: "Responding to a notice", publisher: "Internal Revenue Service", href: "https://www.irs.gov/individuals/responding-to-a-notice" },
-  ],
-  disclaimer: "MailMyPDF helps organize your CP2000, disputed items, supporting records, correspondence, and mailing proof. It does not provide tax or legal advice or determine whether an IRS adjustment is correct. Follow the response date and instructions on your own notice.",
+  sources: cp2000Sources,
+  disclaimer: "MailMyPDF is a document preparation and mailing service, not a law firm, CPA firm, enrolled agent, or tax preparer. It helps organize your CP2000, disputed items, supporting records, correspondence, and mailing proof. It does not provide tax or legal advice or determine whether an IRS adjustment is correct. Follow the response date and instructions on your own notice.",
+  longForm: cp2000LongForm,
 } as const satisfies WorkflowLandingConfig
 
 export default workflowConfig

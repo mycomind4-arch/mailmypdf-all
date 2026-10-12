@@ -22,6 +22,7 @@ let preparedMetadata: any;
 let letterCreates = 0;
 let lastLetterParams: any;
 let stripeCreateStatuses: string[];
+let orderSelects: string[];
 
 function reset() {
   order = { id: "order-1", lookup_token: "private", status: "draft", email: "test@example.com",
@@ -39,6 +40,7 @@ function reset() {
   letterCreates = 0;
   lastLetterParams = null;
   stripeCreateStatuses = [];
+  orderSelects = [];
 }
 
 const admin = {
@@ -46,7 +48,10 @@ const admin = {
     const filters: any = {};
     let update: any;
     const chain: any = {
-      select() { return chain; }, eq(k: string, v: unknown) { filters[k] = v; return chain; },
+      select(columns?: string) {
+        if (table === "orders" && columns) orderSelects.push(columns);
+        return chain;
+      }, eq(k: string, v: unknown) { filters[k] = v; return chain; },
       contains(_key: string, value: any) { Object.assign(filters, value); return chain; }, limit() { return chain; }, is() { return chain; },
       order() { return chain; },
       update(value: any) { update = value; return chain; },
@@ -183,6 +188,7 @@ test("checkout requires an immutable snapshot and compares JSONB without relying
   const checkout = await prepareDirectPdfCheckout(request, order.id);
   assert.equal(checkout.checkoutUrl, "https://checkout.stripe.com/test");
   assert.equal(created, 1);
+  assert.ok(orderSelects.some((columns) => columns.includes("payment_execution_key")));
   order.recipient_postal = "78702";
   await assert.rejects(prepareDirectPdfCheckout(request, order.id), /immutable approval/);
   assert.equal(created, 1);
@@ -244,6 +250,7 @@ test("conversational letters create only a reviewable unpaid draft and reuse an 
   assert.equal(lastLetterParams.recipient.postalCode, "78701");
   assert.equal(order.status, "draft");
   assert.equal(created, 0, "preparing a letter must not create Stripe checkout");
+  assert.ok(orderSelects.every((columns) => !columns.includes("payment_execution_key")));
 
   const replayed = await prepareConversationalLetterMail(request, input);
   assert.equal(replayed.reused, true);
@@ -322,6 +329,7 @@ test("recent mailing context is owner-scoped and excludes private storage and ch
   assert.equal(result.recentMailings[0].source, "uploaded_pdf");
   assert.equal(result.recentMailings[0].resumeWith, "get_order_status");
   assert.match(result.nextAction, /get_order_status/);
+  assert.ok(orderSelects.every((columns) => !columns.includes("payment_execution_key")));
   assert.doesNotMatch(JSON.stringify(result), /lookup_token|pdf_storage_path|stripe_session_id|test@example/);
   owned = false;
   await assert.rejects(getMailingContext(request), /Order not found/);

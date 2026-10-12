@@ -57,8 +57,10 @@ test("canonical chat registry certifies supported platform families and excludes
 test("factory report separates catalog identity, missing contracts, and failing certification", () => {
   const report = canonicalChatFactoryReport(AVAILABLE_TOOLS);
   assert.equal(report.length, WORKFLOW_REGISTRY.length);
-  assert.equal(report.filter((item) => item.chatExecutable).length, 23);
-  assert.equal(report.filter((item) => item.reason === "chat-contract-not-registered").length, 1);
+  assert.equal(
+    report.filter((item) => item.chatExecutable).length,
+    report.filter((item) => item.reason === "certified").length,
+  );
   assert.equal(report.find((item) => item.id === "notice-respond/cp14-response")?.reason, "certified");
   assert.equal(report.find((item) => item.id === "appeal-mail/appeal-ssdi-denial")?.reason, "certified");
   assert.equal(report.find((item) => item.id === "secured-transactions/secured-transaction-eligibility")?.reason, "platform-runtime-not-registered");

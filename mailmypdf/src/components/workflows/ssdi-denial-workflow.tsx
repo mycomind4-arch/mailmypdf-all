@@ -422,7 +422,7 @@ export function SsdiDenialWorkflow() {
             an anonymous browser session.
           </p>
           <Link
-            to={AUTH_ENTRY_HREF}
+            to="/auth"
             search={{ redirect: "/benefits/ssdi-denial" }}
             className="mt-7 inline-flex rounded-full bg-cobalt px-6 py-3 text-sm font-medium text-white"
           >

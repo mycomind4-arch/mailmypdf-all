@@ -410,7 +410,10 @@ async function assertApprovedOrderIntegrity(
 // Attempts full auto-submit: signs the stored PDF, sends to Lob, updates the
 // order, and logs order_events. Idempotent — if the order already has a
 // lob_letter_id, we skip. On error we mark for manual fallback and rethrow.
-export async function submitOrderToLob(orderId: string): Promise<{ lobLetterId: string } | { skipped: true }> {
+export async function submitOrderToLob(
+  orderId: string,
+  options?: { apiKey?: string },
+): Promise<{ lobLetterId: string } | { skipped: true }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
   const { data: order, error } = await supabaseAdmin
@@ -454,6 +457,7 @@ export async function submitOrderToLob(orderId: string): Promise<{ lobLetterId: 
     const letter = await createLobLetter({
       orderId,
       pdfUrl: signed.signedUrl,
+      apiKey: options?.apiKey,
       idempotencyKey: `order_${orderId}`,
       color: order.color ?? false,
       extraService,

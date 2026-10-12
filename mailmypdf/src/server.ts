@@ -85,7 +85,10 @@ async function handleScheduled(
 
   console.log(`[scheduled] cron "${controller.cron}" fired — calling internal processors`);
 
-  const jobs = ["proof-processor", "publication-scheduler", "factory-ci-sync"] as const;
+  // Durable scheduled mailings share the authoritative Worker clock. The
+  // endpoint claims due work before charging or submitting, so retries remain
+  // safe and idempotent.
+  const jobs = ["proof-processor", "publication-scheduler", "scheduled-mailings", "factory-ci-sync"] as const;
   for (const job of jobs) {
     try {
       const response = await fetch(`${baseUrl}/api/internal/${job}`, {
@@ -113,8 +116,24 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return applySecurityHeaders(await normalizeCatastrophicSsrResponse(response));
+      let response = await handler.fetch(request, env, ctx);
+      response = await normalizeCatastrophicSsrResponse(response);
+
+      // API callers must never receive the browser application's HTML shell
+      // for a missing route or unsupported method. That is confusing for
+      // clients and can turn an integration failure into a misleading 200.
+      const pathname = new URL(request.url).pathname;
+      if (pathname.startsWith("/api/") && response.status === 200) {
+        const contentType = response.headers.get("content-type") ?? "";
+        if (contentType.includes("text/html")) {
+          response = Response.json(
+            { error: "API route not found" },
+            { status: 404, headers: { "Cache-Control": "no-store" } },
+          );
+        }
+      }
+
+      return applySecurityHeaders(response);
     } catch (error) {
       console.error(error);
       return applySecurityHeaders(new Response(renderErrorPage(), {

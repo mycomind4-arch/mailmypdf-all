@@ -127,6 +127,23 @@ else pass("LOB_WEBHOOK_SECRET", "configured");
 
 requireSecret("MAILMYPDF_CLEANUP_SECRET", 32);
 
+// These keys protect tenant/provider configuration and AI control-plane
+// configuration at rest. A deployment without them can appear healthy while
+// silently falling back to plaintext or failing only when an admin saves a
+// secret, so make them explicit launch gates.
+requireSecret("ENCRYPTION_MASTER_KEY", 32);
+requireSecret("MAILMYPDF_CONFIG_MASTER_KEY", 32);
+
+const testCheckoutBypass = String(value("MAILMYPDF_TEST_CHECKOUT_BYPASS") || "").toLowerCase() === "true";
+const browserTestCheckoutBypass = String(value("VITE_MAILMYPDF_TEST_CHECKOUT_BYPASS") || "").toLowerCase() === "true";
+if (live && (testCheckoutBypass || browserTestCheckoutBypass)) {
+  fail("Local checkout bypass", "must be disabled for a live deployment");
+} else if (testCheckoutBypass || browserTestCheckoutBypass) {
+  warn("Local checkout bypass", "enabled — allowed only for local sandbox verification");
+} else {
+  pass("Local checkout bypass", "disabled");
+}
+
 const resendKey = value("RESEND_API_KEY");
 if (resendKey) pass("RESEND_API_KEY", "configured");
 else fail("RESEND_API_KEY", "missing — payment and mailing confirmations need transactional email");

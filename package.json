@@ -8,6 +8,7 @@
     "registry:check": "pnpm --filter ./mailmypdf exec tsx ../scripts/sync-workflow-inventory.ts",
     "capabilities:check": "pnpm --filter @mailmypdf/workflows validate:capabilities",
     "dev": "turbo dev",
+    "local:host": "./scripts/local-host.sh",
     "build": "turbo build",
     "test": "turbo test",
     "lint": "turbo lint",

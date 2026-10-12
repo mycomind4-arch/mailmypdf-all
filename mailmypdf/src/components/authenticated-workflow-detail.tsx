@@ -8,6 +8,7 @@ import { workflowNavigationItem } from "@/lib/workflow-navigation"
 import { workflowDetailGuide } from "@/lib/workflow-detail-guides"
 import { workflowAuthorityForPath } from "@/lib/workflow-authority-registry"
 import { workflowExecutionRecord } from "@mailmypdf/workflows"
+import { workflowVisual } from "@/lib/workflow-visuals"
 
 export function AuthenticatedWorkflowDetail({
   sectionId,
@@ -57,6 +58,8 @@ export function AuthenticatedWorkflowDetail({
         backHref={section.workspaceHref}
         startHref={executionHref}
         guide={guide}
+        imageSrc={workflowVisual(section.id)}
+        artworkSeed={`${section.id}:${workflow.slug}`}
         metrics={[
           { label: "Start page", value: executionHref ? "Connected" : "Not connected", tone: executionHref ? "success" : "neutral" },
           { label: "Workspace", value: "Available", tone: "success" },

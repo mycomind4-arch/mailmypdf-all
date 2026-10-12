@@ -62,7 +62,7 @@ test("MCP tool surface stays focused and separates approval from checkout", () =
   assert.ok(names.includes("charge_and_send_direct_pdf_mail"));
   assert.ok(names.includes("schedule_direct_pdf_mail"));
   assert.ok(names.includes("cancel_scheduled_mail"));
-  assert.equal(names.length, 38);
+  assert.equal(names.length, 45);
 });
 
 test("workflow state tool advertises the universal chat protocol", () => {
@@ -285,7 +285,7 @@ test("public discovery tools do not require account authorization", () => {
     .filter((tool) => tool.securitySchemes.some((scheme) => scheme.type === "noauth"))
     .map((tool) => tool.name);
 
-  assert.deepEqual(publicTools.sort(), ["find_workflow", "get_workflow"]);
+  assert.deepEqual(publicTools.sort(), ["find_resolution_workflow", "find_workflow", "get_workflow"]);
   assert.equal(MCP_PROTECTED_TOOL_NAMES.has("create_matter"), true);
   assert.equal(MCP_PROTECTED_TOOL_NAMES.has("approve_packet"), true);
 });
@@ -1081,7 +1081,7 @@ test("modern server/discover advertises the stateless 2026 protocol", async () =
     payload.result._meta["mailmypdf/connectorContract"].schemaVersion,
     MCP_CONNECTOR_CONTRACT_VERSION,
   );
-  assert.equal(payload.result._meta["mailmypdf/connectorContract"].toolCount, 38);
+  assert.equal(payload.result._meta["mailmypdf/connectorContract"].toolCount, 45);
   assert.equal(payload.result.ttlMs, 300_000);
   assert.equal(payload.result.cacheScope, "public");
   assert.ok(payload.result.capabilities.tools);
@@ -1125,7 +1125,7 @@ test("modern tools/list returns deterministic cacheable public tool metadata", a
   assert.equal(payload.result.resultType, "complete");
   assert.equal(payload.result.ttlMs, 300_000);
   assert.equal(payload.result.cacheScope, "public");
-  assert.equal(payload.result.tools.length, 38);
+  assert.equal(payload.result.tools.length, 45);
   assert.ok(payload.result.tools.some((tool) => tool.name === "list_recent_matters"));
   assert.ok(payload.result.tools.some((tool) => tool.name === "ingest_document"));
   assert.ok(payload.result.tools.some((tool) => tool.name === "get_document_status"));

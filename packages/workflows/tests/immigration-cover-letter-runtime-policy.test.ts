@@ -32,6 +32,11 @@ const facts = {
   filingPurpose: "Apply for permanent residence.",
 };
 
+const rfeFacts = {
+  applicantName: "Ana Diaz", formNumber: "I-485", responsePosition: "Provide the requested documents in order.",
+  confirmedFacts: "The applicant confirms the names and case details shown in the notice.", factsConfirmed: true, authorityReviewed: true,
+};
+
 test("the immigration cover letter is registered and bound to its vertical", () => {
   const policy = platformWorkflowRuntimePolicyFor("immigration-filing-cover-letter");
   assert.ok(policy);
@@ -63,4 +68,41 @@ test("a packet cannot be built unless the filing itself is enclosed", () => {
     analysis,
   ));
   assert.doesNotThrow(() => policy.validateDocumentsBeforePacket!([document({ included: true })], analysis));
+});
+
+test("the USCIS RFE response requires the actual notice and clean included exhibits", () => {
+  const policy = getImmigrationRuntimePolicy("uscis-rfe-response")!;
+  assert.ok(policy.chatContract);
+  assert.equal(policy.chatContract?.sourceDocument, "required");
+  assert.doesNotThrow(() => policy.validateMatter({ workflowId: "uscis-rfe-response", verticalId: "immigration-mail" }));
+  const savedRfe = policy.validateInput(rfeFacts, analysis, {} as never);
+  assert.equal(savedRfe.applicantName, rfeFacts.applicantName);
+  assert.equal(savedRfe.formNumber, rfeFacts.formNumber);
+  assert.equal(savedRfe.factsConfirmed, true);
+  assert.throws(() => policy.validateDocumentsBeforePacket!([document({ included: false })], analysis), /RFE notice/);
+  assert.doesNotThrow(() => policy.validateDocumentsBeforePacket!([
+    document({ included: true }),
+    document({ documentId: "e1", role: "evidence", evidenceKind: "rfe_response_evidence", included: true, position: 1 }),
+  ], analysis));
+});
+
+test("the I-485 RFE variant shares the source-first RFE contract", () => {
+  const policy = getImmigrationRuntimePolicy("i-485-rfe-response");
+  assert.ok(policy);
+  assert.equal(policy.chatContract?.sourceDocument, "required");
+  assert.doesNotThrow(() => policy.validateMatter({ workflowId: "i-485-rfe-response", verticalId: "immigration-mail" }));
+});
+
+test("the H-1B RFE variant shares the source-first RFE contract", () => {
+  const policy = getImmigrationRuntimePolicy("h-1b-rfe-response");
+  assert.ok(policy);
+  assert.equal(policy.chatContract?.sourceDocument, "required");
+  assert.doesNotThrow(() => policy.validateMatter({ workflowId: "h-1b-rfe-response", verticalId: "immigration-mail" }));
+});
+
+test("the EB-1 RFE variant shares the source-first RFE contract", () => {
+  const policy = getImmigrationRuntimePolicy("eb-1-rfe-response");
+  assert.ok(policy);
+  assert.equal(policy.chatContract?.sourceDocument, "required");
+  assert.doesNotThrow(() => policy.validateMatter({ workflowId: "eb-1-rfe-response", verticalId: "immigration-mail" }));
 });

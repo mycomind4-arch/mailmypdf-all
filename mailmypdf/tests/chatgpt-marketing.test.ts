@@ -33,6 +33,6 @@ test("ChatGPT landing page exposes both directory and MCP setup paths", () => {
   assert.match(links, /https:\/\/chatgpt\.com\/plugins\?q=MailMyPDF/);
   assert.match(
     links,
-    /https:\/\/mailmypdf\.mycomind4\.workers\.dev\/mcp/,
+    /https:\/\/mailmypdf\.mycomind4\.workers\.dev\/api\/mcp/,
   );
 });

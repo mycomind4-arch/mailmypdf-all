@@ -10,7 +10,8 @@ const source = (path) => readFile(join(root, path), "utf8");
 test("Worker boundary applies the shared security headers to success and error responses", async () => {
   const server = await source("src/server.ts");
   assert.match(server, /import \{ applySecurityHeaders \} from "\.\/lib\/security-headers"/);
-  assert.match(server, /applySecurityHeaders\(await normalizeCatastrophicSsrResponse\(response\)\)/);
+  assert.match(server, /response = await normalizeCatastrophicSsrResponse\(response\)/);
+  assert.match(server, /return applySecurityHeaders\(response\)/);
   assert.match(server, /return applySecurityHeaders\(new Response\(renderErrorPage\(\)/);
 });
 
@@ -29,10 +30,7 @@ test("CSP permits the external resources that the root shell can intentionally l
   assert.match(headers, /https:\/\/js\.stripe\.com/);
 });
 
-test("Plausible is not injected into static head metadata before analytics consent", async () => {
+test("the root shell does not inject an optional analytics consent flow", async () => {
   const rootRoute = await source("src/routes/__root.tsx");
-  assert.doesNotMatch(rootRoute, /scripts:\s*ANALYTICS_DOMAIN/);
-  assert.match(rootRoute, /getConsent\(\)\?\.analytics/);
-  assert.match(rootRoute, /document\.createElement\("script"\)/);
-  assert.match(rootRoute, /mmp-consent-changed/);
+  assert.doesNotMatch(rootRoute, /AnalyticsConsent|PlausibleAnalytics|getConsent|startPageTracking|mmp-consent-changed/);
 });

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } 
 import { Activity, ArrowUp, Bot, BrainCircuit, CircleAlert, Code2, ExternalLink, Loader2, Pause, Play, Plus, RefreshCw, ShieldCheck } from "lucide-react";
 import { authenticatedHeaders } from "@/lib/authenticated-client";
 
-type WorkMode = "research" | "develop";
+type WorkMode = "research" | "develop" | "supervise";
 type ResearchMode = "QUICK" | "STANDARD" | "DEEP" | "FORENSIC";
 type Provider = "claude" | "codex";
 type CaseListing = { id: string; question: string; phase: string; mode?: string; active?: boolean };
@@ -22,6 +22,7 @@ type ChatMessage = { id: string; role: "assistant" | "user" | "system"; content:
 type DevSession = { sessionId: string; branch: string; provider: Provider; workflowId: string; messages: ChatMessage[]; status: string; closedAt?: string };
 type Health = { status: string; providers?: { forceMock?: boolean; mock?: boolean; gemini?: boolean; openrouter?: boolean } };
 type ChatListing = { sessions: DevSession[]; availability: Record<Provider, boolean> };
+type SuperAgentResult = { runId: string; worktreeDir: string; specialists: Array<{ role: string; exitCode: number | null; report: string }>; supervisor: { exitCode: number | null; report: string } };
 
 async function api(path: string, body?: Record<string, unknown>): Promise<any> {
   const response = await fetch(path, {
@@ -64,6 +65,7 @@ function SuperAgentPage() {
   const [availability, setAvailability] = useState<Record<Provider, boolean> | null>(null);
   const [devError, setDevError] = useState("");
   const [inspector, setInspector] = useState<"evidence" | "hypotheses" | "activity">("evidence");
+  const [superResult, setSuperResult] = useState<SuperAgentResult | null>(null);
 
   const loadResearch = useCallback(async () => {
     try {
@@ -156,10 +158,21 @@ function SuperAgentPage() {
           await loadCase(caseId);
         }
       } else {
+        if (mode === "supervise") {
+          const result = await api("/api/studio/super-agent/run", {
+            verticalId: "mailmypdf",
+            workflowId: "studio-super-agent",
+            instructions: message,
+            provider,
+            budget: { maxConcurrentAgents: 4, timeoutMs: 15 * 60_000 },
+          }) as SuperAgentResult;
+          setSuperResult(result);
+        } else {
         if (!session) throw new Error("Create a local development session first");
         const result = await api("/api/studio/chat/message", { sessionId: session.sessionId, message, provider });
         setSession(result.session);
         await loadDeveloper();
+        }
       }
       setPrompt("");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Agent execution failed"); }
@@ -206,9 +219,10 @@ function SuperAgentPage() {
     </header>
     <div className="grid min-h-[72vh] gap-4 xl:grid-cols-[235px_minmax(0,1fr)_320px]">
       <aside className="rounded-xl border border-rule bg-card p-3">
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-paper-deep p-1 text-xs font-semibold">
+        <div className="grid grid-cols-3 gap-1 rounded-lg bg-paper-deep p-1 text-xs font-semibold">
           <button type="button" onClick={()=>{setMode("research");setError("");setPrompt("");}} className={"rounded-md px-2 py-2 " + (mode==="research"?"bg-card shadow":"text-muted-foreground")}><BrainCircuit size={14} className="mr-1 inline"/>Research</button>
           <button type="button" onClick={()=>{setMode("develop");setError("");setPrompt("");}} className={"rounded-md px-2 py-2 " + (mode==="develop"?"bg-card shadow":"text-muted-foreground")}><Code2 size={14} className="mr-1 inline"/>Develop</button>
+          <button type="button" onClick={()=>{setMode("supervise");setError("");setPrompt("");}} className={"rounded-md px-2 py-2 " + (mode==="supervise"?"bg-card shadow":"text-muted-foreground")}><Bot size={14} className="mr-1 inline"/>Supervise</button>
         </div>
         {mode==="research" ? <div className="mt-4 space-y-3">
           <button type="button" onClick={()=>{setCaseId(null);setCurrentCase(null);setPrompt("");setError("");}} className="flex w-full items-center justify-center gap-2 rounded-lg bg-cobalt px-3 py-2 text-sm font-semibold text-white"><Plus size={15}/>New investigation</button>
@@ -231,17 +245,19 @@ function SuperAgentPage() {
               <option value="claude">Claude CLI</option><option value="codex">Codex CLI</option>
             </select>
           </label>
-          <button type="button" disabled={busy || !availability?.[provider]} onClick={()=>void startDeveloper()} className="w-full rounded-lg bg-cobalt px-3 py-2 text-sm font-semibold text-white disabled:opacity-40"><Plus size={14} className="mr-1 inline"/>New local worktree</button>
-          <div className="pt-3 text-xs font-semibold text-muted-foreground">AGENT SESSIONS</div>
-          <div className="max-h-[46vh] space-y-1 overflow-y-auto">{sessions.filter((s)=>!s.closedAt).map((s)=><button key={s.sessionId} type="button" onClick={()=>{setSession(s);setProvider(s.provider);}} className={"w-full rounded-lg p-2 text-left text-xs " + (session?.sessionId===s.sessionId?"bg-paper-deep font-semibold":"hover:bg-paper-deep")}>
-            <span className="block truncate">{s.workflowId}</span><span className="mt-1 text-[10px] text-muted-foreground">{s.provider} · {s.messages.length} messages</span>
-          </button>)}</div>
+          {mode === "develop" ? <>
+            <button type="button" disabled={busy || !availability?.[provider]} onClick={()=>void startDeveloper()} className="w-full rounded-lg bg-cobalt px-3 py-2 text-sm font-semibold text-white disabled:opacity-40"><Plus size={14} className="mr-1 inline"/>New local worktree</button>
+            <div className="pt-3 text-xs font-semibold text-muted-foreground">AGENT SESSIONS</div>
+            <div className="max-h-[46vh] space-y-1 overflow-y-auto">{sessions.filter((s)=>!s.closedAt).map((s)=><button key={s.sessionId} type="button" onClick={()=>{setSession(s);setProvider(s.provider);}} className={"w-full rounded-lg p-2 text-left text-xs " + (session?.sessionId===s.sessionId?"bg-paper-deep font-semibold":"hover:bg-paper-deep")}>
+              <span className="block truncate">{s.workflowId}</span><span className="mt-1 text-[10px] text-muted-foreground">{s.provider} · {s.messages.length} messages</span>
+            </button>)}</div>
+          </> : <div className="rounded-lg border border-rule bg-paper-deep p-3 text-xs leading-5"><strong>Delegation mode</strong><p className="mt-2">Specialists inspect read-only in parallel. The supervisor receives their reports, then uses the selected CLI tools to implement and verify the change.</p></div>}
         </div>}
       </aside>
       <section className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-rule bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule p-4">
           <div className="flex items-center gap-3"><div className="rounded-lg bg-paper-deep p-2">{mode==="research"?<BrainCircuit size={19}/>:<Bot size={19}/>}</div>
-            <div><h2 className="font-semibold">{mode==="research"?"Ruthless Investigator Council":"Studio Development Agent"}</h2><p className="text-xs text-muted-foreground">{mode==="research"?format(currentCase?.phase):(session?.branch??"No isolated workspace selected")}</p></div></div>
+            <div><h2 className="font-semibold">{mode==="research"?"Ruthless Investigator Council":mode==="supervise"?"Super Agent Delegation":"Studio Development Agent"}</h2><p className="text-xs text-muted-foreground">{mode==="research"?format(currentCase?.phase):mode==="supervise"?(superResult?`Run ${superResult.runId}`:"Ready to delegate"):(session?.branch??"No isolated workspace selected")}</p></div></div>
           {mode==="research" && currentCase && <div className="flex gap-2">
             <button type="button" title="Refresh visible status" disabled={busy} onClick={()=>void loadCase(currentCase.id)} className="rounded-lg border border-rule p-2"><RefreshCw size={14}/></button>
             <button type="button" title="Ask Director to refresh research" disabled={busy} onClick={()=>void changeCase("refresh")} className="rounded-lg border border-rule px-3 py-2 text-xs">Refresh research</button>
@@ -262,6 +278,10 @@ function SuperAgentPage() {
               {currentCase.assessment.strongestCounterargument && <p className="mt-3 text-sm"><strong>Counterargument:</strong> {currentCase.assessment.strongestCounterargument}</p>}
               <button type="button" onClick={prepareHandoff} className="mt-4 rounded-lg border border-rule px-3 py-2 text-xs font-semibold">Prepare handoff to coding agent</button>
             </div> : currentCase && <div className="rounded-lg border border-dashed border-rule p-4 text-sm text-muted-foreground"><Activity size={15} className="mr-1 inline"/>Investigation in progress. No final assessment available yet.</div>}
+          </> : mode === "supervise" ? <>
+            <div className="rounded-xl border border-cobalt/30 bg-cobalt/5 p-4"><div className="flex items-center gap-2 text-sm font-semibold"><Bot size={16}/>One supervisor, multiple specialists</div><p className="mt-3 text-sm leading-6">Describe a task below. The Super Agent creates an isolated worktree, asks focused subagents for evidence, and then lets the supervisor make the change with its available coding tools.</p></div>
+            {!superResult && <div className="mx-auto max-w-md py-16 text-center"><Bot size={35} className="mx-auto text-cobalt"/><h3 className="mt-3 font-serif text-2xl">What should the Super Agent do?</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">Try: “Audit the benefits denial workflow for missing ownership and approval checks.”</p></div>}
+            {superResult && <><div className="rounded-lg border border-rule bg-paper-deep p-3 text-xs"><div className="font-semibold">Supervisor {superResult.supervisor.exitCode === 0 ? "completed" : "needs review"}</div><p className="mt-2 break-all text-muted-foreground">Worktree: {superResult.worktreeDir}</p></div><div className="space-y-3"><h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Subagent reports</h3>{superResult.specialists.map((item)=><div key={item.role} className="rounded-lg border border-rule p-3"><div className="flex items-center justify-between text-sm font-semibold"><span>{item.role}</span><span className="text-xs text-muted-foreground">exit {item.exitCode}</span></div><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap text-xs leading-5">{item.report || "No report returned."}</pre></div>)}</div><div className="rounded-lg border border-cobalt/30 p-4"><h3 className="text-sm font-semibold">Supervisor report</h3><pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap text-xs leading-6">{superResult.supervisor.report || "No report returned."}</pre></div></>}
           </> : <>
             {devError && <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">{devError}<p className="mt-2 text-xs">Local coding agents require the Studio development host and installed Claude/Codex CLI.</p></div>}
             {!session && <div className="mx-auto max-w-md py-16 text-center"><Code2 size={35} className="mx-auto text-cobalt"/><h3 className="mt-3 font-serif text-2xl">Work with coding agents</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">Start a separate local git worktree. Use actual Claude or Codex sessions, then run existing tester, reviewer and SEO gates before considering a merge.</p></div>}
@@ -275,14 +295,14 @@ function SuperAgentPage() {
             onKeyDown={(e:KeyboardEvent<HTMLTextAreaElement>)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void submit();}}}
             disabled={busy||(mode==="research"&&!online)||(mode==="develop"&&!session)}
             aria-label="Super Agent chat message"
-            placeholder={mode==="research"?(caseId?"Intervene with new information or research instructions…":"Ask the council an investigation question…"):"Describe the change or task for Claude or Codex…"}
+            placeholder={mode==="research"?(caseId?"Intervene with new information or research instructions…":"Ask the council an investigation question…"):mode==="supervise"?"Describe the task for the Super Agent and its subagents…":"Describe the change or task for Claude or Codex…"}
             className="w-full rounded-lg border border-rule bg-paper p-3 text-sm outline-none focus:border-cobalt disabled:opacity-60"/>
-          <div className="mt-2 flex items-center justify-between"><span className="text-xs text-muted-foreground">{mode==="research"?"Council research · source-aware · budget-limited":"Local worktree · explicit review gates"}</span>
+          <div className="mt-2 flex items-center justify-between"><span className="text-xs text-muted-foreground">{mode==="research"?"Council research · source-aware · budget-limited":mode==="supervise"?"Bounded specialists · isolated worktree · supervisor tools":"Local worktree · explicit review gates"}</span>
             <button type="submit" disabled={busy||!prompt.trim()||(mode==="research"&&!online)||(mode==="develop"&&!session)} className="flex items-center gap-2 rounded-lg bg-cobalt px-4 py-2 text-sm font-semibold text-white disabled:opacity-40">{busy?<Loader2 size={15} className="animate-spin"/>:<ArrowUp size={15}/>} {busy?"Working":"Send"}</button></div>
         </form>
       </section>
       <aside className="max-h-[86vh] overflow-hidden rounded-xl border border-rule bg-card">
-        <div className="border-b border-rule p-4"><h2 className="font-serif text-xl">{mode==="research"?"Evidence & council":"Development supervision"}</h2><p className="mt-1 text-xs text-muted-foreground">{mode==="research"?"Evidence is not automatically independently verified.":"Changes remain in the isolated agent worktree."}</p></div>
+        <div className="border-b border-rule p-4"><h2 className="font-serif text-xl">{mode==="research"?"Evidence & council":mode==="supervise"?"Delegation map":"Development supervision"}</h2><p className="mt-1 text-xs text-muted-foreground">{mode==="research"?"Evidence is not automatically independently verified.":mode==="supervise"?"Specialists advise; the supervisor owns edits.":"Changes remain in the isolated agent worktree."}</p></div>
         {mode==="research" ? <>
           <div className="grid grid-cols-3 gap-1 border-b border-rule p-2 text-xs">{(["evidence","hypotheses","activity"] as const).map((item)=><button key={item} type="button" onClick={()=>setInspector(item)} className={"rounded-md px-2 py-2 capitalize "+(item===inspector?"bg-paper-deep font-semibold":"text-muted-foreground")}>{item}</button>)}</div>
           <div className="max-h-[65vh] space-y-3 overflow-y-auto p-3">
@@ -302,7 +322,7 @@ function SuperAgentPage() {
               {events.slice(-70).reverse().map((e)=><div key={e.id} className="border-b border-rule py-2 text-xs"><strong>{e.agentRole??e.type}</strong><p className="mt-1 leading-5">{e.message}</p>{e.modelId && <p className="mt-1 text-[10px] text-muted-foreground">Model: {e.modelId}</p>}</div>)}
             </>}
           </div>
-        </> : <div className="p-4 text-sm"><h3 className="font-semibold">Isolated coding agent</h3><p className="mt-3 text-xs leading-6 text-muted-foreground">Studio's existing agent swarm owns the development session, sandboxed worktree, code edits and quality checks. This interface does not automatically merge, deploy or publish anything.</p><p className="mt-4 break-all font-mono text-xs">{session?.branch??"No session yet"}</p><Link to="/studio/builder" className="mt-5 inline-block text-xs font-semibold text-cobalt">Open workflow builder →</Link></div>}
+        </> : mode === "supervise" ? <div className="space-y-3 p-4 text-xs"><div className="rounded-lg border border-rule p-3"><strong>1 · Plan</strong><p className="mt-1 text-muted-foreground">The objective selects a bounded specialist team.</p></div><div className="rounded-lg border border-rule p-3"><strong>2 · Investigate</strong><p className="mt-1 text-muted-foreground">Specialists inspect without editing.</p></div><div className="rounded-lg border border-rule p-3"><strong>3 · Implement</strong><p className="mt-1 text-muted-foreground">The supervisor uses the provider CLI in the isolated worktree.</p></div><div className="rounded-lg border border-rule p-3"><strong>4 · Verify</strong><p className="mt-1 text-muted-foreground">The response includes exit codes, reports, and the worktree location.</p></div></div> : <div className="p-4 text-sm"><h3 className="font-semibold">Isolated coding agent</h3><p className="mt-3 text-xs leading-6 text-muted-foreground">Studio's existing agent swarm owns the development session, sandboxed worktree, code edits and quality checks. This interface does not automatically merge, deploy or publish anything.</p><p className="mt-4 break-all font-mono text-xs">{session?.branch??"No session yet"}</p><Link to="/studio/builder" className="mt-5 inline-block text-xs font-semibold text-cobalt">Open workflow builder →</Link></div>}
       </aside>
     </div>
   </main>;

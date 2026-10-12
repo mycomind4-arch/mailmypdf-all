@@ -181,8 +181,9 @@ describe("ADVANCED band", () => {
       actualPages: 5,
       mailClass: "certified",
     });
-    assert.equal(quote.mailServiceCost, 995);
-    assert.equal(quote.totalCents, 6999 + 995);
+    // CP2000 is priced per docs/workflows/cp2000/fulfillment-payments-decision.md: certified is +$14.95.
+    assert.equal(quote.mailServiceCost, 1495);
+    assert.equal(quote.totalCents, 6999 + 1495);
   });
 
   it("registered mail charges upgrade", () => {

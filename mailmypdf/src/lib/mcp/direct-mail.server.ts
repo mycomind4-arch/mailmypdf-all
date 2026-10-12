@@ -226,12 +226,18 @@ async function downloadVerifiedSecurePdf(
   return { document, bytes };
 }
 
-async function orderById(orderId: string): Promise<DirectOrderRow | null> {
+async function orderById(
+  orderId: string,
+  options: { includePaymentExecutionKey?: boolean } = {},
+): Promise<DirectOrderRow | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
+  const paymentExecutionKey = options.includePaymentExecutionKey
+    ? ",payment_execution_key"
+    : "";
+  const { data, error } = await (supabaseAdmin as any)
     .from("orders")
     .select(
-      "id,lookup_token,status,email,page_count,price_cents,file_name,pdf_storage_path,stripe_session_id,payment_execution_key,color,mail_class,approved_packet_sha256,approved_price_cents,sender_name,sender_line1,sender_line2,sender_city,sender_state,sender_postal,recipient_name,recipient_line1,recipient_line2,recipient_city,recipient_state,recipient_postal",
+      `id,lookup_token,status,email,page_count,price_cents,file_name,pdf_storage_path,stripe_session_id${paymentExecutionKey},color,mail_class,approved_packet_sha256,approved_price_cents,sender_name,sender_line1,sender_line2,sender_city,sender_state,sender_postal,recipient_name,recipient_line1,recipient_line2,recipient_city,recipient_state,recipient_postal`,
     )
     .eq("id", orderId)
     .maybeSingle();
@@ -243,6 +249,7 @@ async function orderById(orderId: string): Promise<DirectOrderRow | null> {
 async function requireDirectOrder(
   orderId: string,
   context: AuthenticatedUserContext,
+  options: { includePaymentExecutionKey?: boolean } = {},
 ): Promise<DirectOrderRow> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: ownership, error: ownershipError } = await supabaseAdmin
@@ -257,7 +264,7 @@ async function requireDirectOrder(
   if (ownershipError) throw new McpDirectMailError(500, "Unable to verify direct-mail order ownership");
   if (!ownership) throw new McpDirectMailError(404, "Order not found");
 
-  const order = await orderById(orderId);
+  const order = await orderById(orderId, options);
   if (!order) throw new McpDirectMailError(404, "Order not found");
   return order;
 }
@@ -564,7 +571,7 @@ export async function loadApprovedDirectMailExecutionState(
   }
   if (!ownership) throw new McpDirectMailError(404, "Order not found");
 
-  const order = await orderById(normalizedOrderId);
+  const order = await orderById(normalizedOrderId, { includePaymentExecutionKey: true });
   if (!order) throw new McpDirectMailError(404, "Order not found");
   if (!order.approved_packet_sha256 || order.approved_price_cents === null) {
     throw new McpDirectMailError(409, "The direct-mail order has not been approved");
@@ -1085,7 +1092,7 @@ export async function prepareDirectPdfCheckout(
           throw new McpDirectMailError(400, "order_id is required");
         })();
 
-  let order = await requireDirectOrder(orderId, context);
+  let order = await requireDirectOrder(orderId, context, { includePaymentExecutionKey: true });
   if (
     !order.approved_packet_sha256 ||
     order.approved_price_cents === null

@@ -18,6 +18,22 @@ export async function mailCheckoutQuote(order: QuoteOrder) {
   };
   let totalCents = calculateTotalPrice(options);
   let description = priceDescription(options);
+
+  // The local QA checkout path intentionally does not require Stripe to be
+  // configured. Keep subscription lookup out of that path as well.
+  const configuredBase = process.env.MAILMYPDF_BASE_URL || "http://localhost:8080";
+  let isLocalTestCheckout = false;
+  try {
+    const hostname = new URL(configuredBase).hostname;
+    isLocalTestCheckout =
+      process.env.MAILMYPDF_TEST_CHECKOUT_BYPASS === "true" &&
+      (process.env.PAYMENTS_ENV || "sandbox") === "sandbox" &&
+      (hostname === "localhost" || hostname === "127.0.0.1");
+  } catch {
+    isLocalTestCheckout = false;
+  }
+  if (isLocalTestCheckout) return { totalCents, description };
+
   const subStatus = await getSubscriptionStatus(createStripeClient(), supabaseAdmin, order.email);
   if (subStatus.isActive) {
     const pro = applyProPricing({

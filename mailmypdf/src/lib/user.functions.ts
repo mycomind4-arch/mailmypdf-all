@@ -15,9 +15,7 @@ import { literalEmailPattern } from "@/lib/email-pattern";
 export const getUserProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: profile, error } = await (supabaseAdmin as any)
+    const { data: profile, error } = await (context.supabase as any)
       .from("user_profiles")
       .select("*")
       .eq("id", context.userId)
@@ -52,15 +50,13 @@ export const updateUserProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => updateProfileInput.parse(data))
   .handler(async ({ context, data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
     const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
     if (data.fullName !== undefined) update.full_name = data.fullName;
     if (data.phone !== undefined) update.phone = data.phone;
     if (data.company !== undefined) update.company = data.company;
     if (data.marketingOptIn !== undefined) update.marketing_opt_in = data.marketingOptIn;
 
-    const { error } = await (supabaseAdmin as any)
+    const { error } = await (context.supabase as any)
       .from("user_profiles")
       .upsert({ id: context.userId, ...update })
       .eq("id", context.userId);
@@ -74,14 +70,12 @@ export const updateUserProfile = createServerFn({ method: "POST" })
 export const getUserStats = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
     // Get email from claims
     const email = context.claims?.email as string;
     if (!email) throw new Error("Unable to determine user email");
 
     // Fetch all non-draft orders for this email
-    const { data: orders, error } = await supabaseAdmin
+    const { data: orders, error } = await context.supabase
       .from("orders")
       .select(
         "id, status, price_cents, created_at, mail_class, recipient_city, recipient_state, file_name, letter_text",
@@ -132,12 +126,10 @@ export const getUserOrders = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => getOrdersInput.parse(data))
   .handler(async ({ context, data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
     const email = context.claims?.email as string;
     if (!email) throw new Error("Unable to determine user email");
 
-    let query = supabaseAdmin
+    let query = context.supabase
       .from("orders")
       .select(
         "id, status, price_cents, created_at, mail_class, recipient_name, recipient_city, recipient_state, file_name, letter_text, color, scheduled_delivery_date, lookup_token, lob_letter_id, mailed_at, page_count, vertical_slug",
@@ -155,7 +147,7 @@ export const getUserOrders = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
 
     // Get total count for pagination
-    let countQuery = supabaseAdmin
+    let countQuery = context.supabase
       .from("orders")
       .select("id", { count: "exact", head: true })
       .ilike("email", literalEmailPattern(email))
@@ -186,13 +178,11 @@ export const getUserOrderDetail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => getOrderDetailInput.parse(data))
   .handler(async ({ context, data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
     const email = context.claims?.email as string;
     if (!email) throw new Error("Unable to determine user email");
 
     // Verify this order belongs to the user (email match)
-    const { data: order, error } = await supabaseAdmin
+    const { data: order, error } = await context.supabase
       .from("orders")
       .select("*")
       .eq("id", data.orderId)
@@ -203,7 +193,7 @@ export const getUserOrderDetail = createServerFn({ method: "POST" })
     if (!order) throw new Error("Order not found or does not belong to your account");
 
     // Get events
-    const { data: events } = await supabaseAdmin
+    const { data: events } = await context.supabase
       .from("order_events")
       .select("type,label,created_at,metadata")
       .eq("order_id", data.orderId)

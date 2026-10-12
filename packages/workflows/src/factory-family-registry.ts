@@ -272,6 +272,7 @@ const policyFamilyToFactoryFamily = Object.freeze({
   "immigration-cover-letter": "immigration-mail",
   "records-request": "records-request",
   "notice-response": "notice-response",
+  "private-office": "private-office",
 } satisfies Readonly<Record<RuntimePolicyFamily, FactoryFamilyId>>);
 
 const sectionFallback: Readonly<Record<string, FactoryFamilyId>> = Object.freeze({

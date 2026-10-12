@@ -10,12 +10,16 @@ export const privateOfficeConfig = {
   "seoDescription": "Organize consequential private matters involving contractors, property, insurance, banking, trusts, estates, evidence preservation, and formal correspondence.",
   "eyebrow": "Private matters · evidence · correspondence · proof",
   "heroTitle": "Handle consequential private matters with an evidence-first record.",
-  "heroDescription": "Organize the facts, documents, chronology, evidence, analysis, drafting, approval, mailing, and proof for complex personal and professional matters in one controlled workspace.",
+  "heroDescription": "Organize the facts, documents, chronology, evidence, drafting, approval, mailing, and proof for consequential trusts, estates, property, and private disputes in one controlled workspace.",
   "heroImage": heroImage,
-  "introTitle": "Complex matters need a durable record.",
-  "introText": "Private Office is designed for high-stakes matters where documents, chronology, evidence, competing claims, formal correspondence, and proof of what happened need to stay connected.",
+  "introTitle": "Start with the matter that needs a durable record.",
+  "introText": "Begin with a guided probate or trust workflow, then move into property, banking, or dispute work as the record develops. Private Office keeps source documents, chronology, evidence, correspondence, approval, and proof connected.",
   "trustLead": "Matter-centric private record",
   "topics": [
+    {
+      "title": "Trusts, estates & property history",
+      "text": "Beneficiary notices, trust accounting, fiduciary concerns, probate records, title history, and estate reconstruction."
+    },
     {
       "title": "Property & contractor matters",
       "text": "Contractor disputes, defects, repair disputes, construction payments, property damage, and insurance issues."
@@ -25,15 +29,41 @@ export const privateOfficeConfig = {
       "text": "Wire transfers, unauthorized transactions, banking disputes, fraud records, and recovery correspondence."
     },
     {
-      "title": "Trusts, estates & property history",
-      "text": "Beneficiary notices, trust accounting, fiduciary concerns, probate records, title history, and estate reconstruction."
-    },
-    {
       "title": "Formal evidence & correspondence",
       "text": "Demand letters, evidence-preservation notices, litigation holds, supporting packets, and documented mailing proof."
     }
   ],
   "featured": [
+    {
+      "slug": "probate-estate-administration",
+      "title": "Probate Estate Administration",
+      "description": "Organize court notices, estate assets, debts, deadlines, and correspondence into a durable administration record."
+    },
+    {
+      "slug": "family-trust-distribution-request",
+      "title": "Family Trust Distribution Request",
+      "description": "Prepare a documented request for distribution information or a trust distribution review."
+    },
+    {
+      "slug": "trust-beneficiary-notice",
+      "title": "Trust Beneficiary Notice",
+      "description": "Prepare beneficiary correspondence from the trust, parties, records, dates, and requested information you provide."
+    },
+    {
+      "slug": "probate-executor-document-request",
+      "title": "Probate Executor Document Request",
+      "description": "Prepare a focused request for estate records, account statements, valuations, or other supporting documents."
+    },
+    {
+      "slug": "family-trust-asset-inventory",
+      "title": "Family Trust Asset Inventory",
+      "description": "Build an evidence-linked inventory of trust assets, account records, property, and unresolved questions."
+    },
+    {
+      "slug": "property-estate-reconstruction",
+      "title": "Property & Estate Reconstruction",
+      "description": "Build a chronology from property records, estate documents, ownership history, and related evidence."
+    },
     {
       "slug": "contractor-dispute",
       "title": "Contractor Dispute",
@@ -48,16 +78,6 @@ export const privateOfficeConfig = {
       "slug": "bank-wire-transfer-dispute",
       "title": "Bank & Wire Transfer Dispute",
       "description": "Organize transaction records, bank communications, authorization facts, chronology, and dispute correspondence."
-    },
-    {
-      "slug": "trust-beneficiary-notice",
-      "title": "Trust Beneficiary Notice",
-      "description": "Prepare beneficiary correspondence from the trust, parties, records, dates, and requested information you provide."
-    },
-    {
-      "slug": "property-estate-reconstruction",
-      "title": "Property & Estate Reconstruction",
-      "description": "Build a chronology from property records, estate documents, ownership history, and related evidence."
     },
     {
       "slug": "evidence-preservation-notice",
