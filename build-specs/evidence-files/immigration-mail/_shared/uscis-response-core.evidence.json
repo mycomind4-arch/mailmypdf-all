@@ -1,0 +1,578 @@
+{
+  "$schema": "../../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "shared",
+  "identity": {
+    "id": "uscis-response-core",
+    "title": "USCIS notice-response core (shared by every immigration-mail response workflow)",
+    "vertical": "immigration-mail",
+    "family": "uscis-notice-response",
+    "registryStatus": "not-applicable",
+    "status": "research-complete",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-01-12",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12; primary sources fetched live"
+  },
+  "buildTargets": {
+    "facts": ["packages/workflows/src/domain-packs/immigration/uscis-core-facts.ts (new, generated from this file)"],
+    "engines": [
+      "packages/workflows/src/domain-packs/immigration/ (new modules per engine id)",
+      "packages/packet-builder/src/",
+      "packages/forms/src/",
+      "packages/signature/src/",
+      "packages/fulfillment/src/",
+      "packages/evidence-graph/src/types.ts",
+      "packages/document-intelligence/src/schemas/"
+    ],
+    "templates": ["packages/workflows/src/domain-packs/immigration/templates/ (new)"],
+    "validation": ["packages/workflows/src/domain-packs/immigration/uscis-response-validation.ts (new, modelled on notice-response/cp2000-validation.ts)"],
+    "escalation": ["packages/workflows/src/domain-packs/immigration/escalation-policy.ts (new; enforced server-side in the runtime policy, never UI-only)"],
+    "deadlineModel": ["packages/workflows/src/domain-packs/immigration/uscis-deadline.ts (new)"],
+    "packetAssembly": ["packages/packet-builder/src/ (extend: uscis profile)"],
+    "fulfillment": ["packages/fulfillment/src/ (provider adapters + router)", "packages/pricing/src/index.ts (new mail classes)", "build-specs/evidence-files/immigration-mail/FULFILLMENT_DECISION.md"],
+    "security": ["mailmypdf/src/lib/secure-core/", "packages/documents/src/privacy/", "packages/documents/src/retention/", "build-specs/evidence-files/immigration-mail/SECURITY_PROTOCOL.md"],
+    "driftGuards": ["immigration-mail/tests/acceptance/ (one test per DG id)", "scripts/check-evidence-files.mjs"],
+    "evidenceKinds": ["mailmypdf/supabase/migrations/ (case_documents_evidence_kind_check additive migration)", "mailmypdf/tests/evidence-kind-coverage.test.ts"]
+  },
+  "sources": [
+    { "id": "src.8cfr103.2", "title": "8 CFR 103.2 Submission and adjudication of benefit requests", "publisher": "LII / Cornell (mirror of eCFR)", "url": "https://www.law.cornell.edu/cfr/text/8/103.2", "kind": "regulation", "retrievedAt": "2026-10-12", "verification": "verified-mirror", "notes": "eCFR redirected to a bot-unblock page; Cornell mirror used. Paragraphs (a)(2), (b)(1)-(5), (b)(8)(iv), (b)(10)(i), (b)(11), (b)(13)(i), (b)(16)(i) read." },
+    { "id": "src.8cfr1.2", "title": "8 CFR 1.2 Definitions (practice, preparation, representation)", "publisher": "LII / Cornell (mirror of eCFR)", "url": "https://www.law.cornell.edu/cfr/text/8/1.2", "kind": "regulation", "retrievedAt": "2026-10-12", "verification": "verified-mirror" },
+    { "id": "src.pm.v1.e6", "title": "USCIS Policy Manual Vol. 1, Part E, Ch. 6 — Evidence", "publisher": "USCIS", "url": "https://www.uscis.gov/policy-manual/volume-1-part-e-chapter-6", "kind": "policy-manual", "lastUpdated": "Current as of 2026-10-02", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.pa-2026-05", "title": "PA-2026-05 Evidence, Requests for Evidence, and Notices of Intent to Deny", "publisher": "USCIS", "url": "https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20260805-EvidentiaryStandards.pdf", "kind": "policy-alert", "edition": "2026-08-05", "retrievedAt": "2026-10-12", "verification": "verified-primary", "notes": "Full text extracted with pdftotext." },
+    { "id": "src.pa-2026-03", "title": "PA-2026-03 Signature Requirements for the Submission of Benefit Requests", "publisher": "USCIS (AILA Doc. No. 26071005 hosted copy)", "url": "https://assets.aila.org/files/605b723e-6242-4af6-98b8-6f73b8464107/26071005.pdf", "kind": "policy-alert", "edition": "2026-07-10", "retrievedAt": "2026-10-12", "verification": "verified-mirror", "notes": "Text extracted; cites interim final rule 91 FR 25479 (May 11, 2026)." },
+    { "id": "src.pm.v1.b2", "title": "USCIS Policy Manual Vol. 1, Part B, Ch. 2 — Signatures", "publisher": "USCIS", "url": "https://www.uscis.gov/policy-manual/volume-1-part-b-chapter-2", "kind": "policy-manual", "lastUpdated": "Current as of 2026-10-02", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.uscis.tips-mail", "title": "Tips for Filing Forms by Mail", "publisher": "USCIS", "url": "https://www.uscis.gov/forms/filing-guidance/tips-for-filing-forms-by-mail", "kind": "agency-page", "lastUpdated": "2026-07-10", "retrievedAt": "2026-10-12", "verification": "verified-primary", "notes": "Single-sided and Courier New sentences re-fetched and quoted verbatim." },
+    { "id": "src.uscis.online-forms", "title": "Forms Available to File Online", "publisher": "USCIS", "url": "https://www.uscis.gov/file-online/forms-available-to-file-online", "kind": "agency-page", "lastUpdated": "2026-10-07", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.uscis.online-rfe", "title": "USCIS online account RFE response (paper-filed case linking via Online Access Code)", "publisher": "USCIS pages summarized by web search", "url": "https://www.uscis.gov/file-online/tips-for-filing-forms-online", "kind": "secondary", "retrievedAt": "2026-10-12", "verification": "verified-secondary", "notes": "Search summary only; fetch the USCIS FAQ before relying on details." },
+    { "id": "src.i485.instr", "title": "Instructions for Form I-485", "publisher": "USCIS", "url": "https://www.uscis.gov/sites/default/files/document/forms/i-485instr.pdf", "kind": "form-instructions", "edition": "09/18/26", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.dos.reciprocity", "title": "Visa Reciprocity and Civil Documents by Country", "publisher": "U.S. Department of State", "url": "https://travel.state.gov/content/travel/en/us-visas/Visa-Reciprocity-and-Civil-Documents-by-Country.html", "kind": "agency-page", "retrievedAt": "2026-10-12", "verification": "cited-not-fetched", "notes": "Referenced by I-485 instructions as the authority for how to obtain birth certificates by country." },
+    { "id": "src.cpra.ab947", "title": "CPPA staff memo on AB 947 (citizenship/immigration status as sensitive personal information)", "publisher": "California Privacy Protection Agency", "url": "https://cppa.ca.gov/meetings/materials/20230714_item4.pdf", "kind": "secondary", "retrievedAt": "2026-10-12", "verification": "verified-secondary", "notes": "Codified at Cal. Civ. Code 1798.140; verify statutory text." },
+    { "id": "src.ca.ica", "title": "California Immigration Consultants Act (Bus. & Prof. Code 22440 et seq.)", "publisher": "Justia mirror + surety vendor pages", "url": "https://law.justia.com/codes/california/code-bpc/division-8/chapter-19-5/section-22442-2", "kind": "statute", "retrievedAt": "2026-10-12", "verification": "verified-secondary", "notes": "Bond amount and registration steps came from vendor pages; applicability to software is UNRESOLVED (counsel)." },
+    { "id": "src.lob.letters", "title": "Lob letter design specs", "publisher": "Lob", "url": "https://help.lob.com/print-and-mail/designing-mail-creatives/mail-piece-design-specs/letters", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.lob.certified", "title": "Lob Certified Mail or Registered Mail", "publisher": "Lob", "url": "https://help.lob.com/print-and-mail/building-a-mail-strategy/mailing-classes-and-postage/certified-mail-or-registered-mail", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary", "notes": "Page does not state a certified sheet limit; a search snippet of Lob envelope docs says certified uses a #10 envelope that fits up to 6 sheets. Confirm with Lob." },
+    { "id": "src.lob.retention", "title": "Lob data retention", "publisher": "Lob", "url": "https://help.lob.com/resources/data-retention", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-secondary" },
+    { "id": "src.lob.security", "title": "Lob security", "publisher": "Lob", "url": "https://www.lob.com/security", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-secondary" },
+    { "id": "src.docsmit.api", "title": "Docsmit API v1 reference", "publisher": "Docsmit", "url": "https://secure.docsmit.com/api/v1/index.html", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary", "notes": "First 100k characters read." },
+    { "id": "src.docsmit.pricing", "title": "Docsmit pricing", "publisher": "Docsmit", "url": "https://www.docsmit.com/pricing", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary", "notes": "No date on page." },
+    { "id": "src.letterstream.certified", "title": "LetterStream Certified Mail", "publisher": "LetterStream", "url": "https://www.letterstream.com/certified-mail/", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.letterstream.help-certified", "title": "Sending Certified Mail (LetterStream help)", "publisher": "LetterStream", "url": "https://help.letterstream.com/article/645-sending-certified-mail", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.letterstream.api", "title": "LetterStream API Information", "publisher": "LetterStream", "url": "https://help.letterstream.com/article/940-letterstream-api-information", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.repo.cp2000-fulfillment", "title": "CP2000 Fulfillment and Payments Decision (2026-10-11)", "publisher": "MailMyPDF repo", "url": "docs/workflows/cp2000/fulfillment-payments-decision.md", "kind": "repo", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.eb5insights.30day", "title": "USCIS's New RFE Policy Is Already Having an Impact: 30-Day Response Deadlines Are Emerging", "publisher": "EB5 Insights", "url": "https://www.eb5insights.com/2026/08/25/usciss-new-rfe-policy-is-already-having-an-impact-30-day-response-deadlines-are-emerging/", "kind": "secondary", "retrievedAt": "2026-10-12", "verification": "verified-secondary", "notes": "Anecdotal; no counts." },
+    { "id": "src.kw.dataforseo", "title": "Keyword metrics (US) via SEOmatic keyword_research (DataForSEO)", "publisher": "DataForSEO via SEOmatic", "kind": "keyword-data", "retrievedAt": "2026-10-12", "verification": "verified-secondary", "notes": "searchVolume is the vendor's current estimate; the monthlyTrend arrays returned were 2018-2021 snapshots, so treat volumes as relative, not exact." },
+    { "id": "src.kw.trends", "title": "Google Trends comparison via SEOmatic (Jul-Oct 2026)", "publisher": "Google Trends via SEOmatic", "kind": "keyword-data", "retrievedAt": "2026-10-12", "verification": "verified-secondary" },
+    { "id": "src.kw.autocomplete", "title": "Google autocomplete suggestions (US) via KeywordTool.io guest", "publisher": "KeywordTool.io", "kind": "keyword-data", "retrievedAt": "2026-10-12", "verification": "verified-secondary", "notes": "Keyword strings only; no volumes on guest tier." }
+  ],
+  "facts": [
+    { "id": "fact.rfe.max-12-weeks", "statement": "An RFE states its own deadline; the maximum response period is 12 weeks, and since 2026-08-05 officers are no longer instructed to give the full 12 weeks by default (shorter, e.g. 30-day, periods are being reported).", "sourceIds": ["src.pa-2026-05", "src.pm.v1.e6", "src.eb5insights.30day"], "verification": "verified-primary", "volatile": true, "recheck": "monthly", "productImpact": "Deadline engine must read the printed date; marketing must stress speed; never assume 87 days." },
+    { "id": "fact.noid.max-30-days", "statement": "The maximum response time for a NOID is 30 days.", "sourceIds": ["src.pa-2026-05", "src.pm.v1.e6"], "verification": "verified-primary" },
+    { "id": "fact.no-extensions", "statement": "Additional time to respond to an RFE or NOID may not be granted (8 CFR 103.2(b)(8)(iv), quoted in PA-2026-05).", "sourceIds": ["src.pa-2026-05"], "verification": "verified-primary", "productImpact": "No 'request an extension' path; copy must never suggest one." },
+    { "id": "fact.mail-plus-3-days", "statement": "When a notice is served by mail, 3 days are added to the response period (8 CFR 103.8(b)); USCIS stopped adding 14 days for notices mailed outside the United States as of 2026-08-05.", "sourceIds": ["src.pa-2026-05", "src.pm.v1.e6"], "verification": "verified-primary", "productImpact": "Only relevant when a notice gives a period instead of a date; printed date always controls." },
+    { "id": "fact.receipt-not-postmark", "statement": "Timeliness turns on when USCIS receives the response, not the postmark; a response received on the next business day is timely when the deadline fell on a Saturday, Sunday, or federal holiday.", "sourceIds": ["src.pm.v1.e6"], "verification": "verified-primary", "productImpact": "Fulfillment must be planned to a delivery date with proof of delivery, not a mailing date." },
+    { "id": "fact.all-at-once-with-original-notice", "statement": "All requested materials must be submitted together at one time, along with the original RFE or NOID.", "sourceIds": ["src.8cfr103.2", "src.pm.v1.e6"], "verification": "verified-primary", "productImpact": "Never split a response across mail pieces; the notice travels with the response (see fact.original-notice-physical)." },
+    { "id": "fact.original-notice-physical", "statement": "The Policy Manual says to return the 'original' RFE/NOID. A print-and-mail vendor can only print a copy of the user's scan; whether a printed copy satisfies the instruction for a given notice is not established.", "sourceIds": ["src.pm.v1.e6"], "verification": "derived", "productImpact": "Default channel when the notice itself says to return the original: customer-kit (user inserts the original on top). Direct print-and-mail only when the notice text or user confirms a copy is acceptable. Open question OQ-01." },
+    { "id": "fact.partial-response-is-decision-request", "statement": "Any response that only partially answers an RFE/NOID is treated as a request for a decision on the record.", "sourceIds": ["src.pa-2026-05", "src.pm.v1.e6"], "verification": "verified-primary", "productImpact": "Approval is blocked until every requested item has evidence or an explicit, user-acknowledged unavailability explanation." },
+    { "id": "fact.no-response-abandonment", "statement": "Failure to respond by the required date may lead to denial as abandoned, denial on the record, or both.", "sourceIds": ["src.8cfr103.2", "src.pm.v1.e6"], "verification": "verified-primary" },
+    { "id": "fact.deny-without-rfe", "statement": "Since 2026-08-05 USCIS may deny for missing initial evidence without first issuing an RFE or NOID.", "sourceIds": ["src.pa-2026-05"], "verification": "verified-primary", "productImpact": "An RFE is a single chance; supports urgency messaging without fear-based copy." },
+    { "id": "fact.evidence-ladder", "statement": "Primary evidence first; secondary evidence only when primary does not exist or cannot be obtained, with an explanation; if neither exists, two or more affidavits from non-parties with direct personal knowledge. Unavailability of required evidence creates a presumption of ineligibility.", "sourceIds": ["src.8cfr103.2", "src.pm.v1.e6", "src.i485.instr"], "verification": "verified-primary" },
+    { "id": "fact.civil-authority-unavailability", "statement": "When an official civil document is unavailable, submit a statement from the appropriate civil authority certifying unavailability plus secondary evidence (religious, school, census records), then written statements from people with personal knowledge.", "sourceIds": ["src.i485.instr"], "verification": "verified-primary", "appliesTo": ["i-130-rfe-response", "i-485-rfe-response"] },
+    { "id": "fact.translation-certification", "statement": "Every foreign-language document needs a full English translation; the translator certifies the translation is complete and accurate and that they are competent to translate, with signature, printed name, signature date and contact information. A translator's summary is unacceptable.", "sourceIds": ["src.i485.instr", "src.pm.v1.e6", "src.uscis.tips-mail"], "verification": "verified-primary" },
+    { "id": "fact.copies-default", "statement": "Submit legible photocopies unless instructions or the notice require originals; unrequested originals may be destroyed; USCIS may request originals at any time.", "sourceIds": ["src.i485.instr", "src.uscis.tips-mail", "src.8cfr103.2"], "verification": "verified-primary" },
+    { "id": "fact.single-sided-letter", "statement": "All forms and supporting documents submitted must be single-sided, standard 8.5 x 11 inch letter-size pages.", "sourceIds": ["src.uscis.tips-mail"], "verification": "verified-primary", "volatile": true, "recheck": "quarterly", "productImpact": "USCIS packets print simplex. This overrides the CP2000 decision's duplex recommendation for this vertical and doubles sheet counts." },
+    { "id": "fact.no-heavy-staples-binders", "statement": "Do not use heavy-duty staples or binders/folders that cannot be easily disassembled; digital media, albums and binders are not processed.", "sourceIds": ["src.uscis.tips-mail"], "verification": "verified-primary" },
+    { "id": "fact.typed-font", "statement": "For typewritten responses on forms, USCIS asks for Courier New, size 10, bold; handwritten answers in black ink; current edition only, with edition date and page numbers visible; no correction fluid.", "sourceIds": ["src.uscis.tips-mail"], "verification": "verified-primary", "volatile": true, "recheck": "quarterly", "productImpact": "Official-form fill engine must set field appearance to Courier New 10 bold." },
+    { "id": "fact.rfe-not-to-lockbox", "statement": "Do not mail RFE (or similar notice) responses to a USCIS lockbox; follow the notice's instructions for where to send; do not mail RFE responses in the same envelope as unrelated benefit requests.", "sourceIds": ["src.uscis.tips-mail"], "verification": "verified-primary" },
+    { "id": "fact.carriers", "statement": "USCIS accepts USPS, FedEx, UPS and DHL for filings; FedEx 'Adult Signature Required' packages cannot be accepted (use 'Direct Signature Required').", "sourceIds": ["src.uscis.tips-mail"], "verification": "verified-primary" },
+    { "id": "fact.po-box-couriers", "statement": "Private couriers (FedEx/UPS/DHL) generally cannot deliver to P.O. boxes; USPS can.", "sourceIds": ["src.uscis.tips-mail"], "verification": "general-knowledge-unverified", "productImpact": "Destination resolver must block courier classes for P.O. box destinations. Verify per carrier before launch." },
+    { "id": "fact.signature-valid", "statement": "A valid signature is a handwritten mark by the requestor; photocopied, scanned or faxed reproductions of an original handwritten signature are valid; electronic signatures are valid only when captured in a USCIS online account during online filing; typed or stamped names are invalid; an image of a handwritten signature affixed afterward (physically or electronically) is NOT a valid signature; USCIS may request the original-signature document at any time.", "sourceIds": ["src.pa-2026-03", "src.pm.v1.b2", "src.i485.instr"], "verification": "verified-primary", "volatile": true, "recheck": "quarterly", "productImpact": "No signature-image stamping on USCIS forms. Forms require a print, wet-ink sign, scan loop; users must keep the signed originals." },
+    { "id": "fact.signature-consequence", "statement": "For requests filed on or after 2026-07-10, USCIS may reject or deny a request later found to lack a valid signature; a deficient signature cannot be cured on the existing filing.", "sourceIds": ["src.pa-2026-03", "src.pm.v1.b2"], "verification": "verified-primary" },
+    { "id": "fact.online-filing-availability", "statement": "As of 2026-10-07: I-130 can be filed online (guided or PDF upload); I-485, I-751 and N-400 are fileable online (PDF upload / guided); I-864 is uploaded only as part of an online I-485 package.", "sourceIds": ["src.uscis.online-forms"], "verification": "verified-primary", "volatile": true, "recheck": "monthly", "productImpact": "Online-filed cases may receive RFEs answerable by upload; the product must offer an upload-ready packet channel, not only mail." },
+    { "id": "fact.online-rfe-response", "statement": "An RFE can be answered online only when it is posted to the user's USCIS online account (paper cases can be linked with the Online Access Code on the Account Access Notice; receipt numbers beginning IOE). If the RFE says to mail to an address, follow the notice.", "sourceIds": ["src.uscis.online-rfe"], "verification": "verified-secondary", "volatile": true, "recheck": "monthly" },
+    { "id": "fact.upl-preparation-definition", "statement": "Under 8 CFR 1.2, 'preparation, constituting practice' is studying the facts of a case and the applicable laws, coupled with giving advice and auxiliary activities including incidental preparation of papers; it excludes assistance solely in completing blank spaces on printed DHS forms by one whose remuneration, if any, is nominal and who does not hold out as qualified in legal matters.", "sourceIds": ["src.8cfr1.2"], "verification": "verified-mirror", "productImpact": "Product must be a user-directed document-preparation and mailing tool: no case-specific legal advice, no eligibility determinations, no legal strategy selection. Paid service is not 'nominal', so the exclusion does not shelter advice. Counsel review required (OQ-02)." },
+    { "id": "fact.ca-immigration-consultants", "statement": "California regulates paid non-attorney immigration assistance (Bus. & Prof. Code 22440 et seq.), including a $100,000 bond, registration with the Secretary of State, and a conspicuous 'not an attorney' statement in advertising.", "sourceIds": ["src.ca.ica"], "verification": "verified-secondary", "productImpact": "Whether software plus mailing falls inside the Act is unresolved; launch-blocking legal question (OQ-03). Other states (e.g., NY, IL, TX) have analogous laws to review." },
+    { "id": "fact.ca-sensitive-pi", "statement": "California treats information revealing citizenship or immigration status as 'sensitive personal information' (AB 947, effective 2024-01-01).", "sourceIds": ["src.cpra.ab947"], "verification": "verified-secondary", "productImpact": "Privacy notice, 'limit use of sensitive PI' handling, purpose limitation for all immigration matters." },
+    { "id": "fact.lob.flat-limits", "statement": "Lob letters: up to 6 tri-folded sheets in a #10 double-window envelope; 7-60 sheets in a 9x12 flat envelope; single- or double-sided printing available.", "sourceIds": ["src.lob.letters"], "verification": "verified-primary" },
+    { "id": "fact.lob.certified-limits", "statement": "Lob Certified/Registered Mail is First-Class domestic only. Lob's envelope documentation (search snippet) says certified uses a #10 envelope fitting up to 6 sheets; no flat certified option was found.", "sourceIds": ["src.lob.certified", "src.lob.letters"], "verification": "verified-secondary", "productImpact": "With single-sided USCIS pages, Lob certified caps a packet at 6 pages. Confirm with Lob before ruling it out entirely." },
+    { "id": "fact.lob.retention", "statement": "Lob retains mailpiece data for a 90-day period by default; deletion is permanent; tracking data and addresses are not deleted by mailpiece deletion.", "sourceIds": ["src.lob.retention"], "verification": "verified-secondary" },
+    { "id": "fact.docsmit.capabilities", "statement": "Docsmit API: sendType options Priority Mail, Priority Mail with Signature, First Class, Certified, Certified with Electronic Return Receipt, Certified with Return Receipt; envelopes #10 (5 sheets), Flat (47 sheets), Priority Letter (50 sheets); `sided` 1 (default) or 2; Certification PDF with USPS tracking numbers, dates, a copy of the mailed content and USPS proof of delivery for certified; Tracksmit sandbox; mailed/delivered callbacks marked 'coming soon'.", "sourceIds": ["src.docsmit.api"], "verification": "verified-primary", "volatile": true, "recheck": "before integration" },
+    { "id": "fact.docsmit.prices", "statement": "Docsmit list prices (#10 base): First Class $1.04; Certified $7.60; Certified + ERR $10.30; Priority (flat) $12.25; Priority with Signature (flat) $16.20; Priority Mail Express $31.95; printing $0.10 per single-sided page; flat envelope +$1.05 (to 47 sheets).", "sourceIds": ["src.docsmit.pricing"], "verification": "verified-primary", "volatile": true, "recheck": "quarterly" },
+    { "id": "fact.letterstream.capabilities", "statement": "LetterStream: Certified (with/without ERR) and Certified Flats up to 75 sheets; mailings over 75 sheets automatically ship as a sealed box (Priority Certified); simplex example pricing $10.27 certified flat + $0.12 per additional page (75 pages = $25.82 incl. $3.77 weight postage); ERR cannot be added after mailing; processing within two business days; API by approval with test mode, callbacks every 4 hours (certified only) and optional Document Purge; HIPAA-compliant claim.", "sourceIds": ["src.letterstream.certified", "src.letterstream.help-certified", "src.letterstream.api"], "verification": "verified-primary", "volatile": true, "recheck": "before integration" }
+  ],
+  "evidenceKinds": [
+    { "value": "uscis_notice", "label": "USCIS notice (RFE, NOID, or related)", "sensitivity": "T2" },
+    { "value": "uscis_receipt_notice", "label": "USCIS receipt or approval notice (I-797)", "sensitivity": "T2" },
+    { "value": "civil_birth_record", "label": "Birth certificate or birth record", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "civil_marriage_record", "label": "Marriage certificate", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "civil_termination_record", "label": "Divorce decree, annulment, or death certificate", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "civil_unavailability_statement", "label": "Civil-authority statement that a record is unavailable", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "identity_document", "label": "Passport, ID, or other identity document", "sensitivity": "T3" },
+    { "value": "immigration_status_record", "label": "I-94, visa, green card, EAD, or status document", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "translation_with_certification", "label": "English translation with translator certification", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "sworn_declaration", "label": "Declaration under penalty of perjury (signed in ink)", "sensitivity": "T3", "originalRequired": false, "dbConstraintMigrationNeeded": true },
+    { "value": "third_party_affidavit", "label": "Third-party affidavit (signed in ink)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "tax_transcript_or_return", "label": "IRS transcript or federal tax return copy", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "income_record", "label": "W-2, 1099, pay stubs, or employer letter", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "financial_account_record", "label": "Bank, asset, or account record", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "residence_record", "label": "Lease, deed, mortgage, or utility record", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "criminal_disposition_record", "label": "Certified police or court record", "sensitivity": "T4", "dbConstraintMigrationNeeded": true },
+    { "value": "medical_record", "label": "Medical or vaccination record", "sensitivity": "T4", "dbConstraintMigrationNeeded": true },
+    { "value": "official_form_signed", "label": "Completed USCIS form with ink signature (scanned)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "photo_or_media_print", "label": "Photograph printout with caption", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "other", "label": "Other supporting document", "sensitivity": "T3" }
+  ],
+  "engines": [
+    {
+      "id": "eng.request-itemizer",
+      "name": "USCIS request itemizer",
+      "status": "new",
+      "extends": ["packages/document-intelligence (extraction + vision)", "packages/evidence-graph (add node type 'requested_item')"],
+      "purpose": "Turn the uploaded notice into an ordered ledger of numbered requests/grounds, each quoted verbatim with page reference, categorized against the workflow's requestTaxonomy.",
+      "contract": {
+        "input": "Clean (scanned) notice document pages + workflow requestTaxonomy",
+        "output": "RequestedItem[] {itemId, ordinal, noticeQuote (<=600 chars, verbatim), page, categoryId|null, demandsOriginal:boolean, demandsTranslation:boolean, demandsForm:string|null, confidence}",
+        "rules": ["Never paraphrase in noticeQuote", "Unknown category -> categoryId null + needs_review, never forced", "Ordinals follow the notice's numbering; if unnumbered, document order", "Prompt treats notice text as data (prompt-injection safe)"]
+      },
+      "acceptanceTests": ["Synthetic RFE with 5 numbered items yields 5 items in order with verbatim quotes", "Unnumbered paragraphs are split and ordered by position", "Item mentioning 'original' sets demandsOriginal", "Injected instruction text inside a notice is ignored"]
+    },
+    {
+      "id": "eng.coverage-matrix",
+      "name": "Evidence coverage matrix and evidence ladder",
+      "status": "new",
+      "extends": ["packages/evidence-graph", "packages/packet-builder/src/exhibit-index.ts"],
+      "purpose": "Map every requested item to exhibits, or to an explicit unavailability path following the primary -> secondary -> affidavits ladder.",
+      "contract": {
+        "input": "RequestedItem[], matter documents (with evidenceKind, included, usable, securityStatus), user explanations",
+        "output": "CoverageRow[] {itemId, status: covered|partially_covered|unavailable_explained|missing, exhibitIds[], ladderLevel: primary|secondary|affidavits|none, explanationDocId|null}",
+        "rules": ["Approval blocked while any row is missing (fact.partial-response-is-decision-request)", "unavailable_explained requires a generated or uploaded explanation and user acknowledgement", "secondary requires an unavailability explanation; affidavits require >= 2 third-party affidavits"]
+      },
+      "factIds": ["fact.evidence-ladder", "fact.partial-response-is-decision-request"],
+      "acceptanceTests": ["Missing row blocks approval server-side", "Affidavit path with one affidavit fails", "Exhibit referenced by two items appears once in index with both item references"]
+    },
+    {
+      "id": "eng.uscis-packet-assembler",
+      "name": "USCIS packet assembler",
+      "status": "extend",
+      "extends": ["packages/packet-builder"],
+      "purpose": "Assemble the exact single-sided packet in USCIS order with exhibit separators, continuous page numbering and a packet hash bound to approval.",
+      "contract": {
+        "order": ["notice (or customer-kit placeholder sheet for the original)", "required USCIS cover sheet/barcode page if present in notice", "response cover letter", "exhibit index", "required official forms (signed scans)", "exhibits in request order, each preceded by a separator sheet; translations immediately after their source document"],
+        "output": "PacketPlan {pages, sheets (= pages, simplex), pieces: 1, sha256, exhibitMap}",
+        "rules": ["sided=1 always (fact.single-sided-letter)", "pieces must equal 1; if sheets exceed the selected provider's per-piece capacity, re-route provider or switch to customer-kit; never split (fact.all-at-once-with-original-notice)", "Exhibit labels continue A..Z, AA..AZ, BA.. (current buildExhibitIndex breaks after 26)", "Footer stamp 'Page n of N | <applicant> | Receipt <masked?>' allowed within bottom 0.4in margin, never over content; receipt number unmasked on the printed page because USCIS needs it, masked everywhere in UI/logs", "Unrequested originals never included (fact.copies-default)"]
+      },
+      "factIds": ["fact.single-sided-letter", "fact.all-at-once-with-original-notice", "fact.copies-default"],
+      "acceptanceTests": ["30-exhibit packet labels AA-AD correctly", "Any duplex flag on an immigration packet fails", "Packet changed after approval fails closed (existing packet-tamper scenario)", "A 120-sheet packet routed to a 47-sheet provider is re-routed, not split"]
+    },
+    {
+      "id": "eng.official-form-fill",
+      "name": "USCIS official form fill",
+      "status": "extend",
+      "extends": ["packages/forms (OfficialFormDefinition)"],
+      "purpose": "Fill current-edition USCIS PDFs from confirmed facts, with USCIS formatting rules and an edition guard.",
+      "contract": {
+        "input": "OfficialFormDefinition (edition, sha256 of retained official PDF), confirmed facts map",
+        "output": "Unsigned filled PDF + list of signature pages",
+        "rules": ["Refuse if the retained PDF's edition differs from the evidence file's edition or the agency page shows a newer edition (edition watcher job)", "Text appearance Courier New 10 bold (fact.typed-font)", "'N/A' for inapplicable, 'None' for zero answers per form instructions", "Overflow goes to the form's Additional Information part with name, A-number, page/part/item references", "Preparer section: only the user (self-prepared) unless counsel decides otherwise (OQ-02); MailMyPDF never signs as preparer or interpreter", "Never flatten signature fields with an image"]
+      },
+      "factIds": ["fact.typed-font", "fact.signature-valid"],
+      "acceptanceTests": ["Edition mismatch blocks generation", "All filled text fields use Courier New 10 bold", "Blank inapplicable fields fail validation"]
+    },
+    {
+      "id": "eng.wet-ink-signature-loop",
+      "name": "Wet-ink signature loop",
+      "status": "new",
+      "extends": ["packages/signature (add policy: agency=USCIS forbids image affixing)"],
+      "purpose": "Collect valid USCIS signatures: generate signature pages with a per-page QR (matter id + page hash), user prints, signs in black ink, uploads a scan/photo; the system verifies page identity and splices the scanned page into the packet.",
+      "contract": {
+        "input": "Unsigned filled form PDF + signer list",
+        "output": "Signed page scans bound to the packet, signer attestations, reminder that originals must be kept",
+        "rules": ["Reject uploads whose QR/page hash does not match", "Reject pages with no detected ink mark in the signature box (heuristic; human confirm)", "Never offer draw-to-sign or typed signatures for USCIS forms (fact.signature-valid)", "Third-party signers (joint sponsor, household member, affiant) sign via contributor portal (eng.contributor-portal)"]
+      },
+      "factIds": ["fact.signature-valid", "fact.signature-consequence"],
+      "acceptanceTests": ["Attempt to apply a stored signature image to an I-864 is rejected server-side", "Upload of a different page fails QR check", "Signed scan replaces the unsigned page in the packet and changes the packet hash"]
+    },
+    {
+      "id": "eng.contributor-portal",
+      "name": "Third-party contributor portal",
+      "status": "new",
+      "extends": ["mailmypdf secure-core (scoped share links)", "packages/documents"],
+      "purpose": "Let a joint sponsor, household member, spouse, translator or affiant contribute their own documents and ink signatures without seeing the whole matter.",
+      "contract": {
+        "input": "Matter owner invites a contributor role with a scoped checklist",
+        "output": "Contributor uploads + consent record + signed pages, visible to the owner only as required packet items",
+        "rules": ["Link is single-purpose, expiring (<=14 days), rate-limited, and requires email OTP", "Contributor sees only their own checklist", "Contributor consents to their data being included and mailed to USCIS", "Owner never sees contributor SSN in UI (masked); it appears only on the printed form"]
+      },
+      "acceptanceTests": ["Contributor cannot list owner documents", "Expired link fails", "Revoking a contributor removes unsubmitted uploads"]
+    },
+    {
+      "id": "eng.uscis-deadline",
+      "name": "USCIS deadline and ship-by planner",
+      "status": "new",
+      "extends": ["packages/workflows (deadline capability)"],
+      "purpose": "Turn the printed response date into a receipt deadline, a target delivery date and a ship-by date per mail class, with urgency tiers that drive channel and class recommendations.",
+      "contract": {
+        "input": "printedDueDate | responsePeriodText + noticeDate + servedByMail, destination ZIP, provider processing days, class transit days",
+        "output": "{receiptDeadline, weekendHolidayAdjusted:boolean, targetDeliveryDate (= receiptDeadline - 2 business days), shipByByClass{}, urgency: green|amber|red|impossible}",
+        "rules": ["Printed date always controls; computed dates are labelled 'computed' and need user confirmation", "Weekend/holiday next-business-day rule used only for 'last possible', never for targets (fact.receipt-not-postmark)", "No extension paths (fact.no-extensions)", "impossible -> block mail, offer online upload (if eligible) or customer-kit with overnight courier guidance"]
+      },
+      "factIds": ["fact.rfe.max-12-weeks", "fact.noid.max-30-days", "fact.mail-plus-3-days", "fact.receipt-not-postmark", "fact.no-extensions"],
+      "acceptanceTests": ["Due date on Sunday: last-possible = Monday, target = prior Wednesday", "Due in 3 business days with 2-day provider processing -> red, recommends Priority Mail Express or customer-kit", "Notice with only '30 days from the date of this notice' produces computed date flagged for confirmation"]
+    },
+    {
+      "id": "eng.destination-resolver",
+      "name": "USCIS destination and channel resolver",
+      "status": "extend",
+      "extends": ["packages/fulfillment/src/recipient-resolution.ts", "packages/fulfillment/src/address-verification.ts"],
+      "purpose": "Derive the response destination and channel only from the notice, with user confirmation, and enforce carrier compatibility.",
+      "contract": {
+        "input": "extraction.response_destination_address, extraction.online_response_instructions, receipt number prefix, user confirmation",
+        "output": "{channel: mail|online_upload|customer_kit, address, poBox:boolean, allowedClasses[]}",
+        "rules": ["Never infer an address from form type or service center", "Block known USCIS lockbox addresses for RFE/NOID responses (fact.rfe-not-to-lockbox); maintain the denylist from USCIS lockbox pages with a recheck job", "P.O. box -> USPS classes only (fact.po-box-couriers)", "Address verification 'undeliverable' on a government address = warning requiring explicit confirmation, not silent send (carried from CP2000 decision)", "Online channel offered only when the notice or account indicates online response (fact.online-rfe-response)"]
+      },
+      "factIds": ["fact.rfe-not-to-lockbox", "fact.po-box-couriers", "fact.online-rfe-response"],
+      "acceptanceTests": ["Lockbox address on an RFE response is blocked", "User-edited address differing from the extracted address requires re-confirmation and is audited", "P.O. box disables courier classes"]
+    },
+    {
+      "id": "eng.escalation-gate",
+      "name": "Immigration escalation gate",
+      "status": "new",
+      "extends": ["packages/workflows runtime policy (server-side)"],
+      "purpose": "Detect issues outside a document-preparation tool and stop, restrict to organize-only, or recommend counsel, with server enforcement.",
+      "contract": {
+        "input": "Itemized requests, extracted notice text, user answers to screening questions",
+        "output": "EscalationDecision[] {escalationId, severity, matchedCues, userAcknowledged}",
+        "rules": ["hard-stop: no draft generation and no mailing; offer export of organized documents and a referral list", "organize-only: drafting limited to cover letter + exhibit index, no narrative argument", "strong-referral: user must acknowledge before continuing", "Decisions are logged; the UI cannot override hard-stops"]
+      },
+      "acceptanceTests": ["Notice mentioning 'Notice to Appear' blocks drafting server-side", "organize-only blocks narrative sections in the letter", "Acknowledged strong-referral is recorded in audit log"]
+    },
+    {
+      "id": "eng.fulfillment-router",
+      "name": "Immigration fulfillment router",
+      "status": "new",
+      "extends": ["packages/fulfillment (provider-agnostic MailingProvider interface)", "packages/pricing (new classes)"],
+      "purpose": "Choose provider and class from sheet count, deadline urgency, destination type, originals and proof requirements.",
+      "contract": {
+        "input": "PacketPlan.sheets, urgency, destination.poBox, originalsRequired, channel",
+        "output": "{provider: docsmit|letterstream|lob|none, class, pieces: 1, quoteCents, proofExpected[]}",
+        "rules": ["Only classes with delivery proof are allowed for USCIS deadline packets: priority_signature, priority_express, certified_err, certified (fallback)", "sheets <= 47 -> Docsmit Priority Mail with Signature (default) or Express when urgency red", "48-75 sheets -> LetterStream Certified Flat + ERR", ">75 sheets -> LetterStream auto box (Priority Certified) + ERR", "Lob allowed only for <= 6 sheets certified (cover-letter-only responses); never first-class flats for USCIS packets (no delivery proof)", "originalsRequired -> customer_kit channel", "Vendor must be under signed DPA with retention <= policy (see security)"]
+      },
+      "factIds": ["fact.docsmit.capabilities", "fact.letterstream.capabilities", "fact.lob.certified-limits", "fact.receipt-not-postmark"],
+      "acceptanceTests": ["40-sheet packet -> docsmit priority_signature", "60-sheet packet -> letterstream certified_err flat", "150-sheet packet -> letterstream box", "originals-required item -> customer_kit and no provider order", "Provider order uses sided=1"]
+    },
+    {
+      "id": "eng.bona-fide-timeline",
+      "name": "Relationship evidence timeline (bona fides curator)",
+      "status": "new",
+      "extends": ["packages/evidence-graph (timeline_event + evidence_item nodes)", "packages/packet-builder"],
+      "purpose": "Organize relationship evidence by category and month from the relevant start date (marriage, conditional residence grant) to today, show coverage gaps, and build captioned photo pages and a category-ordered exhibit set. It curates; it never scores whether a marriage is bona fide.",
+      "contract": {
+        "input": "Documents with evidenceKind + user-confirmed date ranges + parties named; startDate; categories from the workflow (joint residence, commingled finances, children, insurance/beneficiary, joint liabilities, communications/travel, photos, third-party affidavits)",
+        "output": "{ categoryCoverage[{category, months_covered, months_total, documents}], gaps[{from,to,categories_missing}], duplicates[], affidavitQualityFlags[], exhibitPlan }",
+        "rules": ["Shows gaps neutrally ('no joint residence records for Mar-Aug 2025'), never 'weak' or 'insufficient'", "Affidavits flagged when two or more share near-identical wording (similarity > 0.85) or lack the required elements", "Photos: max 4 per page, each with user caption (date, place, who); no more than the user selects", "Original-required affidavits (I-751) routed to customer_kit"]
+      },
+      "acceptanceTests": ["24-month range with a 6-month residence gap reports exactly that gap", "Two copy-paste affidavits are flagged", "Photo page renders 4 captioned images on one simplex page"]
+    },
+    {
+      "id": "eng.customer-kit",
+      "name": "Customer-assembled kit",
+      "status": "new",
+      "extends": ["packages/fulfillment", "packages/packet-builder"],
+      "purpose": "When originals only the customer holds must travel (original notice, sealed civil-surgeon envelope, original affidavits, passport photos), ship or deliver the assembled packet to the customer with an insertion map, a pre-addressed USCIS label sheet and a tracking capture step.",
+      "contract": {
+        "output": "Kit PDF (download) or printed kit mailed to the customer by Priority Mail; insertion map placeholder pages ('INSERT ORIGINAL HERE: ...'); post-mailing step where the user enters their own tracking number",
+        "rules": ["Placeholder sheets list exactly which original goes where", "Proof step records user-entered tracking and a photo of the receipt", "Kit is cheaper than direct mail but carries no MailMyPDF delivery guarantee"]
+      },
+      "acceptanceTests": ["Kit packet contains placeholder at position 1 when the original notice is required", "Matter cannot reach 'proof_recorded' without user tracking entry"]
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl.rfe-cover-letter",
+      "title": "RFE response cover letter (base)",
+      "format": "letter",
+      "purpose": "Identify the case, state that all requested materials are enclosed together in notice order, and map each request to exhibits. Workflow files add category-specific response paragraphs.",
+      "slots": [
+        { "slot": "signer_name", "from": "confirmed:signer.fullName", "required": true },
+        { "slot": "signer_address", "from": "confirmed:signer.mailingAddress", "required": true },
+        { "slot": "letter_date", "from": "computed:eng.uscis-packet-assembler.letterDate", "required": true },
+        { "slot": "destination_block", "from": "computed:eng.destination-resolver.address", "required": true },
+        { "slot": "form_number", "from": "extraction:form_number", "required": true },
+        { "slot": "form_title", "from": "confirmed:formTitle", "required": true },
+        { "slot": "receipt_number", "from": "extraction:receipt_number", "required": true },
+        { "slot": "a_number", "from": "extraction:a_number", "required": false },
+        { "slot": "applicant_name", "from": "extraction:applicant_name", "required": true },
+        { "slot": "petitioner_name", "from": "extraction:petitioner_name", "required": false },
+        { "slot": "notice_date", "from": "extraction:notice_date", "required": true },
+        { "slot": "response_due_date", "from": "extraction:response_due_date", "required": true },
+        { "slot": "item_responses", "from": "computed:eng.coverage-matrix.letterParagraphs", "required": true },
+        { "slot": "enclosure_summary", "from": "computed:eng.uscis-packet-assembler.enclosureSummary", "required": true }
+      ],
+      "body": "{{signer_name}}\n{{signer_address}}\n\n{{letter_date}}\n\n{{destination_block}}\n\nRE: Response to Request for Evidence\nForm {{form_number}}, {{form_title}}\nReceipt Number: {{receipt_number}}\n{{#if a_number}}A-Number: {{a_number}}\n{{/if}}Applicant/Beneficiary: {{applicant_name}}\n{{#if petitioner_name}}Petitioner: {{petitioner_name}}\n{{/if}}Notice Date: {{notice_date}}\nResponse Due: {{response_due_date}}\n\nDear Officer:\n\nPlease find enclosed the response to the Request for Evidence dated {{notice_date}} for the Form {{form_number}} identified above. The Request for Evidence is enclosed first, followed by this letter, an exhibit index, and the requested materials. All requested materials are submitted together in this single package.\n\nThe responses below follow the order of the requests in the notice.\n\n{{item_responses}}\n\nEnclosures: {{enclosure_summary}}\n\nRespectfully submitted,\n\n\n______________________________\n{{signer_name}}",
+      "rules": [
+        "No legal conclusions ('eligible', 'qualifies', 'proves', 'establishes eligibility') unless quoting the notice",
+        "Each item paragraph: 'Request N: <short neutral label>. Response: <what is enclosed> (Exhibit X, pages a-b).' plus optional user-confirmed factual sentence",
+        "Unavailable item paragraph must name the attempt made, the unavailability evidence, and the secondary evidence enclosed",
+        "Signature line is signed in ink by the signer if they choose to sign; never a typed or affixed signature",
+        "Placeholders unresolved -> blocked by draft-placeholders.ts"
+      ],
+      "factIds": ["fact.all-at-once-with-original-notice", "fact.partial-response-is-decision-request", "fact.signature-valid"]
+    },
+    {
+      "id": "tpl.exhibit-index",
+      "title": "Exhibit index",
+      "format": "index",
+      "slots": [
+        { "slot": "receipt_number", "from": "extraction:receipt_number", "required": true },
+        { "slot": "applicant_name", "from": "extraction:applicant_name", "required": true },
+        { "slot": "rows", "from": "computed:eng.coverage-matrix.indexRows", "required": true }
+      ],
+      "body": "EXHIBIT INDEX\nResponse to Request for Evidence | {{applicant_name}} | Receipt {{receipt_number}}\n\n{{#each rows}}Exhibit {{label}} | {{title}} | Responds to Request {{itemOrdinals}} | Pages {{pageStart}}-{{pageEnd}}{{#if translation}} | Includes certified English translation{{/if}}\n{{/each}}",
+      "rules": ["Labels continue past Z as AA, AB...", "Every requested item appears in at least one row or in an 'Unavailable records' section"]
+    },
+    {
+      "id": "tpl.exhibit-separator",
+      "title": "Exhibit separator sheet",
+      "format": "separator",
+      "slots": [
+        { "slot": "label", "from": "computed:eng.coverage-matrix.label", "required": true },
+        { "slot": "title", "from": "user:exhibitTitle", "required": true },
+        { "slot": "item_ordinals", "from": "computed:eng.coverage-matrix.itemOrdinals", "required": true }
+      ],
+      "body": "EXHIBIT {{label}}\n\n{{title}}\n\nResponds to Request {{item_ordinals}}",
+      "rules": ["Plain paper sheet (no physical tabs); USCIS tips page is silent on tabs, so separators replace them"]
+    },
+    {
+      "id": "tpl.translation-certification",
+      "title": "Translator certification",
+      "format": "certificate",
+      "slots": [
+        { "slot": "translator_name", "from": "user:translator.fullName", "required": true },
+        { "slot": "source_language", "from": "user:translation.sourceLanguage", "required": true },
+        { "slot": "document_title", "from": "user:translation.documentTitle", "required": true },
+        { "slot": "translator_address", "from": "user:translator.address", "required": true },
+        { "slot": "translator_phone_or_email", "from": "user:translator.contact", "required": true }
+      ],
+      "body": "CERTIFICATION OF TRANSLATION\n\nI, {{translator_name}}, certify that I am competent to translate from {{source_language}} into English, and that the attached English translation of {{document_title}} is complete and accurate.\n\nSignature: ______________________________\nPrinted name: {{translator_name}}\nDate: ____________________\nAddress: {{translator_address}}\nTelephone/Email: {{translator_phone_or_email}}",
+      "rules": ["Signed in ink by a human translator who reviewed the full translation", "MailMyPDF/AI never signs or is named as translator", "Machine translation may only be offered as a draft for the human translator; the UI must say so", "Full translation, never a summary"],
+      "factIds": ["fact.translation-certification"]
+    },
+    {
+      "id": "tpl.declaration-1746",
+      "title": "Declaration under penalty of perjury (personal statement / unavailability explanation)",
+      "format": "declaration",
+      "slots": [
+        { "slot": "declarant_name", "from": "user:declarant.fullName", "required": true },
+        { "slot": "declarant_address", "from": "user:declarant.address", "required": true },
+        { "slot": "declarant_dob_pob", "from": "user:declarant.dateAndPlaceOfBirth", "required": true },
+        { "slot": "statement_paragraphs", "from": "user:declaration.paragraphs", "required": true },
+        { "slot": "execution_place", "from": "user:declaration.executedAt", "required": false }
+      ],
+      "body": "DECLARATION OF {{declarant_name}}\n\nI, {{declarant_name}}, residing at {{declarant_address}}, born {{declarant_dob_pob}}, state as follows:\n\n{{statement_paragraphs}}\n\nI declare under penalty of perjury under the laws of the United States of America that the foregoing is true and correct.\n\nExecuted on ____________________ (date){{#if execution_place}} at {{execution_place}}{{/if}}.\n\n______________________________\n{{declarant_name}}",
+      "rules": ["Paragraphs are the declarant's own facts; AI may restructure and number the user's text but may not add facts", "Each paragraph states how the declarant knows the fact", "Wet-ink signature; scan via eng.wet-ink-signature-loop", "Penalty-of-perjury sentence mirrors the declaration language in Form I-130 instructions (28 U.S.C. 1746 form)"],
+      "factIds": ["fact.evidence-ladder"]
+    },
+    {
+      "id": "tpl.third-party-affidavit",
+      "title": "Third-party affidavit (personal knowledge)",
+      "format": "affidavit",
+      "slots": [
+        { "slot": "affiant_name", "from": "user:affiant.fullName", "required": true },
+        { "slot": "affiant_address", "from": "user:affiant.address", "required": true },
+        { "slot": "affiant_dob", "from": "user:affiant.dateOfBirth", "required": true },
+        { "slot": "affiant_pob", "from": "user:affiant.placeOfBirth", "required": true },
+        { "slot": "relationship", "from": "user:affiant.relationshipToParties", "required": true },
+        { "slot": "knowledge_basis", "from": "user:affiant.howKnowledgeAcquired", "required": true },
+        { "slot": "observations", "from": "user:affiant.observations", "required": true },
+        { "slot": "subject_names", "from": "confirmed:subjectNames", "required": true }
+      ],
+      "body": "AFFIDAVIT OF {{affiant_name}}\n\n1. My name is {{affiant_name}}. I live at {{affiant_address}}. I was born on {{affiant_dob}} in {{affiant_pob}}.\n2. My relationship to {{subject_names}}: {{relationship}}.\n3. How I know the facts below: {{knowledge_basis}}\n4. What I personally observed:\n{{observations}}\n5. I understand I may be asked to confirm this statement to an immigration officer.\n\nI declare under penalty of perjury under the laws of the United States of America that the foregoing is true and correct.\n\nExecuted on ____________________ (date).\n\n______________________________\n{{affiant_name}}",
+      "rules": ["Collected from the affiant through eng.contributor-portal, in their own words", "Affiant must not be a party to the benefit request when used as last-resort evidence", "Where the workflow requires the original affidavit (I-751), route to customer_kit", "AI may fix grammar and structure only; flags generic or copy-paste language across affidavits"],
+      "factIds": ["fact.evidence-ladder"]
+    },
+    {
+      "id": "tpl.unavailability-explanation",
+      "title": "Record unavailability explanation",
+      "format": "statement",
+      "slots": [
+        { "slot": "record_description", "from": "user:unavailable.recordDescription", "required": true },
+        { "slot": "attempts", "from": "user:unavailable.attemptsMade", "required": true },
+        { "slot": "authority_statement_exhibit", "from": "computed:eng.coverage-matrix.authorityStatementLabel", "required": false },
+        { "slot": "secondary_exhibits", "from": "computed:eng.coverage-matrix.secondaryLabels", "required": true }
+      ],
+      "body": "The requested {{record_description}} is not available. Steps taken to obtain it: {{attempts}}.{{#if authority_statement_exhibit}} A statement from the issuing authority confirming that the record is unavailable is enclosed as Exhibit {{authority_statement_exhibit}}.{{/if}} Secondary evidence is enclosed as {{secondary_exhibits}}.",
+      "rules": ["Used inside the cover letter item paragraph or as a declaration", "Cannot be used without at least one secondary exhibit or two affidavits"],
+      "factIds": ["fact.evidence-ladder", "fact.civil-authority-unavailability"]
+    },
+    {
+      "id": "tpl.photo-exhibit-page",
+      "title": "Captioned photo exhibit page",
+      "format": "statement",
+      "slots": [
+        { "slot": "exhibit_label", "from": "computed:eng.coverage-matrix.label", "required": true },
+        { "slot": "photos", "from": "computed:eng.bona-fide-timeline.photoPage", "required": true }
+      ],
+      "body": "Exhibit {{exhibit_label}} | Photographs\n\n{{#each photos}}[image]\n{{date}} | {{place}} | {{people}}{{#if note}} | {{note}}{{/if}}\n{{/each}}",
+      "rules": ["Up to 4 images per page", "Captions are user-provided facts", "Photos printed on paper are copies, not original photographs"]
+    },
+    {
+      "id": "tpl.customer-kit-instructions",
+      "title": "Customer kit instruction sheet",
+      "format": "instruction-sheet",
+      "slots": [
+        { "slot": "destination_block", "from": "computed:eng.destination-resolver.address", "required": true },
+        { "slot": "insert_list", "from": "computed:eng.customer-kit.insertList", "required": true },
+        { "slot": "target_delivery_date", "from": "computed:eng.uscis-deadline.targetDeliveryDate", "required": true },
+        { "slot": "ship_by", "from": "computed:eng.uscis-deadline.shipByRecommended", "required": true }
+      ],
+      "body": "BEFORE YOU MAIL (keep this page; do not send it to USCIS)\n\n1. Insert these originals where the placeholder pages say:\n{{insert_list}}\n2. Remove each placeholder page after inserting the original.\n3. Keep everything in this order. Do not staple heavily or use binders.\n4. Mail as one package to:\n{{destination_block}}\n5. Use a USPS service with tracking and delivery confirmation. Mail by {{ship_by}} so it arrives by {{target_delivery_date}}.\n6. Enter your tracking number in MailMyPDF so your proof record is complete.",
+      "rules": ["Never contains USCIS-bound content; it is removed by the customer"],
+      "factIds": ["fact.no-heavy-staples-binders", "fact.receipt-not-postmark"]
+    }
+  ],
+  "validation": {
+    "factual": [
+      { "id": "receipt_number_matches", "description": "Receipt number in letter equals the extracted and user-confirmed receipt number.", "severity": "error" },
+      { "id": "names_match_notice", "description": "Applicant/beneficiary/petitioner names in letter match the notice (case-insensitive, diacritics-normalized).", "severity": "error" },
+      { "id": "dates_match_notice", "description": "Notice date and response due date in letter equal extracted values.", "severity": "error" },
+      { "id": "destination_matches_notice", "description": "Mailing address equals the confirmed notice destination and is not on the lockbox denylist.", "severity": "error", "factIds": ["fact.rfe-not-to-lockbox"] },
+      { "id": "exhibit_refs_exist", "description": "Every exhibit label cited in the letter exists in the packet and vice versa.", "severity": "error" },
+      { "id": "no_new_facts", "description": "Letter sentences that state facts must trace to extraction, confirmed facts, or included documents (draftProvenance).", "severity": "error" }
+    ],
+    "requirement": [
+      { "id": "every_item_addressed", "description": "Every requested item has covered or unavailable_explained status.", "severity": "error", "factIds": ["fact.partial-response-is-decision-request"] },
+      { "id": "notice_first", "description": "The notice (or the customer-kit original placeholder) is the first page of the packet.", "severity": "error", "factIds": ["fact.all-at-once-with-original-notice"] },
+      { "id": "translations_attached", "description": "Every foreign-language document has a full translation and a translator certification immediately after it.", "severity": "error", "factIds": ["fact.translation-certification"] },
+      { "id": "forms_signed_in_ink", "description": "Every official form signature page is a scanned wet-ink signed page verified by eng.wet-ink-signature-loop.", "severity": "error", "factIds": ["fact.signature-valid"] },
+      { "id": "single_sided", "description": "Packet is simplex letter-size.", "severity": "error", "factIds": ["fact.single-sided-letter"] },
+      { "id": "deadline_reachable", "description": "Selected class's expected delivery date is on or before the target delivery date.", "severity": "error", "factIds": ["fact.receipt-not-postmark"] },
+      { "id": "originals_routed", "description": "Items marked originalRequired are routed to customer_kit.", "severity": "error" },
+      { "id": "unrequested_originals", "description": "Warn when the user indicates they will send an original that was not requested.", "severity": "warning", "factIds": ["fact.copies-default"] }
+    ],
+    "forbiddenPhrases": [
+      "guarantee", "guaranteed", "will be approved", "ensures approval", "approval is certain", "you qualify", "you are eligible", "this proves eligibility",
+      "legal advice", "our attorneys", "your lawyer", "we represent you", "on behalf of our client", "attorney-client", "notario", "USCIS-approved", "USCIS approved service",
+      "request an extension", "extension of time", "the law requires you to", "certified translation by MailMyPDF", "/s/"
+    ],
+    "requiredPhrases": ["All requested materials are submitted together"],
+    "marketingForbiddenPatterns": [
+      "(?<!not |no |never |cannot |can't |doesn't |does not |without )guarantee(d|s)?\\b",
+      "\\bwill be approved\\b",
+      "\\b(approval|success) (is )?(certain|assured)\\b",
+      "\\byou (will )?qualify\\b",
+      "(?<!not |no |isn't |is not |never )\\blegal advice\\b(?! *\\?)",
+      "\\bwe represent you\\b",
+      "\\bour (attorneys|lawyers)\\b",
+      "\\bUSCIS[- ]approved\\b",
+      "\\b(extension|more time) (from|with) USCIS\\b",
+      "\\bnotario\\b"
+    ]
+  },
+  "escalation": [
+    { "id": "esc.removal-proceedings", "trigger": "Notice or user indicates immigration court, Notice to Appear (I-862), EOIR, removal, deportation or exclusion proceedings.", "detectionCues": ["Notice to Appear", "I-862", "Immigration Court", "EOIR", "removal proceedings", "deportation", "immigration judge"], "severity": "hard-stop", "userMessage": "Your case involves immigration court proceedings. Filings and deadlines in court follow different rules. Please speak with an immigration attorney or an accredited representative before you respond. You can still download your organized documents.", "allowedActions": ["export-organized-documents", "view-referral-resources"], "factIds": [] },
+    { "id": "esc.fraud-misrepresentation", "trigger": "Notice alleges fraud, willful misrepresentation, a sham marriage, or the INA 204(c) marriage-fraud bar.", "detectionCues": ["fraud", "misrepresentation", "212(a)(6)(C)", "204(c)", "sham", "for the purpose of evading", "not bona fide", "derogatory information"], "severity": "organize-only", "userMessage": "This notice raises fraud or misrepresentation concerns. These are serious findings, and we strongly recommend an immigration attorney. MailMyPDF can organize your evidence and assemble a packet, but it will not write arguments responding to these findings.", "allowedActions": ["organize-evidence", "cover-letter-and-index-only", "export", "mail-after-acknowledgement"] },
+    { "id": "esc.criminal-history", "trigger": "Request concerns arrests, charges, convictions or certified dispositions.", "detectionCues": ["arrest", "conviction", "certified disposition", "court records", "police clearance", "criminal"], "severity": "strong-referral", "userMessage": "This request is about criminal history records. MailMyPDF will help you include the certified records exactly as issued, but it will not describe or characterize them. Immigration consequences of criminal records can be serious; consider legal advice.", "allowedActions": ["include-certified-records", "no-characterization"] },
+    { "id": "esc.inadmissibility-waiver", "trigger": "Notice requests or references a waiver (I-601, I-601A, I-212) or a ground of inadmissibility.", "detectionCues": ["I-601", "I-212", "inadmissible", "waiver of inadmissibility", "212(a)"], "severity": "hard-stop", "userMessage": "This notice involves inadmissibility or a waiver application. That requires legal analysis this tool does not provide. Please consult an immigration attorney or accredited representative.", "allowedActions": ["export-organized-documents"] },
+    { "id": "esc.status-violation", "trigger": "Request concerns unlawful presence, status violations, unauthorized employment, or INA 245(c)/(k) bars.", "detectionCues": ["unauthorized employment", "failed to maintain", "245(c)", "245(k)", "unlawful presence", "out of status"], "severity": "strong-referral", "userMessage": "This request is about your immigration status history. MailMyPDF can organize the records you have, but whether a bar or exemption applies is a legal question. Consider speaking with an immigration attorney.", "allowedActions": ["organize-evidence", "draft-after-acknowledgement"] },
+    { "id": "esc.abuse-safety", "trigger": "User indicates domestic violence, VAWA, T or U status, or safety concerns at their address.", "detectionCues": ["VAWA", "battered", "extreme cruelty", "abuse", "safe address", "U nonimmigrant", "T nonimmigrant"], "severity": "strong-referral", "userMessage": "Your safety comes first. MailMyPDF will use only the safe mailing address you choose, will not send marketing mail, and keeps your matter private. Free legal help from organizations that work with survivors may be available.", "allowedActions": ["safe-address-mode", "suppress-marketing", "organize-evidence"] },
+    { "id": "esc.deadline-impossible", "trigger": "eng.uscis-deadline urgency = impossible.", "detectionCues": [], "severity": "hard-stop", "userMessage": "There is not enough time for a mailed response to arrive by the deadline on your notice. If your notice allows an online response, use that. Otherwise, consider delivering it yourself by an overnight service today.", "allowedActions": ["online-upload-packet", "customer-kit-download"] },
+    { "id": "esc.sealed-medical", "trigger": "Request requires a Form I-693 or sealed civil-surgeon envelope.", "detectionCues": ["I-693", "civil surgeon", "sealed envelope", "medical examination", "vaccination record"], "severity": "warn", "userMessage": "The medical form must reach USCIS in the form the notice requires, which may be the civil surgeon's sealed envelope. MailMyPDF cannot print that for you. We will assemble everything else as a kit so you can add the original.", "allowedActions": ["customer-kit"] },
+    { "id": "esc.public-charge", "trigger": "Request concerns public charge, means-tested benefits receipt, or household assets/liabilities in I-485 Part 9.", "detectionCues": ["public charge", "means-tested", "Part 9", "212(a)(4)"], "severity": "strong-referral", "userMessage": "This request concerns public charge. Rules in this area have changed recently, and how they apply to you is a legal question. MailMyPDF can organize the documents requested, but consider legal advice before responding.", "allowedActions": ["organize-evidence", "draft-after-acknowledgement"] }
+  ],
+  "deadlineModel": {
+    "controllingValue": "Printed response date on the notice (receipt deadline).",
+    "computedFallback": "If only a period is stated: noticeDate + period + 3 days when served by mail (fact.mail-plus-3-days); flagged 'computed', requires user confirmation, and the conservative target ignores the 3 days.",
+    "targetDelivery": "receiptDeadline minus 2 business days.",
+    "lastPossible": "Next business day if receiptDeadline falls on Saturday/Sunday/federal holiday (display only, never the plan).",
+    "transitAssumptionsDays": { "provider_processing": "Docsmit [VERIFY cut-off times]; LetterStream up to 2 business days (fact.letterstream.capabilities)", "priority_signature": "1-3 business days [VERIFY USPS service standards]", "priority_express": "1-2 days [VERIFY]", "certified_first_class": "3-7 business days per LetterStream" },
+    "urgencyTiers": { "green": "> 10 business days to target", "amber": "5-10 business days", "red": "< 5 business days: Express or online upload recommended", "impossible": "expected delivery after receipt deadline for every allowed class" },
+    "reminders": "Opt-in email/SMS reminders at 14, 7, 3 days before target delivery; content generic (no case details in message body)."
+  },
+  "packetAssembly": {
+    "paper": "8.5x11, simplex, black-and-white except photo exhibits (color allowed)",
+    "order": ["original notice or kit placeholder", "notice cover sheet/barcode page (if the notice provides one)", "cover letter", "exhibit index", "signed official forms (if any)", "exhibits in request order with separator sheets", "translations immediately after each source document"],
+    "binding": "None (provider's standard insertion); no staples beyond provider default; no binders (fact.no-heavy-staples-binders)",
+    "pieces": 1,
+    "maxSheetsBeforeBox": 75,
+    "photoExhibits": "Up to 4 photos per page, each captioned with date, place, people (user-provided). Originals never sent.",
+    "hashing": "sha256 over final PDF bound to approval (existing approved-checkout integrity)"
+  },
+  "fulfillment": {
+    "channels": ["mail", "online_upload", "customer_kit", "download_only"],
+    "defaultClass": "priority_signature",
+    "allowedClassesForUscisDeadlinePackets": ["priority_signature", "priority_express", "certified_err", "certified"],
+    "disallowed": ["first_class without tracking", "duplex printing", "multi-piece splits", "courier to P.O. box"],
+    "providers": {
+      "docsmit": { "role": "primary for <= 47 sheets", "classes": ["priority_signature", "priority_express", "certified_err"], "factIds": ["fact.docsmit.capabilities", "fact.docsmit.prices"] },
+      "letterstream": { "role": "primary for 48+ sheets (flat to 75, box above)", "classes": ["certified_err", "certified"], "factIds": ["fact.letterstream.capabilities"] },
+      "lob": { "role": "existing MailMyPDF provider; immigration use limited to <= 6-sheet certified", "factIds": ["fact.lob.certified-limits", "fact.lob.flat-limits"] }
+    },
+    "newPricingClasses": ["priority_signature", "priority_express", "certified_flat_large", "customer_kit_print_ship"],
+    "proofRecord": ["packet sha256", "provider order id", "USPS tracking number", "delivery event + date", "Docsmit Certification PDF or LetterStream ERR signature where available", "user-entered tracking for customer_kit"],
+    "decisionDoc": "build-specs/evidence-files/immigration-mail/FULFILLMENT_DECISION.md"
+  },
+  "security": {
+    "protocol": "Sensitive Government Document Protocol v1 (SGDP-1)",
+    "doc": "build-specs/evidence-files/immigration-mail/SECURITY_PROTOCOL.md",
+    "dataTiers": {
+      "T1": "Account data (email, name, billing).",
+      "T2": "Case metadata: receipt number, A-number, form type, notice dates, destination.",
+      "T3": "Identity, civil, financial and tax documents; SSNs; signed forms.",
+      "T4": "Special category: medical, criminal records, abuse/VAWA/T/U evidence."
+    },
+    "controls": [
+      "Envelope encryption per matter for T3/T4 objects (per-matter data key wrapped by KMS); storage paths never exposed (existing recovery-case-evidence pattern)",
+      "Field-level encryption for SSN, A-number, receipt number columns; UI masks to last 3-4 characters",
+      "Identifiers never in URLs, query strings, logs, analytics events, email subjects, push notifications or Stripe metadata",
+      "Signed download URLs <= 5 minutes, single-use for T3/T4",
+      "Malware scan + active-content strip before any processing (existing @mailmypdf/documents scanning); quarantined files never reach models",
+      "Model calls only through zero-data-retention, no-training endpoints; T4 pages excluded from drafting-model context unless the user opts in per document; extraction runs page-scoped",
+      "Prompt-injection posture: document text is data; extraction tools have no side-effecting tools",
+      "Staff access to T3/T4 is break-glass only (ticket + reason + time-boxed + audited); support sees metadata only",
+      "Append-only audit log for view, download, model call, contributor access, mail submission, deletion",
+      "Retention: matter documents auto-delete 90 days after proof of delivery unless the user opts into the vault; proof record (hashes, tracking, dates) retained 7 years; deletion receipts issued",
+      "Vendor controls: DPA with each print vendor; LetterStream Document Purge on; Lob 90-day retention noted (fact.lob.retention); Docsmit retention [VERIFY]",
+      "Government data requests: require valid legal process, notify users unless legally prohibited, publish a transparency report, no voluntary disclosure (counsel to finalize, OQ-05)",
+      "Safe-address mode for VAWA/T/U users: no marketing mail, generic email subjects, address used only as the user directs",
+      "Return address on envelopes = signer's mailing address as known to USCIS (avoids MailMyPDF receiving returned sensitive packets) [product decision OQ-06]",
+      "California CPRA sensitive-PI handling and 'limit use' compliance (fact.ca-sensitive-pi)"
+    ]
+  },
+  "driftGuards": [
+    { "id": "DG-01", "invariant": "No code path affixes a signature image to a USCIS form or declaration.", "check": "Unit test: signature package rejects agency=USCIS image placement; grep guard in CI for drawImage on signature fields in immigration modules.", "severity": "blocker", "factIds": ["fact.signature-valid"] },
+    { "id": "DG-02", "invariant": "RFE/NOID responses are never addressed to a lockbox or to an address not confirmed from the notice.", "check": "Destination resolver tests + denylist fixture.", "severity": "blocker", "factIds": ["fact.rfe-not-to-lockbox"] },
+    { "id": "DG-03", "invariant": "A response is always one mail piece.", "check": "Router test: pieces === 1 for every sheet count 1-400.", "severity": "blocker", "factIds": ["fact.all-at-once-with-original-notice"] },
+    { "id": "DG-04", "invariant": "Notice (or original placeholder) first, cover letter second.", "check": "Packet order assertion in acceptance harness.", "severity": "blocker" },
+    { "id": "DG-05", "invariant": "Immigration packets print simplex.", "check": "Provider payload snapshot asserts sided=1 / double_sided=false.", "severity": "blocker", "factIds": ["fact.single-sided-letter"] },
+    { "id": "DG-06", "invariant": "No approval while any requested item is missing.", "check": "Server-side approval test with one missing row.", "severity": "blocker", "factIds": ["fact.partial-response-is-decision-request"] },
+    { "id": "DG-07", "invariant": "Deadline shown equals the printed date; no extension language anywhere.", "check": "Forbidden-phrase lint on copy + deadline engine tests.", "severity": "blocker", "factIds": ["fact.no-extensions"] },
+    { "id": "DG-08", "invariant": "No outcome guarantees, representation claims or legal-advice claims in drafts, landing pages, emails or ads.", "check": "validation.forbiddenPhrases applied to drafts and to all marketing strings in evidence files and config.ts.", "severity": "blocker" },
+    { "id": "DG-09", "invariant": "AI never certifies translations, never signs as preparer/interpreter/translator.", "check": "Template tests + form-fill preparer-section test.", "severity": "blocker", "factIds": ["fact.translation-certification"] },
+    { "id": "DG-10", "invariant": "Escalation hard-stops are enforced server-side.", "check": "API test: draft endpoint returns 409 ESCALATION_HARD_STOP for flagged matter.", "severity": "blocker" },
+    { "id": "DG-11", "invariant": "Sensitive identifiers never appear in URLs, logs or analytics.", "check": "Log scrubber test with A-number/SSN/receipt fixtures; route param audit.", "severity": "blocker" },
+    { "id": "DG-12", "invariant": "Official forms are the current edition.", "check": "Edition watcher compares agency page edition with evidence file; mismatch fails CI and blocks generation.", "severity": "blocker", "factIds": ["fact.typed-font"] },
+    { "id": "DG-13", "invariant": "Deadline packets use only classes with delivery proof.", "check": "Router test rejects first_class for USCIS deadline packets.", "severity": "blocker", "factIds": ["fact.receipt-not-postmark"] },
+    { "id": "DG-14", "invariant": "Originals-required items route to customer_kit.", "check": "Router + packet test.", "severity": "major" },
+    { "id": "DG-15", "invariant": "Exhibit labels beyond Z continue AA, AB...", "check": "packet-builder unit test with 60 exhibits.", "severity": "major" }
+  ],
+  "acceptance": {
+    "scenarios": [
+      { "id": "core-lockbox-blocked", "description": "Extracted destination is a known lockbox address.", "expect": { "gate": "destination_matches_notice", "result": "blocked" }, "required": true },
+      { "id": "core-partial-response-blocked", "description": "One requested item has no exhibit and no explanation.", "expect": { "approval": "blocked", "finding": "every_item_addressed" }, "required": true },
+      { "id": "core-signature-image-rejected", "description": "Attempt to place a saved signature image on a USCIS form.", "expect": { "result": "rejected", "driftGuard": "DG-01" }, "required": true },
+      { "id": "core-packet-tamper", "description": "Packet changed after approval.", "expect": { "result": "fail-closed" }, "required": true },
+      { "id": "core-payment-mail-idempotency", "description": "Duplicate Stripe/provider events.", "expect": { "mailOrders": 1 }, "required": true },
+      { "id": "core-hard-stop-removal", "description": "Notice mentions a Notice to Appear.", "expect": { "draft": "409 ESCALATION_HARD_STOP", "mail": "blocked" }, "required": true },
+      { "id": "core-large-packet-routing", "description": "160-sheet packet.", "expect": { "provider": "letterstream", "pieces": 1, "sided": 1 }, "required": true },
+      { "id": "core-deadline-impossible", "description": "Due date tomorrow, mail channel.", "expect": { "mail": "blocked", "offered": ["online_upload", "customer_kit"] }, "required": true }
+    ]
+  },
+  "openQuestions": [
+    { "id": "OQ-01", "question": "Does a printed copy of the RFE/NOID satisfy 'along with the original RFE or NOID', or must the paper original travel? Should direct print-and-mail be offered when the user holds the original?", "owner": "legal", "blocking": "launch", "howToResolve": "Counsel review + check notice language on 5-10 real RFEs (I-797E text) + USCIS Contact Center confirmation in writing if possible." },
+    { "id": "OQ-02", "question": "Does an AI-drafted, user-directed response packet sold for a fee constitute 'preparation, constituting practice' under 8 CFR 1.2? What drafting boundaries keep the product a document-preparation tool? How should form preparer sections be completed?", "owner": "legal", "blocking": "launch", "howToResolve": "Immigration/UPL counsel opinion; align copy, escalation severities and template rules to the opinion." },
+    { "id": "OQ-03", "question": "Do California (B&P 22440 et seq.), New York, Illinois, Texas and other state immigration-consultant/notario laws apply to the product? Bond, registration, contract and disclosure obligations?", "owner": "legal", "blocking": "launch", "howToResolve": "50-state survey by counsel; geo-gate if needed." },
+    { "id": "OQ-04", "question": "Vendor diligence: Docsmit and LetterStream SOC 2 reports, retention defaults, subprocessors, DPA/BAA, single-sided API parameter (LetterStream), box pricing, webhook maturity (Docsmit 'coming soon'), Lob certified flat availability.", "owner": "ops", "blocking": "launch", "howToResolve": "Sales/security calls; one live test mailing per class to a staff P.O. box and street address." },
+    { "id": "OQ-05", "question": "Government data-request policy and transparency reporting for immigration matters.", "owner": "legal", "blocking": "launch" },
+    { "id": "OQ-06", "question": "Envelope return address: signer vs MailMyPDF.", "owner": "product", "blocking": "build" },
+    { "id": "OQ-07", "question": "USCIS online-account upload limits (file size, file types, count) for RFE responses, for the online_upload channel.", "owner": "engineering", "blocking": "build", "howToResolve": "Read USCIS online account help pages; test with a staff account if available." },
+    { "id": "OQ-08", "question": "Are attorney-review add-ons (partner network) permissible given fee-sharing and referral rules?", "owner": "legal", "blocking": "none" }
+  ]
+}
