@@ -223,6 +223,7 @@ describe("approval input validation", () => {
 
   test("accepts only real mail classes", () => {
     assert.equal(assertMailClass("certified"), "certified");
+    assert.equal(assertMailClass("certified_return_receipt"), "certified_return_receipt");
     assert.throws(() => assertMailClass("carrier-pigeon"), CaseError);
     assert.throws(() => assertMailClass(undefined), CaseError);
   });

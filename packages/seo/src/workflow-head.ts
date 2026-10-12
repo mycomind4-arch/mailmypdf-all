@@ -75,5 +75,49 @@ export function createWorkflowSchema(config: WorkflowLandingConfig) {
     })
   }
 
+  const longForm = config.longForm
+  if (longForm) {
+    const publisher = { "@type": "Organization", name: "MailMyPDF", url: SITE_ORIGIN + "/" }
+    const modified = longForm.lastReviewed?.iso
+    const webPage = schemas.find((schema) => schema["@type"] === "WebPage")
+    if (webPage && modified) {
+      webPage.dateModified = modified
+      webPage.lastReviewed = modified
+    }
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: longForm.schema?.articleHeadline ?? config.heroTitle,
+      description: config.seoDescription,
+      mainEntityOfPage: canonical,
+      url: canonical,
+      ...(longForm.schema?.datePublished ? { datePublished: longForm.schema.datePublished } : {}),
+      ...(modified ? { dateModified: modified } : {}),
+      author: publisher,
+      publisher,
+      inLanguage: "en-US",
+    })
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: longForm.schema?.serviceName ?? config.title,
+      description: longForm.schema?.serviceDescription ?? config.seoDescription,
+      serviceType: "Document preparation and print-and-mail service",
+      provider: publisher,
+      areaServed: { "@type": "Country", name: "United States" },
+      url: canonical,
+    })
+    schemas.push({
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: longForm.schema?.applicationName ?? config.title,
+      url: SITE_ORIGIN + config.startPath,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Any (web browser)",
+      browserRequirements: "Requires JavaScript",
+      provider: publisher,
+    })
+  }
+
   return schemas
 }

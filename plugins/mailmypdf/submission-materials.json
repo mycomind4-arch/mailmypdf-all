@@ -194,6 +194,41 @@
       "readOnlyHint": "False because the user-authorized event changes a recovery case's revision, status, evidence linkage, or recorded resolution.",
       "destructiveHint": "False because events preserve the case audit trail and do not delete owner records, approve a mailing, charge a payment method, or submit physical mail.",
       "openWorldHint": "False because lifecycle updates act on already-owned MailMyPDF case and evidence records, without external provider calls."
+    },
+    "find_resolution_workflow": {
+      "readOnlyHint": "True because it only searches the bounded Resolve workflow catalog and changes no user or external state.",
+      "destructiveHint": "False because discovery cannot delete, overwrite, approve, charge, or send anything.",
+      "openWorldHint": "False because it searches only MailMyPDF's registered workflow catalog, not the public internet."
+    },
+    "add_evidence": {
+      "readOnlyHint": "False because it persists an owner-scoped fact or evidence item on the selected matter.",
+      "destructiveHint": "False because it adds reversible matter evidence and cannot approve, charge, mail, or delete records.",
+      "openWorldHint": "False because it writes only to the authenticated owner's bounded MailMyPDF matter."
+    },
+    "advance_matter": {
+      "readOnlyHint": "False because it recomputes and persists the owner-scoped matter's next state.",
+      "destructiveHint": "False because state advancement cannot approve, charge, send, mail, or delete anything.",
+      "openWorldHint": "False because it derives state only from the authenticated owner's bounded matter data."
+    },
+    "preview_action": {
+      "readOnlyHint": "False because it generates and persists an exact reviewable action preview for the matter.",
+      "destructiveHint": "False because preview creation does not approve, charge, or submit an external action.",
+      "openWorldHint": "False because the preview is built from bounded MailMyPDF matter data and registered capabilities."
+    },
+    "approve_action": {
+      "readOnlyHint": "False because it records the user's explicit approval for the exact action preview.",
+      "destructiveHint": "True because approval authorizes a later consequential execution of the exact reviewed action.",
+      "openWorldHint": "False because approval records are written only to the authenticated owner's MailMyPDF matter."
+    },
+    "execute_action": {
+      "readOnlyHint": "False because it executes an approved action and advances its owner-scoped operation state.",
+      "destructiveHint": "True because execution may cause a consequential provider action after explicit approval.",
+      "openWorldHint": "True because execution may communicate with the configured external provider for the approved action."
+    },
+    "list_next_actions": {
+      "readOnlyHint": "True because it only reads the current owner-scoped matter state and safe next actions.",
+      "destructiveHint": "False because listing next actions cannot mutate, approve, charge, or send anything.",
+      "openWorldHint": "False because it derives guidance from bounded MailMyPDF matter records without external search."
     }
   },
   "manualSubmissionRequirements": [

@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
-const root = process.cwd();
-const sections = fs.readFileSync(path.join(root, "src/lib/section-registry.ts"), "utf8");
-const registry = fs.readFileSync(path.join(root, "src/verticals/registry.ts"), "utf8");
-const ecosystem = fs.readFileSync(path.join(root, "src/lib/ecosystem.ts"), "utf8");
-const publicWorkflows = fs.readFileSync(path.join(root, "src/routes/ecosystem.tsx"), "utf8");
-const workflowsAlias = fs.readFileSync(path.join(root, "src/routes/workflows.tsx"), "utf8");
+const repoRoot = path.resolve(import.meta.dirname, "../..");
+const appRoot = path.join(repoRoot, "mailmypdf");
+const readAppFile = (relativePath) => fs.readFileSync(path.join(appRoot, relativePath), "utf8");
+const sections = readAppFile("src/lib/section-registry.ts");
+const registry = readAppFile("src/verticals/registry.ts");
+const ecosystem = readAppFile("src/lib/ecosystem.ts");
+const publicWorkflows = readAppFile("src/routes/ecosystem.tsx");
+const workflowsAlias = readAppFile("src/routes/workflows.tsx");
 
 const canonicalSections = [
   "appeal-mail",
@@ -53,14 +55,14 @@ test("BureaucracyOS is not a user-facing ecosystem vertical", () => {
 });
 
 test("solutions compatibility routes point back to canonical sections", () => {
-  const appealAlias = fs.readFileSync(path.join(root, "src/routes/solutions/appeal-reply.tsx"), "utf8");
-  const dynamicAlias = fs.readFileSync(path.join(root, "src/routes/solutions/$verticalSlug.tsx"), "utf8");
+  const appealAlias = readAppFile("src/routes/solutions/appeal-reply.tsx");
+  const dynamicAlias = readAppFile("src/routes/solutions/$verticalSlug.tsx");
   assert.match(appealAlias, /redirect\(\{ href: "\/appeal-mail" \}\)/);
   assert.match(dynamicAlias, /redirect\(\{ to: vertical\?\.route \?\? "\/solutions" \}\)/);
 });
 
 test("retired BureaucracyOS route is removed", () => {
-  assert.equal(fs.existsSync(path.join(root, "src/routes/bureaucracyos.tsx")), false);
+  assert.equal(fs.existsSync(path.join(appRoot, "src/routes/bureaucracyos.tsx")), false);
 });
 
 test("navigation does not send users to legacy deployment domains", () => {
@@ -72,7 +74,7 @@ test("navigation does not send users to legacy deployment domains", () => {
     "src/lib/master-public-routes.ts",
     "src/components/ecosystem-shell.tsx",
     "src/components/site-chrome.tsx",
-  ].map((file) => fs.readFileSync(path.join(root, file), "utf8")).join("\n");
+  ].map((file) => readAppFile(file)).join("\n");
 
   assert.doesNotMatch(navigationSources, /(?:appeal-mail|notice-respond|immigration-mail|dispute-mail|benefits-appeal)\.pages\.dev/i);
   assert.doesNotMatch(navigationSources, /mycomind4-arch-mailmypdf-(?:smallbusiness|private-office)\.pages\.dev/i);

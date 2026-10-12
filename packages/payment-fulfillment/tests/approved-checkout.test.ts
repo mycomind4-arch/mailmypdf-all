@@ -148,3 +148,29 @@ test("uses one stable Stripe idempotency key per approval", async () => {
   assert.equal(idempotencyKey, `workflow_checkout_${packet.approvalId}`);
   assert.equal(result.sessionId, "cs_1");
 });
+
+test("carries certified_return_receipt to the order unchanged and keeps the approval hash gate", async () => {
+  const errPacket: ApprovedPacketForCheckout = { ...packet, mailClass: "certified_return_receipt", totalCents: 8994 };
+  let stored: ApprovedPacketForCheckout | undefined;
+  const store: ApprovalOrderStore = {
+    ...baseStore(),
+    async create(input) { stored = input.packet; return { order: order({ priceCents: 8994, approvedPriceCents: 8994 }) }; },
+  };
+  const vault = {
+    async validatePdf() { return { pageCount: 3 }; },
+    async upload() { return { storagePath: "p" }; },
+    async remove() {},
+  };
+  const created = await createOrLoadApprovalOrder({
+    packet: errPacket, ownerId: "u", email: "u@example.test", sender: address, store, hashBytes: approvedHash, vault,
+  });
+  assert.equal(stored?.mailClass, "certified_return_receipt");
+  assert.equal(created.approvedPriceCents, 8994);
+
+  await assert.rejects(
+    createOrLoadApprovalOrder({
+      packet: errPacket, ownerId: "u", email: "u@example.test", sender: address, store,
+      hashBytes: async () => "b".repeat(64), vault,
+    }),
+  );
+});

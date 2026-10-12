@@ -1504,9 +1504,15 @@ importers:
       '@mailmypdf/document-intelligence':
         specifier: workspace:*
         version: link:../packages/document-intelligence
+      '@mailmypdf/pricing':
+        specifier: workspace:*
+        version: link:../packages/pricing
       '@mailmypdf/seo':
         specifier: workspace:*
         version: link:../packages/seo
+      '@mailmypdf/step-workflow':
+        specifier: workspace:*
+        version: link:../packages/step-workflow
       '@mailmypdf/workflow-ui':
         specifier: workspace:*
         version: link:../packages/workflow-ui

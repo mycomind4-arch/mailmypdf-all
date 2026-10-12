@@ -19,6 +19,15 @@ import {
 } from "lucide-react"
 import { createGlobalFooter, createGlobalHeader, createTrustStrip, createVerticalHero } from "./public-page.js"
 import { getWorkflowImageSrc } from './workflow-images.js'
+import {
+  LongFormBody,
+  LongFormQuickAnswer,
+  LongFormStickyCta,
+  LongFormToc,
+  type WorkflowLongFormContent,
+} from './workflow-landing-longform.js'
+
+export type * from './workflow-landing-longform.js'
 
 const AUTH_ENTRY_HREF = "/auth?redirect=%2Fdashboard"
 const VerticalHero = createVerticalHero(createElement)
@@ -62,6 +71,12 @@ export interface WorkflowLandingConfig {
   commonMistakes?: ReadonlyArray<string>
   sources?: ReadonlyArray<{ title: string; href: string; publisher?: string }>
   disclaimer?: string
+  /**
+   * Optional SEO long-form content (quick answer, anchored sections, decision
+   * helper, sample letters, pricing, last-reviewed stamp). When absent the page
+   * renders exactly as before.
+   */
+  longForm?: WorkflowLongFormContent
 }
 
 const defaultWhatYouDo = [
@@ -251,9 +266,10 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
   const sources = config.sources ?? []
   const primaryCtaLabel = config.primaryCtaLabel ?? `Start ${config.title}`
   const secondaryCtaLabel = config.secondaryCtaLabel ?? (workflowSteps.length ? "See how it works" : "Browse related workflows")
-  const secondaryCtaHref = config.secondaryCtaHref ?? (workflowSteps.length ? "#how-it-works" : directory)
+  const lf = config.longForm
+  const secondaryCtaHref = config.secondaryCtaHref ?? (lf?.sections?.length ? `#${lf.sections[0]!.id}` : workflowSteps.length ? "#how-it-works" : directory)
 
-  return <div className="mmp-app" data-mmp-theme={config.sectionId}>
+  return <div className={lf ? "mmp-app mmp-app--longform" : "mmp-app"} data-mmp-theme={config.sectionId}>
     <GlobalHeader productName={config.sectionName} sectionPath={config.sectionPath} workflowsPath={directory} authHref={AUTH_ENTRY_HREF} />
 
     <main>
@@ -301,12 +317,19 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
         </div>
       </section>}
 
-      <TrustStrip items={trustHighlights.map(([title, description], index) => {
+      {lf ? <LongFormQuickAnswer longForm={lf} startPath={config.startPath} ctaLabel={primaryCtaLabel} /> : null}
+
+      <TrustStrip items={(lf?.trustPoints ?? trustHighlights).map(([title, description], index) => {
         const Icon = trustIcons[index % trustIcons.length]!
         return { icon: <Icon size={16}/>, title, description }
       })} />
 
-      {config.overview ? <section className="mmp-section">
+      {lf ? <div className="mmp-section__inner mmp-lf-layout">
+        <LongFormToc longForm={lf} />
+        <LongFormBody longForm={lf} startPath={config.startPath} ctaLabel={primaryCtaLabel} faqs={config.faqs} sources={config.sources} workflowSteps={config.workflowSteps} disclaimer={config.disclaimer} title={config.title} />
+      </div> : null}
+
+      {!lf && config.overview ? <section className="mmp-section">
         <div className="mmp-section__inner">
           <div className="mmp-section-heading">
             <div><div className="mmp-eyebrow">What this means</div><h2>Understand the situation before you start.</h2></div>
@@ -315,7 +338,7 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
         </div>
       </section> : null}
 
-      <section className="mmp-section mmp-section--tight">
+      {!lf ? <section className="mmp-section mmp-section--tight">
         <div className="mmp-section__inner">
           <div className="mmp-seo-topic-grid">
             <article className="mmp-card mmp-seo-topic-card">
@@ -335,9 +358,9 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
             </article>
           </div>
         </div>
-      </section>
+      </section> : null}
 
-      {responseOptions.length ? <section className="mmp-section">
+      {!lf && responseOptions.length ? <section className="mmp-section">
         <div className="mmp-section__inner">
           <div className="mmp-section-heading">
             <div><div className="mmp-eyebrow">Your response path</div><h2>Choose the path that matches your records.</h2></div>
@@ -353,7 +376,7 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
         </div>
       </section> : null}
 
-      {workflowSteps.length ? <section id="how-it-works" className="mmp-section">
+      {!lf && workflowSteps.length ? <section id="how-it-works" className="mmp-section">
         <div className="mmp-section__inner">
           <div className="mmp-section-heading">
             <div><div className="mmp-eyebrow">How it works</div><h2>Step by step, from the source document to mailed proof.</h2></div>
@@ -371,7 +394,7 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
         </div>
       </section> : null}
 
-      {readyItems.length ? <section className="mmp-section mmp-section--tight">
+      {!lf && readyItems.length ? <section className="mmp-section mmp-section--tight">
         <div className="mmp-section__inner">
           <div className="mmp-section-heading">
             <div><div className="mmp-eyebrow">Before you start</div><h2>What you'll need for {config.title}.</h2></div>
@@ -389,7 +412,7 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
         </div>
       </section> : null}
 
-      {commonMistakes.length ? <section className="mmp-section mmp-section--tight">
+      {!lf && commonMistakes.length ? <section className="mmp-section mmp-section--tight">
         <div className="mmp-section__inner">
           <div className="mmp-section-heading">
             <div><div className="mmp-eyebrow">Common mistakes</div><h2>Keep the response specific, documented, and reviewable.</h2></div>
@@ -401,7 +424,7 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
         </div>
       </section> : null}
 
-      {config.faqs?.length ? <section id="faq" className="mmp-section">
+      {!lf && config.faqs?.length ? <section id="faq" className="mmp-section">
         <div className="mmp-section__inner mmp-seo-faq-wrap">
           <div><div className="mmp-eyebrow">Common questions</div><h2 className="mmp-seo-faq-title">About this workflow</h2></div>
           <div className="mmp-seo-faq-list">
@@ -410,7 +433,7 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
         </div>
       </section> : null}
 
-      {sources.length ? <section className="mmp-section mmp-section--tight">
+      {!lf && sources.length ? <section className="mmp-section mmp-section--tight">
         <div className="mmp-section__inner">
           <div className="mmp-section-heading">
             <div><div className="mmp-eyebrow">Official sources</div><h2>Review the guidance behind this workflow.</h2></div>
@@ -446,7 +469,7 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
         </div>
       </section> : null}
 
-      <section className="mmp-section">
+      {!lf ? <section className="mmp-section">
         <div className="mmp-section__inner">
           <div className="mmp-final-cta"><div className="mmp-final-cta__inner">
             <div>
@@ -456,7 +479,8 @@ export function WorkflowLandingPage({ config }: { config: WorkflowLandingConfig 
             <div><a className="mmp-button-primary" href={config.startPath}>{primaryCtaLabel} <ArrowRight size={16}/></a></div>
           </div></div>
         </div>
-      </section>
+      </section> : null}
+      {lf ? <LongFormStickyCta startPath={config.startPath} ctaLabel={primaryCtaLabel} /> : null}
     </main>
     <GlobalFooter productName={config.sectionName} tagline={`${config.sectionName} workflows for document preparation, review, mailing, and proof.`} />
   </div>

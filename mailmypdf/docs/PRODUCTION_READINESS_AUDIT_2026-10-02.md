@@ -1,6 +1,6 @@
 # MailMyPDF production-readiness audit
 
-Date: 2026-10-02  
+Date: 2026-10-02
 Scope: unauthenticated public surface, authenticated workspace/admin surface, payment and mailing boundaries, scheduled work, MCP, storage, and launch verification.
 
 ## Decision

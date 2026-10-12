@@ -52,3 +52,16 @@ test("mailing order rejects invalid US recipient data and invalid state jumps", 
     /Invalid mailing order transition/,
   );
 });
+
+test("mailing order draft accepts certified_return_receipt as a first-class class", async () => {
+  const { createMailingOrderDraft } = await import("../src/mailing-order.js");
+  const draft = createMailingOrderDraft({
+    workflowId: "cp2000-response",
+    matterId: "m1",
+    documentId: "d1",
+    recipient: { name: "IRS", line1: "1 Main St", city: "Austin", state: "TX", postal: "73301" },
+    mailingClass: "certified_return_receipt",
+    idempotencyKey: "k-12345678",
+  });
+  assert.equal(draft.mailingClass, "certified_return_receipt");
+});

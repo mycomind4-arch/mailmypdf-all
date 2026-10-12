@@ -250,7 +250,7 @@
   {"id":"notice-respond/compliance-notice-response","label":"Compliance Notice Response"},
   {"id":"notice-respond/court-summons-response","label":"Court Summons Response"},
   {"id":"notice-respond/cp14-response","label":"CP14 Response","execution":{"kind":"platform","entry":"public-start","policyFamily":"notice-response"},"legacyGoldId":"notice/cp14-response"},
-  {"id":"notice-respond/cp2000-response","label":"CP2000 Response","execution":{"kind":"platform","entry":"workspace-start","policyFamily":"notice-response"},"authority":{"module":"notice-cp2000-response","reviewedAt":"2026-09-15"},"legacyGoldId":"notice/cp2000-response"},
+  {"id":"notice-respond/cp2000-response","label":"CP2000 Response","execution":{"kind":"platform","entry":"workspace-start","policyFamily":"notice-response"},"authority":{"module":"notice-cp2000-response","reviewedAt":"2026-10-11"},"legacyGoldId":"notice/cp2000-response"},
   {"id":"notice-respond/cp3219a-response","label":"Cp3219a Response"},
   {"id":"notice-respond/cp504-response","label":"CP504 Response","execution":{"kind":"platform","entry":"workspace-start","policyFamily":"notice-response"}},
   {"id":"notice-respond/cp90-collection-notice-response","label":"Cp90 Collection Notice Response"},

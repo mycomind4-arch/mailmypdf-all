@@ -41,6 +41,9 @@ const ALL_PRODUCTION = getProductionPricingProfiles();
 
 // ── Tests ────────────────────────────────────────────────────────────────────
 
+/** cp2000-response: certified +$14.95 (docs/workflows/cp2000/fulfillment-payments-decision.md). */
+const EXPLICIT_CERTIFIED_SURCHARGE_OVERRIDES: Record<string, number> = { "cp2000-response": 1495 };
+
 describe("Universal Pricing Regression Suite", () => {
 
   // ── 1. Price Drift ────────────────────────────────────────────────────────
@@ -275,8 +278,10 @@ describe("Universal Pricing Regression Suite", () => {
 
     it("mailing prices are consistent across all profiles", () => {
       for (const profile of ALL_PRODUCTION) {
-        assert.equal(profile.certifiedMailSurchargeCents, PRICES.certified - PRICES.standard,
-          `Mail drift: ${profile.workflowId} certified surcharge is ${profile.certifiedMailSurchargeCents}, expected ${PRICES.certified - PRICES.standard}`);
+        // Explicit, reviewed per-workflow overrides only; everything else must track PRICES.
+        const expectedCertified = EXPLICIT_CERTIFIED_SURCHARGE_OVERRIDES[profile.workflowId] ?? PRICES.certified - PRICES.standard;
+        assert.equal(profile.certifiedMailSurchargeCents, expectedCertified,
+          `Mail drift: ${profile.workflowId} certified surcharge is ${profile.certifiedMailSurchargeCents}, expected ${expectedCertified}`);
         assert.equal(profile.registeredMailSurchargeCents, PRICES.registered - PRICES.standard,
           `Mail drift: ${profile.workflowId} registered surcharge is ${profile.registeredMailSurchargeCents}, expected ${PRICES.registered - PRICES.standard}`);
       }
