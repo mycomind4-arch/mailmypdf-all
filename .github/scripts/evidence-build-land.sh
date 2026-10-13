@@ -9,7 +9,7 @@
 #     diff contains no credential, plus
 #   - the queue status update in build-specs/evidence-files/build-queue.json.
 #
-# Required env: ITEM, OUTCOME (built|partial|failed), RUN_URL, EB (command
+# Required env: ITEM, OUTCOME (built|partial|failed|rejected), RUN_URL, EB (command
 # that runs the trusted evidence-build.mjs copy), GITHUB_TOKEN,
 # GITHUB_REPOSITORY, GITHUB_WORKSPACE. Optional: SCAN_A, SCAN_O (secret
 # values to refuse in the diff).
@@ -31,6 +31,8 @@ discard_work() {
   git reset -q --hard HEAD
   git clean -fdq -e "$work_dir"
 }
+
+kind=$(node -p "require('$result').kind ?? 'build'" 2>/dev/null || echo build)
 
 if [[ "$OUTCOME" == "built" || "$OUTCOME" == "partial" ]]; then
   git add -A
@@ -56,11 +58,18 @@ if [[ "$OUTCOME" == "built" || "$OUTCOME" == "partial" ]]; then
     if (r.report?.summary) lines.push(r.report.summary);
     if (r.report?.remaining?.length) lines.push("", "Remaining:", ...r.report.remaining.map((x) => "- " + x));
     if (r.report?.followUps?.length) lines.push("", "Needs a human:", ...r.report.followUps.map((x) => "- " + x));
+    if (r.review) lines.push("", "Independent review: " + r.review.verdict + (r.review.checkedFacts?.length ? " (" + r.review.checkedFacts.length + " facts checked against sources)" : ""));
     lines.push("", "Gates: " + (r.gateSummary ?? []).map((g) => g.id + (g.ok ? " ok" : " FAIL")).join(", "));
     console.log(lines.join("\n"));
   ' "$result")
+  case "$kind" in
+    research) subject="docs(evidence): research ${ITEM} evidence file" ;;
+    refresh) subject="docs(evidence): re-verify ${ITEM}" ;;
+    discover) subject="docs(discovery): add workflow opportunity candidates" ;;
+    *) subject="feat(factory): build ${ITEM} from its evidence file (${OUTCOME})" ;;
+  esac
   git commit -q -F - <<EOF
-feat(factory): build ${ITEM} from its evidence file (${OUTCOME})
+${subject}
 
 ${summary}
 
@@ -95,7 +104,7 @@ for attempt in 1 2 3; do
   fi
   if [[ -n "$reason" ]]; then record_args+=(--reason "$reason"); fi
   $EB import > /dev/null
-  $EB record "$ITEM" "${record_args[@]}"
+  $EB record "$ITEM" "${record_args[@]}" --rank
 
   git add build-specs/evidence-files/build-queue.json
   queue_commit=""

@@ -2,16 +2,33 @@
 
 export type EvidenceQueueStatus = "queued" | "building" | "partial" | "built" | "failed" | "stale" | "skipped";
 
+export type EvidenceQueueKind = "research" | "build" | "refresh" | "discover";
+
 export type EvidenceQueueItem = {
   id: string;
-  kind: string;
+  kind: EvidenceQueueKind;
+  origin?: string;
   workflowId: string;
   vertical: string;
   title: string;
   path: string;
   rank: number | null;
+  /** Estimated monthly gross profit in USD from public inputs (see build-queue.config.json economics). */
   score: number | null;
-  bundleSha256: string;
+  scoreBasis?: {
+    searches: number;
+    demandSource: string;
+    unitMarginCents: number;
+    unitRevenueCents: number | null;
+    priced: boolean;
+    commercialStatus: string | null;
+    multiplier: number;
+  } | null;
+  scoreMultiplier?: number | null;
+  review?: { verdict: string; problems: string[]; checkedFacts: string[] } | null;
+  history?: Record<string, { runs?: number; outcome?: string; lastRunAt?: string; lastRunUrl?: string | null; commitSha?: string | null }>;
+  dueOn?: string;
+  bundleSha256: string | null;
   builtFromSha256: string | null;
   status: EvidenceQueueStatus;
   attempts: number;
@@ -69,8 +86,8 @@ export type EvidenceQueueSnapshot = {
 };
 
 export type EvidenceQueueAction =
-  | { action: "build-next" }
-  | { action: "build-item"; item: string }
+  | { action: "build-next"; stage?: "build" | "research" }
+  | { action: "build-item"; item: string; stage?: "build" | "research" }
   | { action: "pause" }
   | { action: "resume" }
   | { action: "retry"; item: string }

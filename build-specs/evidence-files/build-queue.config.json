@@ -1,9 +1,12 @@
 {
-  "version": 1,
-  "description": "Configuration for the cloud evidence build queue (scripts/evidence-build.mjs, .github/workflows/evidence-build.yml). The queue state lives in build-queue.json next to this file.",
+  "version": 2,
+  "description": "Configuration for the evidence factory queue (scripts/evidence-build.mjs, .github/workflows/evidence-build.yml). Queue state lives in build-queue.json next to this file. Kinds: research (write an evidence file), build (code from an evidence file), refresh (re-verify a file past its review date), discover (propose new workflows).",
   "evidenceRoot": "build-specs/evidence-files",
   "queueFile": "build-specs/evidence-files/build-queue.json",
   "workDir": ".evidence-build",
+  "registryFile": "packages/workflows/src/canonical-workflows.json",
+  "opportunitiesFile": "build-specs/opportunity-discovery/opportunities.json",
+  "demandFile": "build-specs/evidence-files/demand/keyword-volumes.json",
   "verticalOrder": [
     "notice-respond",
     "immigration-mail"
@@ -17,95 +20,264 @@
   },
   "agent": {
     "model": "claude-opus-5-5",
-    "maxTurns": 150,
-    "allowedTools": [
-      "Read",
-      "Edit",
-      "Write",
-      "Glob",
-      "Grep",
-      "TodoWrite",
-      "Bash(pnpm:*)",
-      "Bash(node:*)",
-      "Bash(npx tsc:*)",
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git show:*)",
-      "Bash(ls:*)",
-      "Bash(find:*)",
-      "Bash(wc:*)"
-    ],
-    "disallowedTools": [
-      "Bash(git push:*)",
-      "Bash(git commit:*)",
-      "Bash(git checkout:*)",
-      "Bash(git switch:*)",
-      "Bash(git branch:*)",
-      "Bash(git worktree:*)",
-      "Bash(git reset:*)",
-      "Bash(pnpm add:*)",
-      "Bash(pnpm remove:*)",
-      "Bash(pnpm dlx:*)",
-      "WebFetch",
-      "WebSearch"
-    ]
+    "tools": {
+      "build": {
+        "allow": [
+          "Read",
+          "Edit",
+          "Write",
+          "Glob",
+          "Grep",
+          "TodoWrite",
+          "Bash(pnpm:*)",
+          "Bash(node:*)",
+          "Bash(npx tsc:*)",
+          "Bash(git status:*)",
+          "Bash(git diff:*)",
+          "Bash(git log:*)",
+          "Bash(git show:*)",
+          "Bash(ls:*)",
+          "Bash(find:*)",
+          "Bash(wc:*)"
+        ],
+        "deny": [
+          "Bash(git push:*)",
+          "Bash(git commit:*)",
+          "Bash(git checkout:*)",
+          "Bash(git switch:*)",
+          "Bash(git branch:*)",
+          "Bash(git worktree:*)",
+          "Bash(git reset:*)",
+          "Bash(pnpm add:*)",
+          "Bash(pnpm remove:*)",
+          "Bash(pnpm dlx:*)",
+          "WebFetch",
+          "WebSearch"
+        ]
+      },
+      "research": {
+        "allow": [
+          "Read",
+          "Write",
+          "Edit",
+          "Glob",
+          "Grep",
+          "TodoWrite",
+          "WebSearch",
+          "WebFetch",
+          "Bash(node scripts/check-evidence-files.mjs *)",
+          "Bash(git status *)",
+          "Bash(git diff *)",
+          "Bash(git log *)",
+          "Bash(ls *)"
+        ],
+        "deny": [
+          "Bash(git push *)",
+          "Bash(git commit *)",
+          "Bash(git checkout *)",
+          "Bash(git branch *)",
+          "Bash(git worktree *)",
+          "Bash(git reset *)"
+        ]
+      },
+      "refresh": {
+        "allow": [
+          "Read",
+          "Write",
+          "Edit",
+          "Glob",
+          "Grep",
+          "TodoWrite",
+          "WebSearch",
+          "WebFetch",
+          "Bash(node scripts/check-evidence-files.mjs *)",
+          "Bash(git diff *)",
+          "Bash(ls *)"
+        ],
+        "deny": [
+          "Bash(git push *)",
+          "Bash(git commit *)",
+          "Bash(git checkout *)",
+          "Bash(git reset *)"
+        ]
+      },
+      "discover": {
+        "allow": [
+          "Read",
+          "Write",
+          "Edit",
+          "Glob",
+          "Grep",
+          "TodoWrite",
+          "WebSearch",
+          "WebFetch",
+          "Bash(ls *)",
+          "Bash(git diff *)"
+        ],
+        "deny": [
+          "Bash(git push *)",
+          "Bash(git commit *)",
+          "Bash(git checkout *)",
+          "Bash(git reset *)"
+        ]
+      },
+      "reviewer": {
+        "allow": [
+          "Read",
+          "Glob",
+          "Grep",
+          "WebSearch",
+          "WebFetch",
+          "Write(./.evidence-build/review.json)",
+          "Bash(node scripts/check-evidence-files.mjs *)"
+        ],
+        "deny": [
+          "Edit",
+          "Bash(git *)"
+        ]
+      }
+    }
   },
-  "scope": {
-    "comment": "A changed file passes when it matches a buildTargets path of the item or its extends chain, or one of allowedPaths, and matches none of forbiddenPaths. {vertical} and {id} are substituted per item.",
-    "allowedPaths": [
-      "{vertical}/workflows/{id}/**",
-      "{vertical}/tests/acceptance/{id}/**",
-      "{vertical}/tests/{id}*.test.ts",
-      "packages/workflows/src/**/*.test.ts",
-      "packages/workflows/src/generated/**",
-      "mailmypdf/WORKFLOW_INVENTORY.json",
-      "mailmypdf/src/routeTree.gen.ts",
-      "mailmypdf/src/lib/workflow-seo-entries/index.ts",
-      "docs/migrations/legacy-workflow-inventory.json"
-    ],
-    "forbiddenPaths": [
-      "AGENTS.md",
-      "CLAUDE.md",
-      "**/AGENTS.md",
-      "**/CLAUDE.md",
-      "context/**",
-      "build-specs/**",
-      "scripts/check-evidence-files.mjs",
-      "scripts/evidence-build.mjs",
-      ".github/**",
-      ".claude/**",
-      "package.json",
-      "**/package.json",
-      "pnpm-lock.yaml",
-      "pnpm-workspace.yaml",
-      "turbo.json",
-      "**/tsconfig*.json",
-      "**/vitest*.config.*",
-      "**/supabase/migrations/**",
-      "supabase/**",
-      "**/.env*",
-      "credentials.rtfd/**",
-      "mailmypdf/src/lib/secure-core/**",
-      "packages/payment-fulfillment/**",
-      "packages/security/**",
-      "packages/mailing-client/**",
-      "mailmypdf/src/lib/*stripe*",
-      "mailmypdf/src/lib/*payment*",
-      "mailmypdf/src/routes/api*webhook*",
-      "mailmypdf/src/studio/**",
-      "mailmypdf/src/routes/api.studio*",
-      "mailmypdf/src/routes/_authenticated/studio/**"
-    ],
-    "deletionOnlyPaths": {
-      "comment": "Files the builder may only shrink. Removing a workflow from the step-workflow legacy allowlist after migrating it is tightening; adding to it is the failure mode the HARD RULE in AGENTS.md exists to stop.",
-      "paths": [
-        "scripts/check-step-workflow-execution.mjs"
+  "scopes": {
+    "build": {
+      "comment": "A changed file passes when it matches a buildTargets path of the item or its extends chain, or one of allowedPaths, and matches none of forbiddenPaths. {vertical} and {id} are substituted per item.",
+      "allowedPaths": [
+        "{vertical}/workflows/{id}/**",
+        "{vertical}/tests/acceptance/{id}/**",
+        "{vertical}/tests/{id}*.test.ts",
+        "packages/workflows/src/**/*.test.ts",
+        "packages/workflows/src/generated/**",
+        "mailmypdf/WORKFLOW_INVENTORY.json",
+        "mailmypdf/src/routeTree.gen.ts",
+        "mailmypdf/src/lib/workflow-seo-entries/index.ts",
+        "docs/migrations/legacy-workflow-inventory.json"
+      ],
+      "forbiddenPaths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "**/AGENTS.md",
+        "**/CLAUDE.md",
+        "context/**",
+        "build-specs/**",
+        "scripts/check-evidence-files.mjs",
+        "scripts/evidence-build.mjs",
+        ".github/**",
+        ".claude/**",
+        "package.json",
+        "**/package.json",
+        "pnpm-lock.yaml",
+        "pnpm-workspace.yaml",
+        "turbo.json",
+        "**/tsconfig*.json",
+        "**/vitest*.config.*",
+        "**/supabase/migrations/**",
+        "supabase/**",
+        "**/.env*",
+        "credentials.rtfd/**",
+        "mailmypdf/src/lib/secure-core/**",
+        "packages/payment-fulfillment/**",
+        "packages/security/**",
+        "packages/mailing-client/**",
+        "mailmypdf/src/lib/*stripe*",
+        "mailmypdf/src/lib/*payment*",
+        "mailmypdf/src/routes/api*webhook*",
+        "mailmypdf/src/studio/**",
+        "mailmypdf/src/routes/api.studio*",
+        "mailmypdf/src/routes/_authenticated/studio/**"
+      ],
+      "deletionOnlyPaths": {
+        "comment": "Files the builder may only shrink. Removing a workflow from the step-workflow legacy allowlist after migrating it is tightening; adding to it is the failure mode the HARD RULE in AGENTS.md exists to stop.",
+        "paths": [
+          "scripts/check-step-workflow-execution.mjs"
+        ]
+      },
+      "ignoredPaths": [
+        ".evidence-build/**"
       ]
     },
-    "ignoredPaths": [
-      ".evidence-build/**"
-    ]
+    "research": {
+      "comment": "Research writes one new workflow evidence file, may create its family core, and may only add entries to an existing core (other workflows inherit it).",
+      "allowedPaths": [
+        "{path}",
+        "build-specs/evidence-files/{vertical}/_shared/*.evidence.json",
+        "build-specs/evidence-files/{vertical}/research-notes/{id}.md"
+      ],
+      "forbiddenPaths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "**/AGENTS.md",
+        "**/CLAUDE.md",
+        "context/**",
+        "scripts/**",
+        ".github/**",
+        ".claude/**",
+        "**/package.json",
+        "package.json",
+        "pnpm-lock.yaml",
+        "**/.env*",
+        "credentials.rtfd/**",
+        "build-specs/evidence-files/_platform/**",
+        "build-specs/evidence-files/schema/**",
+        "build-specs/evidence-files/build-queue*.json"
+      ],
+      "additiveJsonPaths": [
+        "build-specs/evidence-files/{vertical}/_shared/*.evidence.json"
+      ],
+      "ignoredPaths": [
+        ".evidence-build/**"
+      ]
+    },
+    "refresh": {
+      "comment": "Refresh re-verifies exactly one evidence file.",
+      "allowedPaths": [
+        "{path}"
+      ],
+      "forbiddenPaths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "**/AGENTS.md",
+        "**/CLAUDE.md",
+        "context/**",
+        "scripts/**",
+        ".github/**",
+        ".claude/**",
+        "**/package.json",
+        "package.json",
+        "pnpm-lock.yaml",
+        "**/.env*",
+        "credentials.rtfd/**",
+        "build-specs/evidence-files/schema/**",
+        "build-specs/evidence-files/build-queue*.json"
+      ],
+      "ignoredPaths": [
+        ".evidence-build/**"
+      ]
+    },
+    "discover": {
+      "comment": "Discovery only grows the opportunity list.",
+      "allowedPaths": [
+        "build-specs/opportunity-discovery/opportunities.json",
+        "build-specs/opportunity-discovery/OPPORTUNITY_MAP.md"
+      ],
+      "forbiddenPaths": [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "**/AGENTS.md",
+        "**/CLAUDE.md",
+        "context/**",
+        "scripts/**",
+        ".github/**",
+        ".claude/**",
+        "**/package.json",
+        "package.json",
+        "pnpm-lock.yaml",
+        "**/.env*",
+        "credentials.rtfd/**"
+      ],
+      "ignoredPaths": [
+        ".evidence-build/**"
+      ]
+    }
   },
   "gates": [
     {
@@ -113,14 +285,41 @@
       "label": "Evidence files (strict)",
       "command": "node scripts/check-evidence-files.mjs --strict",
       "mode": "required",
-      "timeoutSeconds": 120
+      "timeoutSeconds": 120,
+      "kinds": [
+        "build",
+        "research",
+        "refresh"
+      ]
+    },
+    {
+      "id": "evidence-quality",
+      "label": "Evidence file quality bar",
+      "mode": "builtin",
+      "builtin": "evidence-quality",
+      "kinds": [
+        "research",
+        "refresh"
+      ]
+    },
+    {
+      "id": "opportunities",
+      "label": "Opportunity list is valid and only grows",
+      "mode": "builtin",
+      "builtin": "opportunities",
+      "kinds": [
+        "discover"
+      ]
     },
     {
       "id": "step-workflow",
       "label": "Execution UI uses @mailmypdf/step-workflow",
       "command": "node scripts/check-step-workflow-execution.mjs",
       "mode": "required",
-      "timeoutSeconds": 120
+      "timeoutSeconds": 120,
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "pricing-guard",
@@ -128,35 +327,50 @@
       "command": "cd mailmypdf && pnpm --silent exec tsx -e \"import('../packages/pricing/src/index.ts').then(m=>console.log(JSON.stringify({catalog:m.WORKFLOW_PRICING_CATALOG,fulfillment:m.FULFILLMENT_COSTS,mailClassPrices:m.MAIL_CLASS_PRICES,prices:m.PRICES})))\"",
       "mode": "invariant",
       "invariant": "pricing",
-      "timeoutSeconds": 120
+      "timeoutSeconds": 120,
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "registry",
       "label": "Canonical workflow registry",
       "command": "pnpm registry:check",
       "mode": "required",
-      "timeoutSeconds": 600
+      "timeoutSeconds": 600,
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "materialize",
       "label": "Reviewed specs materialize without drift",
       "command": "pnpm workflow:materialize:check",
       "mode": "required",
-      "timeoutSeconds": 600
+      "timeoutSeconds": 600,
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "seo-authority",
       "label": "SEO Authority Gate",
       "command": "pnpm --filter ./mailmypdf seo:authority:validate",
       "mode": "required",
-      "timeoutSeconds": 600
+      "timeoutSeconds": 600,
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "seo-landing",
       "label": "Public workflow landing gate",
       "command": "pnpm --filter ./mailmypdf seo:landing:validate",
       "mode": "required",
-      "timeoutSeconds": 600
+      "timeoutSeconds": 600,
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "secure-fulfillment",
@@ -164,7 +378,10 @@
       "command": "node --test mailmypdf/tests/secure-workflow-fulfillment.test.mjs",
       "mode": "no-regression",
       "countPattern": "# fail (\\d+)",
-      "timeoutSeconds": 600
+      "timeoutSeconds": 600,
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "fulfillment-test",
@@ -172,7 +389,10 @@
       "command": "pnpm --filter @mailmypdf/fulfillment test",
       "mode": "no-regression",
       "countPattern": "# fail (\\d+)",
-      "timeoutSeconds": 900
+      "timeoutSeconds": 900,
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "workflows-test",
@@ -180,7 +400,10 @@
       "command": "pnpm --filter @mailmypdf/workflows test",
       "mode": "no-regression",
       "timeoutSeconds": 1200,
-      "countPattern": "# fail (\\d+)"
+      "countPattern": "# fail (\\d+)",
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "vertical-test",
@@ -191,7 +414,10 @@
         "verticalScript": "test"
       },
       "timeoutSeconds": 1200,
-      "countPattern": "Tests\\s+(\\d+) failed"
+      "countPattern": "Tests\\s+(\\d+) failed",
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "vertical-acceptance",
@@ -202,7 +428,10 @@
         "verticalScript": "test:acceptance"
       },
       "timeoutSeconds": 1200,
-      "countPattern": "Tests\\s+(\\d+) failed"
+      "countPattern": "Tests\\s+(\\d+) failed",
+      "kinds": [
+        "build"
+      ]
     },
     {
       "id": "vertical-typecheck",
@@ -213,7 +442,44 @@
       "when": {
         "verticalScript": "typecheck"
       },
-      "timeoutSeconds": 1200
+      "timeoutSeconds": 1200,
+      "kinds": [
+        "build"
+      ]
     }
-  ]
+  ],
+  "research": {
+    "requireReview": true,
+    "excludeVerticals": [],
+    "refreshLeadDays": 7,
+    "quality": {
+      "minSources": 5,
+      "minFacts": 8,
+      "maxWeakSourceShare": 0.3,
+      "maxUnverifiedFactShare": 0.2,
+      "minAcceptanceScenarios": 3
+    }
+  },
+  "discovery": {
+    "enabled": true,
+    "intervalDays": 7,
+    "acceptScore": 60,
+    "maxNewCandidates": 15
+  },
+  "economics": {
+    "comment": "Assumptions for ranking by estimated monthly gross profit: searches x searchCaptureRate x conversionRate x unit margin (price minus Lob postage, Stripe fees and aiCostCents) x readiness and observed multipliers. priorMonthlySearches is deliberately uniform: without sourced demand, workflows differ only by margin and readiness, never by invented volumes. Observed results arrive as scoreMultiplier from the optimizer, never as revenue figures (this repository is public).",
+    "pricingSnapshotCommand": "cd mailmypdf && pnpm --silent exec tsx -e \"import('../packages/pricing/src/index.ts').then(m=>console.log(JSON.stringify({catalog:m.WORKFLOW_PRICING_CATALOG,fulfillment:m.FULFILLMENT_COSTS,mailClassPrices:m.MAIL_CLASS_PRICES,prices:m.PRICES})))\"",
+    "aiCostCents": 500,
+    "stripePercent": 0.029,
+    "stripeFixedCents": 30,
+    "searchCaptureRate": 0.05,
+    "conversionRate": 0.03,
+    "priorMonthlySearches": 100,
+    "noDataMonthlySearches": 10,
+    "unpricedMarginFactor": 0.8,
+    "readiness": {
+      "executionBinding": 1.25,
+      "authorityReview": 1.1
+    }
+  }
 }

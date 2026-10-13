@@ -262,21 +262,27 @@ async function updateLocalQueue(action: EvidenceQueueAction): Promise<void> {
   await fs.writeFile(path, JSON.stringify(queue, null, 2) + "\n");
 }
 
-async function dispatchBuild(item: string | null): Promise<void> {
+async function dispatchBuild(item: string | null, stage: "build" | "research"): Promise<void> {
   const response = await github(`/repos/${repository()}/actions/workflows/${WORKFLOW_FILE}/dispatches`, {
     method: "POST",
-    body: JSON.stringify({ ref: branch(), inputs: { item: item ?? "" } }),
+    body: JSON.stringify({ ref: branch(), inputs: { item: item ?? "", stage } }),
   });
   if (response.status === 404) throw new EvidenceQueueError("The evidence-build workflow is not on main yet. Push main first.", 409);
   if (!response.ok) throw new EvidenceQueueError(`GitHub returned ${response.status} starting the build.`, 502);
 }
 
 export function parseQueueAction(value: unknown): EvidenceQueueAction {
-  const body = (value ?? {}) as { action?: unknown; item?: unknown };
+  const body = (value ?? {}) as { action?: unknown; item?: unknown; stage?: unknown };
   const action = typeof body.action === "string" ? body.action : "";
   const item = typeof body.item === "string" ? body.item : "";
-  if (action === "build-next" || action === "pause" || action === "resume") return { action };
-  if (action === "build-item" || action === "retry" || action === "skip" || action === "unskip") {
+  const stage = body.stage === "research" ? "research" : "build";
+  if (action === "build-next") return { action, stage };
+  if (action === "pause" || action === "resume") return { action };
+  if (action === "build-item") {
+    if (!ITEM_ID.test(item)) throw new EvidenceQueueError("A valid queue item id is required.");
+    return { action, item, stage };
+  }
+  if (action === "retry" || action === "skip" || action === "unskip") {
     if (!ITEM_ID.test(item)) throw new EvidenceQueueError("A valid queue item id is required.");
     return { action, item };
   }
@@ -286,7 +292,7 @@ export function parseQueueAction(value: unknown): EvidenceQueueAction {
 export async function performQueueAction(request: Request, action: EvidenceQueueAction): Promise<void> {
   if (action.action === "build-next" || action.action === "build-item") {
     if (!token()) throw new EvidenceQueueError("Starting a cloud build needs GITHUB_ACCESS_TOKEN on the server.", 503);
-    return dispatchBuild(action.action === "build-item" ? action.item : null);
+    return dispatchBuild(action.action === "build-item" ? action.item : null, action.stage ?? "build");
   }
   if (token()) return updateRemoteQueue(action);
   if (!isLocalDevelopmentHost(new URL(request.url).host)) {

@@ -1,0 +1,69 @@
+name: Factory keyword demand
+
+# Monthly: fetch US search volumes for research items that have no sourced
+# demand yet (scripts/factory-demand.mjs, about $0.15 per run) and commit
+# build-specs/evidence-files/demand/keyword-volumes.json, so the evidence
+# factory ranks research by real demand rather than a uniform prior.
+#
+# Optional. Requires repository secrets DATAFORSEO_LOGIN and
+# DATAFORSEO_PASSWORD; without them every run exits quietly with a notice.
+# No agent runs here.
+
+on:
+  schedule:
+    - cron: "41 6 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: factory-demand
+  cancel-in-progress: false
+
+jobs:
+  demand:
+    name: Fetch keyword demand
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check DataForSEO credentials
+        id: creds
+        env:
+          HAS_KEY: ${{ secrets.DATAFORSEO_LOGIN != '' && secrets.DATAFORSEO_PASSWORD != '' }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Keyword demand not set up::Add DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD to rank research by real search demand."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        if: steps.creds.outputs.ready == 'true'
+        with:
+          node-version: 24
+
+      - name: Fetch and commit
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
+          DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/factory-demand.mjs
+          file=build-specs/evidence-files/demand/keyword-volumes.json
+          git add "$file"
+          if git diff --cached --quiet; then echo "No new demand data."; exit 0; fi
+          git config user.name "MailMyPDF evidence builder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "data(factory): refresh keyword demand for research ranking"
+          remote="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3; do
+            if git push -q "$remote" HEAD:main; then exit 0; fi
+            git fetch -q "$remote" main && git rebase -q FETCH_HEAD
+          done
+          echo "::error::Could not push demand data."; exit 1

@@ -35,14 +35,39 @@ function fixture() {
     maxAttemptsPerRun: 3,
     maxRunsPerItem: 2,
     budget: { monthlyUsd: 100, perRunUsd: 20 },
-    agent: { model: "unused", allowedTools: ["Read"], disallowedTools: [] },
-    scope: {
-      allowedPaths: ["{vertical}/workflows/{id}/**", "legacy.txt"],
-      forbiddenPaths: ["AGENTS.md", "build-specs/**", "packages/pricing/**/*.json.lock"],
-      deletionOnlyPaths: { paths: ["scripts/allowlist.mjs"] },
-      ignoredPaths: [".evidence-build/**"],
+    registryFile: "registry.json",
+    opportunitiesFile: "build-specs/opportunity-discovery/opportunities.json",
+    demandFile: "build-specs/evidence-files/demand/keyword-volumes.json",
+    discovery: { enabled: true, intervalDays: 7, acceptScore: 60 },
+    research: { requireReview: true, refreshLeadDays: 0, quality: { minSources: 2, minFacts: 2, maxWeakSourceShare: 0.5, maxUnverifiedFactShare: 0.5, minAcceptanceScenarios: 1 } },
+    economics: {
+      pricingSnapshotCommand: "node -e \"console.log(JSON.stringify(require('./packages/pricing/catalog.json')))\"",
+      aiCostCents: 500, stripePercent: 0.029, stripeFixedCents: 30, searchCaptureRate: 0.05, conversionRate: 0.03,
+      priorMonthlySearches: 100, unpricedMarginFactor: 0.8, readiness: { executionBinding: 2 },
+    },
+    agent: {
+      model: "unused",
+      tools: { build: { allow: ["Read"] }, research: { allow: ["Read"] }, refresh: { allow: ["Read"] }, discover: { allow: ["Read"] }, reviewer: { allow: ["Read"] } },
+    },
+    scopes: {
+      build: {
+        allowedPaths: ["{vertical}/workflows/{id}/**", "legacy.txt"],
+        forbiddenPaths: ["AGENTS.md", "build-specs/**", "packages/pricing/**/*.json.lock"],
+        deletionOnlyPaths: { paths: ["scripts/allowlist.mjs"] },
+        ignoredPaths: [".evidence-build/**"],
+      },
+      research: {
+        allowedPaths: ["{path}", "build-specs/evidence-files/{vertical}/_shared/*.evidence.json"],
+        forbiddenPaths: ["AGENTS.md", "scripts/**"],
+        additiveJsonPaths: ["build-specs/evidence-files/{vertical}/_shared/*.evidence.json"],
+      },
+      refresh: { allowedPaths: ["{path}"], forbiddenPaths: ["AGENTS.md"] },
+      discover: { allowedPaths: ["build-specs/opportunity-discovery/opportunities.json"], forbiddenPaths: ["AGENTS.md"] },
     },
     gates: [
+      { id: "evidence-json", label: "Evidence JSON parses", command: "node -e \"for (const f of require('child_process').execSync('find build-specs -name *.evidence.json').toString().trim().split('\\n')) JSON.parse(require('fs').readFileSync(f,'utf8'))\"", mode: "required", kinds: ["research", "refresh"] },
+      { id: "evidence-quality", label: "Quality", mode: "builtin", builtin: "evidence-quality", kinds: ["research", "refresh"] },
+      { id: "opportunities", label: "Opportunities", mode: "builtin", builtin: "opportunities", kinds: ["discover"] },
       { id: "always", label: "Always passes", command: "node -e \"process.exit(0)\"", mode: "required" },
       { id: "no-broken", label: "No BROKEN marker", command: "! grep -r BROKEN notice-respond", mode: "required" },
       {
@@ -68,9 +93,18 @@ function fixture() {
       registry: ["Consolidate the alias (prose, not a path)"],
     },
   });
+  write(root, "registry.json", [
+    { id: ID, label: "Demo" },
+    { id: "notice-respond/rich-response", label: "Rich", execution: { kind: "platform" } },
+    { id: "notice-respond/plain-response", label: "Plain" },
+  ]);
   write(root, "packages/pricing/catalog.json", {
-    catalog: [{ workflowId: "existing", basePriceCents: 4999, commercialStatus: "production" }],
-    fulfillment: { standardCostCents: 105 }, mailClassPrices: {}, prices: {},
+    catalog: [
+      { workflowId: "existing", verticalId: "notice-respond", basePriceCents: 4999, commercialStatus: "production" },
+      { workflowId: "rich-response", verticalId: "notice-respond", basePriceCents: 6999, includedMail: "none", defaultMailClass: "certified", commercialStatus: "production" },
+      { workflowId: "plain-response", verticalId: "notice-respond", basePriceCents: 1999, includedMail: "none", defaultMailClass: "standard", commercialStatus: "production" },
+    ],
+    fulfillment: { standardCostCents: 105, certifiedCostCents: 695 }, mailClassPrices: { certified: 995 }, prices: { standard: 499 },
   });
   write(root, "scripts/allowlist.mjs", "a\nb\nc\n");
   write(root, "legacy.txt", "one\ntwo\n");
@@ -102,19 +136,23 @@ function queue(root) {
   return JSON.parse(readFileSync(join(root, "build-specs/evidence-files/build-queue.json"), "utf8"));
 }
 
+function itemOf(root, id) {
+  return queue(root).items.find((item) => item.id === id);
+}
+
 test("import builds one item per workflow file with a bundle hash over its extends chain", () => {
   const root = fixture();
   try {
-    assert.match(cli(root, ["import"]).stdout, /added notice-respond\/demo-response/);
-    const [item] = queue(root).items;
+    assert.match(cli(root, ["import"]).stdout, /added build notice-respond\/demo-response/);
+    const item = itemOf(root, ID);
     assert.equal(item.status, "queued");
     assert.match(item.bundleSha256, /^[0-9a-f]{64}$/);
-    assert.equal(cli(root, ["next"]).stdout.trim(), ID);
+    assert.equal(cli(root, ["next", "--stage", "build"]).stdout.trim(), ID);
 
     // Changing the inherited core changes the hash; a queued item stays queued.
     write(root, "build-specs/evidence-files/notice-respond/_shared/core.evidence.json", { kind: "shared", identity: { id: "core" }, buildTargets: {} });
     assert.match(cli(root, ["import"]).stdout, /updated/);
-    assert.notEqual(queue(root).items[0].bundleSha256, item.bundleSha256);
+    assert.notEqual(itemOf(root, ID).bundleSha256, item.bundleSha256);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -126,27 +164,27 @@ test("a complete in-scope build lands as built and a later evidence change marks
     const good = agent(root, "good", `
 w("notice-respond/workflows/demo-response/start/index.tsx", "export {};\\n");
 w(".evidence-build/report.json", JSON.stringify({ complete: true, summary: "done", done: ["steps"], remaining: [], followUps: ["apply migration X"] }));`);
-    const run = cli(root, ["run", "next", "--agent", good]);
+    const run = cli(root, ["run", "next", "--stage", "build", "--agent", good]);
     assert.equal(run.status, 0, run.stderr);
     const outcome = result(root);
     assert.equal(outcome.outcome, "built", JSON.stringify(outcome, null, 2));
     assert.equal(outcome.attempts, 1);
     assert.deepEqual(outcome.files, ["notice-respond/workflows/demo-response/start/index.tsx"]);
-    assert.equal(existsSync(join(root, "build-specs/evidence-files/build-queue.json")) && queue(root).items[0].status, "queued", "run never writes the queue");
+    assert.equal(existsSync(join(root, "build-specs/evidence-files/build-queue.json")) && itemOf(root, ID).status, "queued", "run never writes the queue");
 
     cli(root, ["record", ID, "--outcome", "built", "--result", ".evidence-build/result.json", "--commit", "abc123", "--run-url", "https://example/run/1"]);
-    let item = queue(root).items[0];
+    let item = itemOf(root, ID);
     assert.equal(item.status, "built");
     assert.equal(item.commitSha, "abc123");
     assert.deepEqual(item.followUps, ["apply migration X"]);
-    assert.equal(cli(root, ["next"]).stdout.trim(), "Nothing is queued.");
+    assert.equal(cli(root, ["next", "--stage", "build"]).stdout.trim(), "Nothing is queued.");
 
     write(root, "build-specs/evidence-files/notice-respond/demo-response.evidence.json",
       readFileSync(join(root, "build-specs/evidence-files/notice-respond/demo-response.evidence.json"), "utf8").replace('"Demo"', '"Demo v2"'));
     assert.match(cli(root, ["import"]).stdout, /stale notice-respond\/demo-response/);
-    item = queue(root).items[0];
+    item = itemOf(root, ID);
     assert.equal(item.status, "stale");
-    assert.equal(cli(root, ["next"]).stdout.trim(), ID);
+    assert.equal(cli(root, ["next", "--stage", "build"]).stdout.trim(), ID);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -205,10 +243,10 @@ w("notice-respond/workflows/demo-response/start/index.tsx", "export {};\\n");`);
     assert.ok(readFileSync(join(root, ".evidence-build/patch.diff"), "utf8").includes("demo-response"));
 
     cli(root, ["record", ID, "--outcome", "failed", "--result", ".evidence-build/result.json"]);
-    assert.equal(queue(root).items[0].status, "failed");
-    assert.equal(cli(root, ["next"]).stdout.trim(), "Nothing is queued.");
+    assert.equal(itemOf(root, ID).status, "failed");
+    assert.equal(cli(root, ["next", "--stage", "build"]).stdout.trim(), "Nothing is queued.");
     cli(root, ["record", ID, "--outcome", "retry"]);
-    assert.equal(queue(root).items[0].status, "queued");
+    assert.equal(itemOf(root, ID).status, "queued");
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -254,14 +292,14 @@ test("pause stops next unless an explicit item is requested; the monthly budget 
   const root = fixture();
   try {
     cli(root, ["pause"]);
-    assert.equal(cli(root, ["next", "--json"]).stdout.trim(), JSON.stringify({ id: null, paused: true }));
-    assert.equal(JSON.parse(cli(root, ["next", "--json", "--ignore-pause"]).stdout).id, ID);
+    assert.equal(cli(root, ["next", "--json", "--stage", "build"]).stdout.trim(), JSON.stringify({ id: null, kind: null, paused: true }));
+    assert.equal(JSON.parse(cli(root, ["next", "--json", "--ignore-pause", "--stage", "build"]).stdout).id, ID);
     cli(root, ["resume"]);
 
     const q = queue(root);
     q.spend = { month: new Date().toISOString().slice(0, 7), usd: 100 };
     write(root, "build-specs/evidence-files/build-queue.json", q);
-    const run = cli(root, ["run", "next", "--agent", "node -e 0"]);
+    const run = cli(root, ["run", "next", "--stage", "build", "--agent", "node -e 0"]);
     assert.match(run.stdout, /Monthly agent budget reached/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
@@ -340,8 +378,8 @@ w(".evidence-build/report.json", JSON.stringify({ complete: true, summary: "Demo
     assert.equal(remoteFile(remote, "notice-respond/workflows/demo-response/start/index.tsx"), "export const built = true;\n");
     const remoteQueue = JSON.parse(remoteFile(remote, "build-specs/evidence-files/build-queue.json"));
     assert.equal(remoteQueue.paused, true, "Studio's pause survives");
-    assert.equal(remoteQueue.items[0].status, "built");
-    assert.equal(remoteQueue.items[0].lastRunUrl, "https://example/run/9");
+    assert.equal(remoteQueue.items.find((entry) => entry.id === ID).status, "built");
+    assert.equal(remoteQueue.items.find((entry) => entry.id === ID).lastRunUrl, "https://example/run/9");
     const log = spawnSync("git", ["--git-dir", remote, "log", "--format=%s", "-3", "main"], { encoding: "utf8" }).stdout.trim().split("\n");
     assert.deepEqual(log, [
       `chore(factory): record evidence build built for ${ID}`,
@@ -350,7 +388,7 @@ w(".evidence-build/report.json", JSON.stringify({ complete: true, summary: "Demo
     ]);
     const body = spawnSync("git", ["--git-dir", remote, "log", "--format=%b", "-1", "main~1"], { encoding: "utf8" }).stdout;
     assert.match(body, /Demo works end to end\./);
-    assert.equal(remoteQueue.items[0].commitSha, spawnSync("git", ["--git-dir", remote, "rev-parse", "main~1"], { encoding: "utf8" }).stdout.trim());
+    assert.equal(remoteQueue.items.find((entry) => entry.id === ID).commitSha, spawnSync("git", ["--git-dir", remote, "rev-parse", "main~1"], { encoding: "utf8" }).stdout.trim());
   } finally { cleanup(root, remote, other); }
 });
 
@@ -365,7 +403,7 @@ test("landing records a failure, with a patch, when the work conflicts with newe
     const landed = land(root, remote, "partial");
     assert.equal(landed.status, 0, landed.stderr + landed.stdout);
     assert.equal(remoteFile(remote, "notice-respond/workflows/demo-response/start/index.tsx"), "export const theirs = 2;\n");
-    const item = JSON.parse(remoteFile(remote, "build-specs/evidence-files/build-queue.json")).items[0];
+    const item = JSON.parse(remoteFile(remote, "build-specs/evidence-files/build-queue.json")).items.find((entry) => entry.id === ID);
     assert.equal(item.status, "failed");
     assert.match(item.reason, /conflicted with newer commits/);
     assert.match(readFileSync(join(root, ".evidence-build/patch.diff"), "utf8"), /mine = 1/);
@@ -380,8 +418,194 @@ test("landing refuses a diff that contains a credential", () => {
     const landed = land(root, remote, "partial", { SCAN_A: "sk-ant-SECRET-123" });
     assert.equal(landed.status, 0, landed.stderr + landed.stdout);
     assert.equal(remoteFile(remote, "notice-respond/workflows/demo-response/start/index.tsx"), "");
-    const item = JSON.parse(remoteFile(remote, "build-specs/evidence-files/build-queue.json")).items[0];
+    const item = JSON.parse(remoteFile(remote, "build-specs/evidence-files/build-queue.json")).items.find((entry) => entry.id === ID);
     assert.equal(item.status, "failed");
     assert.match(item.reason, /credential/);
   } finally { cleanup(root, remote, other); }
+});
+
+// ── research, review, refresh, discovery and ranking ──
+
+const TODAY = new Date().toISOString().slice(0, 10);
+const RICH = "notice-respond/rich-response";
+
+function researcherBody({ demandSource = true, extra = "" } = {}) {
+  return `
+const today = new Date().toISOString().slice(0, 10);
+w("build-specs/evidence-files/notice-respond/rich-response.evidence.json", JSON.stringify({
+  kind: "workflow", extends: ["_shared/core"],
+  identity: { id: "rich-response", canonicalId: "${RICH}", title: "Rich", vertical: "notice-respond", reviewedAt: today, nextReviewDue: "2099-01-01" },
+  buildTargets: { steps: ["notice-respond/workflows/rich-response/start/index.tsx (create)"] },
+  selection: { demand: [{ keyword: "rich notice", usMonthlyVolume: 900${demandSource ? ', sourceId: "src.kw"' : ""} }] },
+  sources: [{ id: "src.kw", verification: "verified-primary" }, { id: "src.rule", verification: "verified-primary" }],
+  facts: [{ id: "f1", verification: "verified-primary" }, { id: "f2", verification: "verified-primary" }],
+  acceptance: { scenarios: [{ id: "s1" }] },
+}, null, 2));
+${extra}`;
+}
+
+function reviewer(root, verdicts) {
+  return agent(root, "reviewer", `
+const verdicts = ${JSON.stringify(verdicts)};
+const verdict = verdicts[Math.min(attempt, verdicts.length) - 1];
+w(".evidence-build/review.json", JSON.stringify({ verdict, checkedFacts: ["f1", "f2"], problems: verdict === "accept" ? [] : ["fact f2 is not supported by src.rule"] }));`);
+}
+
+test("ranking orders research by unit margin and readiness from the price catalog, with a uniform demand prior", () => {
+  const root = fixture();
+  try {
+    cli(root, ["import", "--rank"]);
+    const rich = itemOf(root, RICH);
+    const plain = itemOf(root, "notice-respond/plain-response");
+    assert.equal(rich.kind, "research");
+    assert.equal(rich.scoreBasis.priced, true);
+    assert.equal(rich.scoreBasis.demandSource, "uniform prior");
+    assert.equal(rich.scoreBasis.searches, plain.scoreBasis.searches, "no invented demand differences");
+    // rich: 6999 + 499 + 995 = 8493 revenue; minus certified 695, Stripe 276, AI 500 = 7022 margin.
+    assert.equal(rich.scoreBasis.unitRevenueCents, 8493);
+    assert.equal(rich.scoreBasis.unitMarginCents, 7022);
+    assert.equal(rich.scoreBasis.multiplier, 2, "executable binding readiness multiplier");
+    assert.ok(rich.score > plain.score);
+    assert.equal(JSON.parse(cli(root, ["next", "--json", "--stage", "research"]).stdout).id, "discover/opportunities", "discovery is due first");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("research lands only after the reviewer accepts, then becomes a build item", () => {
+  const root = fixture();
+  try {
+    const researcher = agent(root, "researcher", researcherBody({ extra: `
+const core = JSON.parse(readFileSync("build-specs/evidence-files/notice-respond/_shared/core.evidence.json", "utf8"));
+core.sources = [...(core.sources ?? []), { id: "src.shared.new", verification: "verified-primary" }];
+w("build-specs/evidence-files/notice-respond/_shared/core.evidence.json", JSON.stringify(core, null, 2));` }));
+    const run = cli(root, ["run", RICH, "--agent", researcher, "--reviewer", reviewer(root, ["revise", "accept"])]);
+    assert.equal(run.status, 0, run.stderr);
+    const outcome = result(root);
+    assert.equal(outcome.outcome, "built", JSON.stringify(outcome, null, 2));
+    assert.equal(outcome.kind, "research");
+    assert.equal(outcome.attempts, 2);
+    assert.equal(outcome.review.verdict, "accept");
+    assert.deepEqual(outcome.files.sort(), [
+      "build-specs/evidence-files/notice-respond/_shared/core.evidence.json",
+      "build-specs/evidence-files/notice-respond/rich-response.evidence.json",
+    ]);
+    assert.match(readFileSync(join(root, ".evidence-build/prompt-2.md"), "utf8"), /reviewer asked for revisions[\s\S]*fact f2 is not supported/);
+
+    sh(root, `git ${GIT_ID} add -A && git ${GIT_ID} commit -qm research`);
+    cli(root, ["record", RICH, "--outcome", "built", "--result", ".evidence-build/result.json", "--commit", "r1"]);
+    const item = itemOf(root, RICH);
+    assert.equal(item.kind, "build");
+    assert.equal(item.status, "queued");
+    assert.equal(item.runs, 0);
+    assert.equal(item.history.research.outcome, "built");
+    assert.equal(item.history.research.commitSha, "r1");
+    cli(root, ["rank"]);
+    assert.equal(itemOf(root, RICH).scoreBasis.demandSource, "evidence file");
+    assert.equal(itemOf(root, RICH).scoreBasis.searches, 900);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("research that never satisfies the reviewer fails and keeps its patch; a reviewer that edits files is ignored", () => {
+  const root = fixture();
+  try {
+    const researcher = agent(root, "researcher", researcherBody());
+    cli(root, ["run", RICH, "--agent", researcher, "--reviewer", reviewer(root, ["revise"])]);
+    let outcome = result(root);
+    assert.equal(outcome.outcome, "failed");
+    assert.match(outcome.reason, /reviewer did not accept/);
+    assert.match(readFileSync(join(root, ".evidence-build/patch.diff"), "utf8"), /rich-response/);
+    sh(root, "git checkout -q -- . && git clean -fdq");
+
+    const meddler = agent(root, "meddler", `
+w("build-specs/evidence-files/notice-respond/rich-response.evidence.json", "{}");
+w(".evidence-build/review.json", JSON.stringify({ verdict: "accept", problems: [] }));`);
+    cli(root, ["run", RICH, "--agent", researcher, "--reviewer", meddler]);
+    outcome = result(root);
+    assert.equal(outcome.outcome, "failed");
+    assert.match(JSON.stringify(outcome.review), /edited repository files/);
+    assert.match(readFileSync(join(root, "build-specs/evidence-files/notice-respond/rich-response.evidence.json"), "utf8"), /canonicalId/, "researcher's file restored");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("research may only add to a shared core, and unsourced demand numbers fail the quality gate", () => {
+  const root = fixture();
+  try {
+    const rewriter = agent(root, "rewriter", researcherBody({ demandSource: false, extra: `
+const core = JSON.parse(readFileSync("build-specs/evidence-files/notice-respond/_shared/core.evidence.json", "utf8"));
+core.buildTargets = {};
+w("build-specs/evidence-files/notice-respond/_shared/core.evidence.json", JSON.stringify(core, null, 2));` }));
+    cli(root, ["run", RICH, "--agent", rewriter, "--reviewer", reviewer(root, ["accept"])]);
+    const outcome = result(root);
+    assert.equal(outcome.outcome, "failed");
+    const prompt = readFileSync(join(root, ".evidence-build/prompt-2.md"), "utf8");
+    assert.match(prompt, /shared core may only grow: section 'buildTargets' changed/);
+    assert.match(prompt, /never estimate demand/);
+    assert.equal(JSON.parse(readFileSync(join(root, "build-specs/evidence-files/notice-respond/_shared/core.evidence.json"), "utf8")).buildTargets.engines.length, 1, "core restored");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("research can reject a workflow, which skips it instead of building it", () => {
+  const root = fixture();
+  try {
+    const rejecter = agent(root, "rejecter", `
+w("build-specs/evidence-files/notice-respond/rich-response.evidence.json", "{}");
+w(".evidence-build/report.json", JSON.stringify({ verdict: "reject", reason: "Online-only submission; no mailing role." }));`);
+    cli(root, ["run", RICH, "--agent", rejecter, "--reviewer", reviewer(root, ["accept"])]);
+    const outcome = result(root);
+    assert.equal(outcome.outcome, "rejected");
+    assert.equal(existsSync(join(root, "build-specs/evidence-files/notice-respond/rich-response.evidence.json")), false);
+    cli(root, ["record", RICH, "--outcome", "rejected", "--result", ".evidence-build/result.json"]);
+    const item = itemOf(root, RICH);
+    assert.equal(item.status, "skipped");
+    assert.match(item.reason, /Online-only submission/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("evidence files past their review date get a refresh item that runs before research", () => {
+  const root = fixture();
+  try {
+    const path = "build-specs/evidence-files/notice-respond/demo-response.evidence.json";
+    const doc = JSON.parse(readFileSync(join(root, path), "utf8"));
+    doc.identity.nextReviewDue = "2000-01-01";
+    write(root, path, doc);
+    assert.match(cli(root, ["import"]).stdout, /added refresh refresh\/notice-respond-demo-response/);
+    assert.equal(JSON.parse(cli(root, ["next", "--json", "--stage", "research"]).stdout).id, "refresh/notice-respond-demo-response");
+    const prompt = cli(root, ["prompt", "refresh/notice-respond-demo-response"]).stdout;
+    assert.match(prompt, /Re-verify build-specs\/evidence-files\/notice-respond\/demo-response\.evidence\.json/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("discovery may only grow the list; accepted candidates enter research", () => {
+  const root = fixture();
+  try {
+    const candidate = (id, score, status) => ({
+      id, title: id, vertical: "notice-respond", problem: "p", trigger: "t", output: "o", recipient: "r",
+      mailRule: { summary: "certified mail favored", sourceUrl: null, verified: false },
+      demand: [{ keyword: "k", usMonthlyVolume: null, source: null, retrievedAt: null }],
+      legalRisk: "low", killCriteria: [], score, status,
+    });
+    const greedy = agent(root, "discover-greedy", `w("build-specs/opportunity-discovery/opportunities.json", JSON.stringify({ version: 1, candidates: [${JSON.stringify(candidate("notice-respond/weak-idea", 40, "accepted"))}] }));`);
+    cli(root, ["run", "discover/opportunities", "--agent", greedy]);
+    let outcome = result(root);
+    assert.equal(outcome.outcome, "failed");
+    assert.match(JSON.stringify(outcome.gateSummary), /opportunities/);
+    sh(root, "git checkout -q -- . && git clean -fdq");
+
+    const good = agent(root, "discover-good", `w("build-specs/opportunity-discovery/opportunities.json", JSON.stringify({ version: 1, candidates: [${JSON.stringify(candidate("notice-respond/new-idea", 72, "accepted"))}, ${JSON.stringify(candidate(ID, 80, "duplicate"))}] }));`);
+    cli(root, ["run", "discover/opportunities", "--agent", good]);
+    outcome = result(root);
+    assert.equal(outcome.outcome, "built", JSON.stringify(outcome.gateSummary));
+    sh(root, `git ${GIT_ID} add -A && git ${GIT_ID} commit -qm discovery`);
+    cli(root, ["record", "discover/opportunities", "--outcome", "built", "--result", ".evidence-build/result.json"]);
+    const added = itemOf(root, "notice-respond/new-idea");
+    assert.equal(added.kind, "research");
+    assert.equal(added.origin, "discovered");
+    assert.equal(itemOf(root, "discover/opportunities").status, "built");
+
+    const remover = agent(root, "discover-remover", `w("build-specs/opportunity-discovery/opportunities.json", JSON.stringify({ version: 1, candidates: [] }));`);
+    cli(root, ["record", "discover/opportunities", "--outcome", "retry"]);
+    sh(root, `git ${GIT_ID} add -A && git ${GIT_ID} commit -qm retry`);
+    assert.equal(cli(root, ["run", "discover/opportunities", "--agent", remover]).status, 0);
+    assert.match(JSON.stringify(result(root).gateSummary), /problem/);
+    assert.equal(result(root).outcome, "failed");
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });

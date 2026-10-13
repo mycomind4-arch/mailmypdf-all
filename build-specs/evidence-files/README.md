@@ -79,6 +79,35 @@ When the checker was introduced, it was mutation-tested against 9 deliberate def
 marketing guarantee, missing extraction field, mail step not last, landing array bounds, unknown evidence
 kind, unknown engine, overclaimed verification and unknown canonical id. It caught all 9.
 
+## The factory queue (cloud, continuous)
+
+`build-queue.json` holds one item per registry workflow plus discovery and re-check items. It is
+worked by `.github/workflows/evidence-build.yml` with `scripts/evidence-build.mjs` as the judge
+(config: `build-queue.config.json`):
+
+| Kind | What the agent does | What must hold before it lands |
+|---|---|---|
+| research | writes `<vertical>/<id>.evidence.json` (may create or add to the family core) | strict checker, quality bar, family core only grows, an independent reviewer agent accepts after fact-checking sources |
+| build | builds the workflow inside its `buildTargets` | scope, price guard, repository gates vs a pre-run baseline |
+| refresh | re-verifies a file past `identity.nextReviewDue` | strict checker, quality bar, reviewer accepts |
+| discover | adds candidates to `build-specs/opportunity-discovery/opportunities.json` (weekly) | list only grows, every number sourced, acceptance bar |
+
+Research can also reject a workflow that meets a kill criterion; the item is skipped instead of built.
+A landed research file turns its item into a build item; a changed file marks a built item stale.
+
+Items are ordered by estimated monthly gross profit: sourced searches × capture × conversion × unit
+margin (pricing-catalog price minus Lob postage, Stripe fees and AI cost) × readiness and observed
+multipliers. Without sourced demand every workflow gets the same prior, so ranking never rests on
+invented volumes. `scripts/factory-demand.mjs` (monthly, optional DataForSEO secrets) supplies real
+volumes. The repository is public, so observed revenue never enters these files; the optimizer
+writes only a coarse `scoreMultiplier`.
+
+```bash
+node scripts/evidence-build.mjs status            # what is queued, built, failed
+node scripts/evidence-build.mjs next --stage research --rank
+node --test scripts/evidence-build.test.mjs       # mock-agent tests; never runs a paid model
+```
+
 ## Scaling to the rest of the catalog
 
 - Same family, new form (for example an N-400 / N-14 request): copy one workflow file, keep `extends`,
