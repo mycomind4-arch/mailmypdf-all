@@ -38,7 +38,7 @@
  *                          base checkout and re-run scope and gates; writes a verdict
  *   land-check <id> --result r --verdict v --patch p   (push job) data-only
  *                          re-check of the applied patch before it is committed
- *   record <id> --outcome built|partial|failed|rejected|retry|skip|unskip [--scores f]
+ *   record <id> --outcome built|partial|failed|rejected|retry|skip|unskip [--scores f] [--verdict v]
  *   pause | resume
  *
  * Trust model: three GitHub jobs on separate machines. `work` runs the agent
@@ -51,7 +51,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,6 +135,26 @@ function slug(text) {
 
 function daysBetween(fromIso, toIso) {
   return Math.floor((Date.parse(toIso) - Date.parse(fromIso)) / 86_400_000);
+}
+
+// ── instruction-like text ────────────────────────────────────────────────────
+
+/**
+ * Best-effort signal, not a security boundary: evidence is gathered from the
+ * web, so text that addresses an agent is rejected before it can reach one.
+ * The real boundaries are scope, sandboxing and the separate jobs.
+ */
+function injectionHits(text, where) {
+  const patterns = (config.research?.injectionPatterns ?? []).map((pattern) => new RegExp(pattern, "i"));
+  const hits = [];
+  for (const re of patterns) if (re.test(text)) hits.push(`${where}: matches /${re.source}/`);
+  return hits;
+}
+
+function fileInjectionHits(relativePath) {
+  const path = join(ROOT, relativePath);
+  if (!existsSync(path) || lstatSync(path).isSymbolicLink() || statSync(path).size > 2_000_000) return [];
+  return injectionHits(readFileSync(path, "utf8"), relativePath);
 }
 
 // ── evidence files and bundles ───────────────────────────────────────────────
@@ -584,7 +604,14 @@ function checkScope(item, base = "HEAD") {
   const targets = declaredTargets(item);
   const violations = [];
   const files = changedFiles(base).filter((file) => !ignored.some((re) => re.test(file)));
+  const specialModes = new Set(git(["diff", "--raw", "--no-renames", base]).split("\n")
+    .filter((line) => /^:\d+ (120000|160000) /.test(line)).map((line) => line.split("\t")[1]));
   for (const file of files) {
+    const path = join(ROOT, file);
+    if (specialModes.has(file) || (existsSync(path) && lstatSync(path).isSymbolicLink())) {
+      violations.push({ file, reason: "symbolic links and submodules are not allowed" });
+      continue;
+    }
     if (deletionOnly.has(file)) {
       if (addedLines(file, base) > 0) violations.push({ file, reason: "may only remove lines (deletion-only path)" });
       continue;
@@ -641,10 +668,30 @@ function applicableGates(item) {
     .map((gate) => ({ ...gate, label: substitute(gate.label, item), command: gate.command ? substitute(gate.command, item) : null }));
 }
 
+const RUNNER_CHANNELS = ["GITHUB_ENV", "GITHUB_PATH", "GITHUB_OUTPUT", "GITHUB_STATE", "GITHUB_STEP_SUMMARY", "ACTIONS_RUNTIME_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_TOKEN", "ACTIONS_ID_TOKEN_REQUEST_URL", "ACTIONS_RESULTS_URL"];
+
 function gateEnv() {
   const env = { ...process.env, CI: process.env.CI ?? "true", FORCE_COLOR: "0" };
-  for (const key of CREDENTIAL_ENV) delete env[key];
+  for (const key of [...CREDENTIAL_ENV, ...RUNNER_CHANNELS]) delete env[key];
   return env;
+}
+
+/**
+ * In the verify job, gates run patched code. EVIDENCE_BUILD_GATE_USER runs
+ * them as a separate OS user that cannot write the judge's output or the
+ * runner's step files, and every process of that user is killed after each
+ * gate, so patched code cannot forge the verdict.
+ */
+const GATE_USER = process.env.EVIDENCE_BUILD_GATE_USER || null;
+
+function spawnGate(command, timeoutSeconds) {
+  const options = { cwd: ROOT, encoding: "utf8", timeout: timeoutSeconds * 1000, maxBuffer: 256 * 1024 * 1024 };
+  if (!GATE_USER) return spawnSync(command, { ...options, shell: true, env: gateEnv() });
+  const env = gateEnv();
+  const keep = ["PATH", "CI", "FORCE_COLOR", "LANG", "TZ", "PNPM_HOME"].filter((key) => env[key] !== undefined).map((key) => `${key}=${env[key]}`);
+  const result = spawnSync("sudo", ["-n", "-u", GATE_USER, "-H", "env", "-i", ...keep, `HOME=/home/${GATE_USER}`, "bash", "-c", command], options);
+  spawnSync("sudo", ["-n", "pkill", "-KILL", "-u", GATE_USER], { stdio: "ignore" });
+  return result;
 }
 
 function countMatches(pattern, output) {
@@ -657,7 +704,7 @@ function countMatches(pattern, output) {
 const WEAK = new Set(["cited-not-fetched", "general-knowledge-unverified", "unverified"]);
 
 /** Quality bar for a researched or refreshed evidence file, beyond the strict checker. */
-function evidenceQualityProblems(item) {
+function evidenceQualityProblems(item, context = {}) {
   const quality = config.research?.quality ?? {};
   const path = join(ROOT, item.path);
   if (!existsSync(path)) return [`${item.path} does not exist`];
@@ -691,16 +738,10 @@ function evidenceQualityProblems(item) {
       problems.push(`buildTargets.${target.section}: '${target.path}' is outside the allowed build-target prefixes`);
     }
   }
-  const injection = (config.research?.injectionPatterns ?? []).map((pattern) => new RegExp(pattern, "i"));
-  const walkStrings = (node, path, out) => {
-    if (typeof node === "string") out.push([path, node]);
-    else if (Array.isArray(node)) node.forEach((child, i) => walkStrings(child, `${path}[${i}]`, out));
-    else if (node && typeof node === "object") for (const [key, value] of Object.entries(node)) walkStrings(value, `${path}.${key}`, out);
-    return out;
-  };
-  for (const [at, value] of walkStrings(doc, "$", [])) {
-    const hit = injection.find((re) => re.test(value));
-    if (hit) problems.push(`${at} looks like an instruction to an agent, not evidence (/${hit.source}/)`);
+  const scanned = new Set([item.path, ...(context.base ? changedFiles(context.base) : [])]);
+  for (const file of scanned) {
+    if (file.startsWith(`${config.workDir}/`)) continue;
+    for (const hit of fileInjectionHits(file)) problems.push(`${hit} — looks like an instruction to an agent, not evidence`);
   }
   const reviewedAt = doc.identity?.reviewedAt;
   if (!reviewedAt || Math.abs(daysBetween(reviewedAt, TODAY)) > 2) problems.push("identity.reviewedAt must be today's date");
@@ -755,7 +796,7 @@ function opportunityIds() {
 function runGate(gate, item, context) {
   const started = Date.now();
   if (gate.mode === "builtin") {
-    const problems = gate.builtin === "evidence-quality" ? evidenceQualityProblems(item)
+    const problems = gate.builtin === "evidence-quality" ? evidenceQualityProblems(item, context)
       : gate.builtin === "opportunities" ? opportunitiesProblems(item, context.opportunityIds)
       : [`unknown builtin gate ${gate.builtin}`];
     return {
@@ -764,10 +805,7 @@ function runGate(gate, item, context) {
       count: problems.length, invariant: null, snapshot: null, tail: problems.join("\n"),
     };
   }
-  const result = spawnSync(gate.command, {
-    cwd: ROOT, shell: true, encoding: "utf8", env: gateEnv(),
-    timeout: (gate.timeoutSeconds ?? 600) * 1000, maxBuffer: 256 * 1024 * 1024,
-  });
+  const result = spawnGate(gate.command, gate.timeoutSeconds ?? 600);
   const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
   const timedOut = result.error?.code === "ETIMEDOUT";
   let snapshot = null;
@@ -1175,7 +1213,8 @@ function toolsFor(role) {
 function agentSettingsFile(role, extraAllow = []) {
   const tools = toolsFor(role);
   const path = join(WORK_DIR, `agent-settings-${role}.json`);
-  writeJson(path, { permissions: { allow: [...tools.allow, ...extraAllow], deny: tools.deny ?? [] } });
+  const sandbox = config.agent?.sandbox?.[role];
+  writeJson(path, { permissions: { allow: [...tools.allow, ...extraAllow], deny: tools.deny ?? [] }, ...(sandbox ? { sandbox } : {}) });
   return path;
 }
 
@@ -1295,13 +1334,22 @@ function run(queue, requested, agents, log, { stage = "any", rank = false } = {}
   }
   const reviewer = needsReview(item) ? agents.reviewer : null;
   if (needsReview(item) && !reviewer) fail(`${item.kind} items need --reviewer`);
+  if (item.kind === "build") {
+    const hits = extendsChain(join(ROOT, item.path)).flatMap((file) => fileInjectionHits(relative(ROOT, file)));
+    if (hits.length) {
+      const blocked = { id: item.id, kind: item.kind, item: itemSnapshot(item), outcome: "failed", base: git(["rev-parse", "HEAD"]).trim(), attempts: 0, costUsd: 0, files: [], scopeViolations: [], gateSummary: null, review: null, missingTargets: [], report: null, patchBytes: 0, reason: `The evidence chain contains instruction-like text; a human must review it before any agent builds from it: ${hits.slice(0, 5).join("; ")}` };
+      writeJson(join(WORK_DIR, "result.json"), blocked);
+      writeFileSync(join(WORK_DIR, "patch.diff"), "");
+      return blocked;
+    }
+  }
 
   mkdirSync(WORK_DIR, { recursive: true });
   rmSync(join(WORK_DIR, "report.json"), { force: true });
   const base = git(["rev-parse", "HEAD"]).trim();
   log(`Item ${item.kind} ${item.id} (${item.status}) at ${base.slice(0, 12)}`);
   log("Baseline gates:");
-  const context = { opportunityIds: opportunityIds() };
+  const context = { opportunityIds: opportunityIds(), base };
   const baseline = runGates(item, null, { log, context, skipBuiltins: true }).results;
   writeJson(join(WORK_DIR, "baseline.json"), baseline);
 
@@ -1475,7 +1523,12 @@ function verify(queue, options, log) {
       ? done({ ok: true, outcome: "rejected", reason: result.reason ?? "Research rejected this workflow." })
       : done({ ok: false, outcome: "failed", reason: "only research items can be rejected" });
   }
-  const context = { opportunityIds: opportunityIds() };
+  const context = { opportunityIds: opportunityIds(), base: result.base };
+  if (options.scoresOut) {
+    // Ranked here, from the base commit's pricing, before any patched code runs.
+    rankQueue(queue, pricingSnapshot());
+    writeJson(resolve(options.scoresOut), { items: Object.fromEntries(queue.items.filter((entry) => entry.score !== null && entry.score !== undefined).map((entry) => [entry.id, { score: entry.score, scoreBasis: entry.scoreBasis }])) });
+  }
   log("Baseline gates (clean base):");
   const baseline = runGates(item, null, { log, context, skipBuiltins: true }).results;
   const applyError = applyPatch(patchPath);
@@ -1522,7 +1575,7 @@ function landCheck(id, options) {
     return { ok: false, outcome: "failed", reason: `scope re-check failed: ${scope.violations.map((v) => `${v.file} (${v.reason})`).join(", ") || "no changes"}` };
   }
   const builtins = new Set(applicableGates(item).filter((gate) => gate.mode === "builtin").map((gate) => gate.id));
-  const gates = runGates(item, null, { only: builtins, context: { opportunityIds: opportunityIdsAt(result.base) } });
+  const gates = runGates(item, null, { only: builtins, context: { opportunityIds: opportunityIdsAt(result.base), base: result.base } });
   if (!gates.ok) return { ok: false, outcome: "failed", reason: `data checks failed: ${gates.results.filter((g) => !g.ok).map((g) => `${g.id}: ${g.tail.split("\n")[0]}`).join("; ")}` };
   return { ok: true, outcome: verdict.outcome, reason: null };
 }
@@ -1549,6 +1602,15 @@ function applyScores(queue, path) {
 
 // ── record ───────────────────────────────────────────────────────────────────
 
+/**
+ * Spend reported by a work job is data from a machine an agent ran on: a
+ * missing or implausible figure is charged at the per-run cap.
+ */
+function boundedCost(value) {
+  const cap = Number.isFinite(config.budget?.perRunUsd) ? config.budget.perRunUsd : 100;
+  return Number.isFinite(value) && value >= 0 && value <= cap ? value : cap;
+}
+
 function addSpend(queue, usd) {
   if (!usd) return;
   const month = currentMonth();
@@ -1559,6 +1621,14 @@ function addSpend(queue, usd) {
 function record(queue, item, outcome, options) {
   const result = options.result ? readJson(resolve(options.result)) : null;
   if (result && result.id !== item.id) fail(`result is for ${result.id}, not ${item.id}`);
+  const verdict = options.verdict && existsSync(resolve(options.verdict)) ? readJson(resolve(options.verdict)) : null;
+  if (verdict && verdict.id !== item.id) fail(`verdict is for ${verdict.id}, not ${item.id}`);
+  if (result) {
+    // Prefer what the no-secrets verify job observed over what the work job reported.
+    if (verdict?.gateSummary) result.gateSummary = verdict.gateSummary;
+    if (verdict && "review" in verdict) result.review = verdict.review;
+    if ("costUsd" in result || result.attempts > 0) result.costUsd = boundedCost(result.costUsd);
+  }
   const now = new Date().toISOString();
   const runOutcome = ["built", "partial", "failed", "rejected"].includes(outcome);
 

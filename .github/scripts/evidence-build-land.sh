@@ -5,22 +5,23 @@
 # machine and a fresh checkout of main, holding the push token. It executes
 # no repository code and never touches the work job's checkout. Its inputs
 # are data handed over by the other jobs:
-#   $FACTORY_INPUT/result.json   what the work job did (item, base, report)
-#   $FACTORY_INPUT/patch.diff    the work job's changes against base
-#   $FACTORY_INPUT/scores.json   profit ranking computed before the agent ran
-#   $FACTORY_INPUT/verdict.json  the no-secrets verify job's independent re-check
+#   $FACTORY_WORK/result.json     what the work job did (item, base, report)
+#   $FACTORY_WORK/patch.diff      the work job's changes against base
+#   $FACTORY_VERIFY/verdict.json  the no-secrets verify job's independent re-check
+#   $FACTORY_VERIFY/scores.json   profit ranking from the base commit, computed
+#                                 by the verify job before any patched code ran
 # A built/partial outcome lands only if the verdict passed, the patch hash
 # matches what was verified, base is an ancestor of main, the patch applies
 # at base, `land-check` re-confirms scope from git data, and the patch holds
 # no credential. Everything else records a failure.
 #
 # Required env: ITEM, RUN_URL, EB (command for the judge copied from this
-# job's checkout), FACTORY_INPUT, GITHUB_TOKEN, GITHUB_REPOSITORY,
+# job's checkout), FACTORY_WORK, FACTORY_VERIFY, GITHUB_TOKEN, GITHUB_REPOSITORY,
 # GITHUB_WORKSPACE. Optional: SCAN_A, SCAN_O (secret values to refuse),
 # EVIDENCE_BUILD_REMOTE (tests point this at a local bare repository).
 set -euo pipefail
 
-: "${ITEM:?}" "${RUN_URL:?}" "${EB:?}" "${FACTORY_INPUT:?}" "${GITHUB_TOKEN:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_WORKSPACE:?}"
+: "${ITEM:?}" "${RUN_URL:?}" "${EB:?}" "${FACTORY_WORK:?}" "${FACTORY_VERIFY:?}" "${GITHUB_TOKEN:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_WORKSPACE:?}"
 
 cd "$GITHUB_WORKSPACE"
 git config core.hooksPath /dev/null
@@ -28,10 +29,10 @@ git config user.name "MailMyPDF evidence builder"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 remote="${EVIDENCE_BUILD_REMOTE:-https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}"
 
-result="$FACTORY_INPUT/result.json"
-patch="$FACTORY_INPUT/patch.diff"
-scores="$FACTORY_INPUT/scores.json"
-verdict="$FACTORY_INPUT/verdict.json"
+result="$FACTORY_WORK/result.json"
+patch="$FACTORY_WORK/patch.diff"
+verdict="$FACTORY_VERIFY/verdict.json"
+scores="$FACTORY_VERIFY/scores.json"
 
 json() { node -e 'const v = process.argv[2].split(".").reduce((o, k) => (o == null ? o : o[k]), require(process.argv[1])); process.stdout.write(v == null ? "" : String(v))' "$1" "$2"; }
 
@@ -61,6 +62,9 @@ if [[ "$OUTCOME" == "built" || "$OUTCOME" == "partial" ]]; then
   if ! [[ "$base" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$base" FETCH_HEAD; then
     OUTCOME="failed"; reason="The run's base commit is not part of main."
   fi
+fi
+if [[ "$OUTCOME" == "built" || "$OUTCOME" == "partial" ]] && grep -Eq '^(new file mode|new mode|index [0-9a-f]+\.\.[0-9a-f]+) (120000|160000)' "$patch"; then
+  OUTCOME="failed"; reason="The patch adds a symbolic link or submodule; nothing landed."
 fi
 if [[ "$OUTCOME" == "built" || "$OUTCOME" == "partial" ]]; then
   for secret in "${SCAN_A:-}" "${SCAN_O:-}"; do
@@ -138,6 +142,7 @@ for attempt in 1 2 3; do
   fi
   if [[ -n "$reason" ]]; then record_args+=(--reason "$reason"); fi
   if [[ -f "$scores" ]]; then record_args+=(--scores "$scores"); fi
+  if [[ -f "$verdict" ]]; then record_args+=(--verdict "$verdict"); fi
   $EB import > /dev/null
   $EB record "$ITEM" "${record_args[@]}"
 

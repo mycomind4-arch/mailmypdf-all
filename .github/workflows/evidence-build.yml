@@ -163,6 +163,17 @@ jobs:
         if: steps.pick.outputs.item != ''
         run: npm install -g @anthropic-ai/claude-code@2.1.270
 
+      # The build agent's shell runs in Claude Code's no-network sandbox
+      # (bubblewrap). Ubuntu 24.04 restricts unprivileged user namespaces by
+      # default, which bubblewrap needs. If the sandbox cannot start, the agent's
+      # commands fail closed (sandbox.failIfUnavailable).
+      - name: Prepare the agent sandbox
+        if: steps.pick.outputs.item != '' && steps.pick.outputs.kind == 'build'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
       - name: Work the item (baseline gates, agent, scope, gates, review; up to 3 attempts)
         id: run
         if: steps.pick.outputs.item != ''
@@ -273,15 +284,29 @@ jobs:
           name: factory-work-${{ github.run_id }}
           path: ${{ runner.temp }}/work
 
-      - name: Re-apply the patch and re-run scope and gates
+      # Gates run patched code. They run as a separate user that cannot write
+      # the verdict directory or this runner's step files, and all of its
+      # processes are killed after each gate.
+      - name: Prepare an unprivileged user for gates
         run: |
+          sudo useradd --create-home --shell /bin/bash factory-gate
+          chmod -R a+rwX "$GITHUB_WORKSPACE"
           mkdir -p "$RUNNER_TEMP/verdict"
-          $EB verify --result "$RUNNER_TEMP/work/result.json" --patch "$RUNNER_TEMP/work/patch.diff" --out "$RUNNER_TEMP/verdict/verdict.json"
+          chmod 700 "$RUNNER_TEMP/verdict"
+
+      - name: Re-apply the patch and re-run scope and gates
+        env:
+          EVIDENCE_BUILD_GATE_USER: factory-gate
+        run: |
+          $EB verify --result "$RUNNER_TEMP/work/result.json" --patch "$RUNNER_TEMP/work/patch.diff" \
+            --out "$RUNNER_TEMP/verdict/verdict.json" --scores-out "$RUNNER_TEMP/verdict/scores.json"
 
       - uses: actions/upload-artifact@v4
         with:
           name: factory-verdict-${{ github.run_id }}
-          path: ${{ runner.temp }}/verdict/verdict.json
+          path: |
+            ${{ runner.temp }}/verdict/verdict.json
+            ${{ runner.temp }}/verdict/scores.json
           retention-days: 14
 
   land:
@@ -306,26 +331,27 @@ jobs:
       - name: Copy the judge from main
         run: |
           judge="$RUNNER_TEMP/evidence-build"
-          mkdir -p "$judge" "$RUNNER_TEMP/input"
+          mkdir -p "$judge" "$RUNNER_TEMP/input/work" "$RUNNER_TEMP/input/verify"
           cp scripts/evidence-build.mjs .github/scripts/evidence-build-land.sh build-specs/evidence-files/build-queue.config.json "$judge/"
           {
             echo "EVIDENCE_BUILD_ROOT=$GITHUB_WORKSPACE"
             echo "EVIDENCE_BUILD_CONFIG=$judge/build-queue.config.json"
             echo "EB=node $judge/evidence-build.mjs"
             echo "LAND=$judge/evidence-build-land.sh"
-            echo "FACTORY_INPUT=$RUNNER_TEMP/input"
+            echo "FACTORY_WORK=$RUNNER_TEMP/input/work"
+            echo "FACTORY_VERIFY=$RUNNER_TEMP/input/verify"
           } >> "$GITHUB_ENV"
 
       - uses: actions/download-artifact@v4
         with:
           name: factory-work-${{ github.run_id }}
-          path: ${{ runner.temp }}/input
+          path: ${{ runner.temp }}/input/work
 
       - uses: actions/download-artifact@v4
         if: needs.verify.result == 'success'
         with:
           name: factory-verdict-${{ github.run_id }}
-          path: ${{ runner.temp }}/input
+          path: ${{ runner.temp }}/input/verify
 
       - name: Land on main and record the outcome
         id: land
@@ -346,8 +372,7 @@ jobs:
       - name: Summarize
         if: always()
         run: |
-          input="$RUNNER_TEMP/input"
-          [ -f "$input/result.json" ] || exit 0
+          [ -f "$FACTORY_WORK/result.json" ] || exit 0
           node -e '
             const fs = require("fs");
             const r = require(process.argv[1]);
@@ -365,4 +390,4 @@ jobs:
               ...(r.report?.followUps?.length ? ["", "Needs a human:", ...r.report.followUps.map((x) => `- ${x}`)] : []),
             ];
             console.log(out.join("\n"));
-          ' "$input/result.json" "$input/verdict.json" >> "$GITHUB_STEP_SUMMARY"
+          ' "$FACTORY_WORK/result.json" "$FACTORY_VERIFY/verdict.json" >> "$GITHUB_STEP_SUMMARY"
