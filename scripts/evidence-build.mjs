@@ -1626,6 +1626,11 @@ function verify(queue, options, log) {
   const applyError = applyPatch(patchPath);
   if (applyError) return done({ ok: false, outcome: "failed", reason: `the patch does not apply: ${applyError}` });
   const scope = checkScope(item, result.base);
+  // Never build or run anything from a patch that touches forbidden or out-of-scope files
+  // (for example package scripts): reject it before any command runs.
+  if (!scope.ok || !scope.files.length) {
+    return done({ ok: false, outcome: "failed", scope: { ok: scope.ok, files: scope.files, violations: scope.violations }, gateSummary: [], missingTargets: [], review: result.review ?? null, reason: !scope.files.length ? "No in-scope changes." : "Scope violations." });
+  }
   log("Gates (patched):");
   const rebuild = rebuildBeforeGates(item, log);
   const gates = runGates(item, baseline, { log, context });

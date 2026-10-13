@@ -490,7 +490,7 @@ test("a forged work result cannot land: verify re-checks scope and gates from sc
     const verdict = verifyJob(remote, input);
     assert.equal(verdict.ok, false);
     assert.match(JSON.stringify(verdict.scope.violations), /AGENTS\.md/);
-    assert.match(JSON.stringify(verdict.gateSummary), /no-broken/);
+    assert.deepEqual(verdict.gateSummary, [], "no gate or rebuild runs for a patch that breaks scope");
 
     const landed = landJob(remote, input);
     dirs.push(landed.dir);
