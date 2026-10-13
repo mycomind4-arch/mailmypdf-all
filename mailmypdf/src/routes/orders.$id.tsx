@@ -7,6 +7,7 @@ import { mailingStatus } from "@mailmypdf/workflow-ui";
 import { MailingRecordDownloads } from "@/components/mailing-record-downloads";
 import { getOrderByToken } from "@/lib/orders.functions";
 import { trackCheckoutComplete, trackMailingSuccessful } from "@/lib/analytics-events";
+import { OrderRatingCard } from "@/components/order-rating-card";
 
 interface OrderPageData {
   order: {
@@ -249,6 +250,9 @@ function OrderDetails({
           </div>
 
           <MailingRecordDownloads id={order.id} token={token} />
+          {(status === "mailed" || status === "in_transit" || status === "delivered") && (
+            <OrderRatingCard id={order.id} token={token} />
+          )}
           <div className="mt-8 flex flex-wrap gap-3 border-t border-dashed border-rule pt-6">
             <Link
               to="/send"
