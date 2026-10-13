@@ -17,21 +17,27 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { TrustStrip } from "@/components/shared/design-system";
 import type { WorkflowAuthorityPageData } from "@/lib/workflow-authority-registry";
 import type { WorkflowSeoAuthorityContent } from "@/lib/workflow-seo-catalog";
+import type { ServedVariant } from "@/lib/experiments/engine";
+import { LandingExperimentExposure } from "@/components/landing-experiment-exposure";
 
 type RichPage = WorkflowAuthorityPageData & { authority: WorkflowSeoAuthorityContent };
 
-type Props = { page: RichPage };
+type Props = { page: RichPage; variants?: readonly ServedVariant[] };
 
-export function WorkflowAuthorityRichPage({ page }: Props) {
-  const content = page.authority;
+export function WorkflowAuthorityRichPage({ page, variants = [] }: Props) {
+  const headline = variants.find((variant) => variant.slot === "landing.headline")?.text;
+  const cta = variants.find((variant) => variant.slot === "landing.cta")?.text;
+  const content = headline ? { ...page.authority, h1: headline } : page.authority;
+  const pageWithContent = headline ? { ...page, authority: content } : page;
   const primaryHref = page.executionHref ?? page.productHref;
-  const primaryLabel = page.executionHref ? "Start workflow" : `Find this workflow in ${page.product}`;
+  const primaryLabel = page.executionHref ? cta ?? "Start workflow" : `Find this workflow in ${page.product}`;
 
   return (
     <div className="min-h-screen bg-paper text-foreground">
       <SiteHeader />
       <main>
-        <Hero page={page} primaryHref={primaryHref} primaryLabel={primaryLabel} />
+        <LandingExperimentExposure variants={variants} />
+        <Hero page={pageWithContent} primaryHref={primaryHref} primaryLabel={primaryLabel} />
 
         <TrustStrip
           items={[

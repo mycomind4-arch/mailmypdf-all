@@ -10,6 +10,7 @@ import {
 import { workflowAuthorityForPath } from "@/lib/workflow-authority-registry";
 import { publicVerticalByPath } from "@/lib/public-verticals";
 import { absoluteUrl } from "@/lib/site-url";
+import { getLandingVariants } from "@/lib/landing-experiments.functions";
 
 const PRODUCT_FAMILIES: Record<string, { product: string; title: string; description: string }> = {
   appeal: { product: "Appeal Mail", title: "Appeal workflow", description: "Prepare a documented appeal with the MailMyPDF workflow engine." },
@@ -109,6 +110,16 @@ function workflowHead(path: string) {
 }
 
 export const Route = createFileRoute("/$")({
+  // Landing-page experiments: variants are chosen on the server so the page renders without flicker.
+  loader: async ({ params }) => {
+    const path = normalizePath(params._splat);
+    if (!workflowAuthorityForPath(path)?.authority) return { variants: [] };
+    try {
+      return { variants: await getLandingVariants({ data: { path } }) };
+    } catch {
+      return { variants: [] };
+    }
+  },
   component: ReservedPublicRoute,
   head: ({ params }) => {
     const path = normalizePath(params._splat);
@@ -131,6 +142,7 @@ export const Route = createFileRoute("/$")({
 
 function ReservedPublicRoute() {
   const { _splat } = Route.useParams();
+  const { variants } = Route.useLoaderData();
   const path = normalizePath(_splat);
   const vertical = publicVerticalByPath(path);
 
@@ -145,7 +157,7 @@ function ReservedPublicRoute() {
   const workflowPage = workflowAuthorityForPath(path);
 
   if (workflowPage?.authority) {
-    return <WorkflowAuthorityRichPage page={{ ...workflowPage, authority: workflowPage.authority }} />;
+    return <WorkflowAuthorityRichPage page={{ ...workflowPage, authority: workflowPage.authority }} variants={variants} />;
   }
 
   if (workflowPage) {

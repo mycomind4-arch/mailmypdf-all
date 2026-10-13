@@ -1,0 +1,45 @@
+name: Factory optimizer
+
+# Daily: the deployed app's /api/internal/factory-optimize reallocates landing
+# experiments by profit per visitor, sends live results (coarse score
+# multipliers, improvement requests) to the factory queue, and records the
+# run privately. It never changes prices, legal copy, payments or mailings.
+# The response holds counts only; this repository's logs are public.
+#
+# Required repository secrets:
+#   MAILMYPDF_APP_URL                https origin of the deployed app
+#   MAILMYPDF_OPTIMIZER_JOB_SECRET   matches the app's env of the same name (32+ characters)
+# Until both are set, runs skip quietly.
+
+on:
+  schedule:
+    - cron: "11 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: factory-optimizer
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    name: Optimize from live results
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call the optimizer
+        env:
+          APP_URL: ${{ secrets.MAILMYPDF_APP_URL }}
+          JOB_SECRET: ${{ secrets.MAILMYPDF_OPTIMIZER_JOB_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$JOB_SECRET" ]; then
+            echo "::notice title=Factory optimizer not set up::Add MAILMYPDF_APP_URL and MAILMYPDF_OPTIMIZER_JOB_SECRET to enable daily optimization."
+            exit 0
+          fi
+          status=$(curl -sS -o response.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer ${JOB_SECRET}" \
+            "${APP_URL%/}/api/internal/factory-optimize")
+          echo "HTTP ${status}"
+          node -e 'const r=require("./response.json"); const keys=["workflowsMeasured","experimentsReallocated","experimentsConcluded","multipliersChanged","improvementsRequested","queue","error"]; console.log(JSON.stringify(Object.fromEntries(keys.filter(k=>k in r).map(k=>[k,r[k]]))))'
+          [ "$status" = "200" ]

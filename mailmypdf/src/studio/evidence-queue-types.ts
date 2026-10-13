@@ -23,11 +23,13 @@ export type EvidenceQueueItem = {
     priced: boolean;
     commercialStatus: string | null;
     multiplier: number;
+    baseMonthlyUsd?: number | null;
   } | null;
   scoreMultiplier?: number | null;
   review?: { verdict: string; problems: string[]; checkedFacts: string[] } | null;
   history?: Record<string, { runs?: number; outcome?: string; lastRunAt?: string; lastRunUrl?: string | null; commitSha?: string | null }>;
   dueOn?: string;
+  improvement?: { signals: string[]; requestedAt: string } | null;
   bundleSha256: string | null;
   builtFromSha256: string | null;
   status: EvidenceQueueStatus;

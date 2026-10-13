@@ -104,15 +104,23 @@ export async function createCase(
   input: { workflowId: string; verticalId: string },
   context: AuthenticatedUserContext,
 ): Promise<WorkflowCase> {
-  const { data, error } = await context.supabase
+  const row = {
+    owner_id: context.user.id,
+    workflow_id: input.workflowId,
+    vertical_id: input.verticalId,
+  };
+  // Landing-page experiment attribution (consented visitors only); never blocks opening a case.
+  const { experimentAssignmentsFor } = await import("@/lib/experiments/experiments.server");
+  const assignments = await experimentAssignmentsFor(input.workflowId, input.verticalId).catch(() => ({}));
+  const insert = (values: Record<string, unknown>) => context.supabase
     .from("workflow_cases")
-    .insert({
-      owner_id: context.user.id,
-      workflow_id: input.workflowId,
-      vertical_id: input.verticalId,
-    })
+    .insert(values as never)
     .select("id, workflow_id, vertical_id, status, created_at, updated_at")
     .single();
+  let { data, error } = Object.keys(assignments).length
+    ? await insert({ ...row, experiment_assignments: assignments })
+    : await insert(row);
+  if (error && Object.keys(assignments).length) ({ data, error } = await insert(row));
   if (error || !data) throw new CaseError("Unable to open a case");
   return data as WorkflowCase;
 }

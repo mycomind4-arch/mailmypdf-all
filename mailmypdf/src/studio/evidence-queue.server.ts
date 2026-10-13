@@ -232,29 +232,42 @@ export function applyQueueAction(queue: EvidenceQueue, action: EvidenceQueueActi
   }
 }
 
-async function updateRemoteQueue(action: EvidenceQueueAction): Promise<void> {
+/**
+ * Read-modify-write of the queue on main through the contents API, retried
+ * when the builder commits in between. `mutate` returns a commit summary, or
+ * null when it changed nothing (no commit is made).
+ */
+export async function mutateRemoteQueue(mutate: (queue: EvidenceQueue) => string | null, source = "via Studio"): Promise<string | null> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const file = await readRemoteFile(QUEUE_PATH);
     if (!file) throw new EvidenceQueueError("The queue file is not on main yet.", 409);
     const queue = JSON.parse(file.text) as EvidenceQueue;
-    const summary = applyQueueAction(queue, action);
+    const summary = mutate(queue);
+    if (!summary) return null;
     queue.updatedAt = new Date().toISOString();
     const response = await github(`/repos/${repository()}/contents/${QUEUE_PATH}`, {
       method: "PUT",
       body: JSON.stringify({
-        message: `chore(factory): ${summary} (via Studio)`,
+        message: `chore(factory): ${summary} (${source})`,
         content: encodeBase64Utf8(JSON.stringify(queue, null, 2) + "\n"),
         sha: file.sha,
         branch: branch(),
       }),
     });
-    if (response.ok) return;
-    // 409/422: the builder committed in between; re-read and re-apply.
+    if (response.ok) return summary;
     if (response.status !== 409 && response.status !== 422) {
       throw new EvidenceQueueError(`GitHub returned ${response.status} updating the queue.`, 502);
     }
   }
   throw new EvidenceQueueError("The queue kept changing underneath this update; try again.", 409);
+}
+
+export function githubQueueConfigured(): boolean {
+  return Boolean(token());
+}
+
+async function updateRemoteQueue(action: EvidenceQueueAction): Promise<void> {
+  await mutateRemoteQueue((queue) => applyQueueAction(queue, action));
 }
 
 async function updateLocalQueue(action: EvidenceQueueAction): Promise<void> {
