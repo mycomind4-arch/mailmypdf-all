@@ -1,99 +1,133 @@
 #!/usr/bin/env bash
-# Lands (or records the failure of) one evidence build on main.
+# Lands (or records the outcome of) one evidence factory run on main.
 #
-# Called by .github/workflows/evidence-build.yml from a copy outside the
-# checkout, after scripts/evidence-build.mjs `run` has written
-# .evidence-build/result.json. The builder agent never has push credentials;
-# only this step does, and it pushes only:
-#   - the agent's work, when the run's scope and gate checks passed and the
-#     diff contains no credential, plus
-#   - the queue status update in build-specs/evidence-files/build-queue.json.
+# Runs in the `land` job of .github/workflows/evidence-build.yml: a fresh
+# machine and a fresh checkout of main, holding the push token. It executes
+# no repository code and never touches the work job's checkout. Its inputs
+# are data handed over by the other jobs:
+#   $FACTORY_INPUT/result.json   what the work job did (item, base, report)
+#   $FACTORY_INPUT/patch.diff    the work job's changes against base
+#   $FACTORY_INPUT/scores.json   profit ranking computed before the agent ran
+#   $FACTORY_INPUT/verdict.json  the no-secrets verify job's independent re-check
+# A built/partial outcome lands only if the verdict passed, the patch hash
+# matches what was verified, base is an ancestor of main, the patch applies
+# at base, `land-check` re-confirms scope from git data, and the patch holds
+# no credential. Everything else records a failure.
 #
-# Required env: ITEM, OUTCOME (built|partial|failed|rejected), RUN_URL, EB (command
-# that runs the trusted evidence-build.mjs copy), GITHUB_TOKEN,
-# GITHUB_REPOSITORY, GITHUB_WORKSPACE. Optional: SCAN_A, SCAN_O (secret
-# values to refuse in the diff).
+# Required env: ITEM, RUN_URL, EB (command for the judge copied from this
+# job's checkout), FACTORY_INPUT, GITHUB_TOKEN, GITHUB_REPOSITORY,
+# GITHUB_WORKSPACE. Optional: SCAN_A, SCAN_O (secret values to refuse),
+# EVIDENCE_BUILD_REMOTE (tests point this at a local bare repository).
 set -euo pipefail
 
-: "${ITEM:?}" "${OUTCOME:?}" "${RUN_URL:?}" "${EB:?}" "${GITHUB_TOKEN:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_WORKSPACE:?}"
+: "${ITEM:?}" "${RUN_URL:?}" "${EB:?}" "${FACTORY_INPUT:?}" "${GITHUB_TOKEN:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_WORKSPACE:?}"
 
 cd "$GITHUB_WORKSPACE"
-work_dir=".evidence-build"
-result="$GITHUB_WORKSPACE/$work_dir/result.json"
-# EVIDENCE_BUILD_REMOTE lets the test suite point this at a local bare repository.
-remote="${EVIDENCE_BUILD_REMOTE:-https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}"
-reason=""
-
+git config core.hooksPath /dev/null
 git config user.name "MailMyPDF evidence builder"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+remote="${EVIDENCE_BUILD_REMOTE:-https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}"
 
-discard_work() {
-  git reset -q --hard HEAD
-  git clean -fdq -e "$work_dir"
-}
+result="$FACTORY_INPUT/result.json"
+patch="$FACTORY_INPUT/patch.diff"
+scores="$FACTORY_INPUT/scores.json"
+verdict="$FACTORY_INPUT/verdict.json"
 
-kind=$(node -p "require('$result').kind ?? 'build'" 2>/dev/null || echo build)
+json() { node -e 'const v = process.argv[2].split(".").reduce((o, k) => (o == null ? o : o[k]), require(process.argv[1])); process.stdout.write(v == null ? "" : String(v))' "$1" "$2"; }
 
+[[ -f "$result" ]] || { echo "::error::No result from the work job."; exit 1; }
+[[ "$(json "$result" id)" == "$ITEM" ]] || { echo "::error::The result is for a different item."; exit 1; }
+base=$(json "$result" base)
+kind=$(json "$result" kind)
+claimed=$(json "$result" outcome)
+reason=""
+
+if [[ "$claimed" == "built" || "$claimed" == "partial" ]]; then
+  if [[ -f "$verdict" ]]; then
+    OUTCOME=$(json "$verdict" outcome)
+    [[ "$(json "$verdict" ok)" == "true" ]] || { OUTCOME="failed"; reason="Independent verification failed: $(json "$verdict" reason)"; }
+  else
+    OUTCOME="failed"
+    reason="Independent verification did not produce a verdict."
+  fi
+elif [[ "$claimed" == "rejected" && "$kind" == "research" ]]; then
+  OUTCOME="rejected"
+else
+  OUTCOME="failed"
+fi
+
+git fetch -q "$remote" main
 if [[ "$OUTCOME" == "built" || "$OUTCOME" == "partial" ]]; then
-  git add -A
-  git rm -r -q --cached --ignore-unmatch -- "$work_dir" > /dev/null
+  if ! [[ "$base" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$base" FETCH_HEAD; then
+    OUTCOME="failed"; reason="The run's base commit is not part of main."
+  fi
+fi
+if [[ "$OUTCOME" == "built" || "$OUTCOME" == "partial" ]]; then
   for secret in "${SCAN_A:-}" "${SCAN_O:-}"; do
-    if [[ -n "$secret" ]] && git diff --cached | grep -qF -- "$secret"; then
-      echo "::error::The builder's changes contain a credential. Nothing was landed."
-      git diff --cached --name-only > "$work_dir/credential-leak-files.txt"
-      git reset -q
-      discard_work
-      OUTCOME="failed"
-      reason="A credential appeared in the builder's changes; nothing landed. Rotate the key."
-      break
+    if [[ -n "$secret" ]] && grep -qF -- "$secret" "$patch"; then
+      echo "::error::The patch contains a credential. Nothing was landed."
+      OUTCOME="failed"; reason="A credential appeared in the agent's changes; nothing landed. Rotate the key."
     fi
   done
 fi
 
 work_commit=""
 if [[ "$OUTCOME" == "built" || "$OUTCOME" == "partial" ]]; then
-  summary=$(node -e '
-    const r = require(process.argv[1]);
-    const lines = [];
-    if (r.report?.summary) lines.push(r.report.summary);
-    if (r.report?.remaining?.length) lines.push("", "Remaining:", ...r.report.remaining.map((x) => "- " + x));
-    if (r.report?.followUps?.length) lines.push("", "Needs a human:", ...r.report.followUps.map((x) => "- " + x));
-    if (r.review) lines.push("", "Independent review: " + r.review.verdict + (r.review.checkedFacts?.length ? " (" + r.review.checkedFacts.length + " facts checked against sources)" : ""));
-    lines.push("", "Gates: " + (r.gateSummary ?? []).map((g) => g.id + (g.ok ? " ok" : " FAIL")).join(", "));
-    console.log(lines.join("\n"));
-  ' "$result")
-  case "$kind" in
-    research) subject="docs(evidence): research ${ITEM} evidence file" ;;
-    refresh) subject="docs(evidence): re-verify ${ITEM}" ;;
-    discover) subject="docs(discovery): add workflow opportunity candidates" ;;
-    *) subject="feat(factory): build ${ITEM} from its evidence file (${OUTCOME})" ;;
-  esac
-  git commit -q -F - <<EOF
+  git checkout -q --detach "$base"
+  if ! git apply --index --whitespace=nowarn "$patch"; then
+    OUTCOME="failed"; reason="The verified patch did not apply in the landing job."
+    git reset -q --hard
+  elif ! check=$($EB land-check "$ITEM" --result "$result" --verdict "$verdict" --patch "$patch"); then
+    OUTCOME="failed"; reason=$(printf '%s' "$check" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).reason??"land-check failed")}catch{process.stdout.write("land-check failed")}})')
+    git reset -q --hard
+  else
+    case "$kind" in
+      research) subject="docs(evidence): research ${ITEM} evidence file" ;;
+      refresh) subject="docs(evidence): re-verify ${ITEM}" ;;
+      discover) subject="docs(discovery): add workflow opportunity candidates" ;;
+      *) subject="feat(factory): build ${ITEM} from its evidence file (${OUTCOME})" ;;
+    esac
+    summary=$(node -e '
+      const r = require(process.argv[1]); const v = require(process.argv[2]);
+      const lines = [];
+      if (r.report?.summary) lines.push(String(r.report.summary).slice(0, 2000));
+      if (r.report?.remaining?.length) lines.push("", "Remaining:", ...r.report.remaining.slice(0, 20).map((x) => "- " + String(x).slice(0, 300)));
+      if (r.report?.followUps?.length) lines.push("", "Needs a human:", ...r.report.followUps.slice(0, 20).map((x) => "- " + String(x).slice(0, 300)));
+      if (v.review) lines.push("", "Independent review: " + v.review.verdict + (v.review.checkedFacts?.length ? " (" + v.review.checkedFacts.length + " facts checked against sources)" : ""));
+      lines.push("", "Verified independently: " + (v.gateSummary ?? []).map((g) => g.id + (g.ok ? " ok" : " FAIL")).join(", "));
+      console.log(lines.join("\n"));
+    ' "$result" "$verdict")
+    git commit -q -F - <<EOF
 ${subject}
 
 ${summary}
 
-Evidence build run: ${RUN_URL}
+Evidence factory run: ${RUN_URL}
 EOF
-  work_commit=$(git rev-parse HEAD)
-else
-  discard_work
+    work_commit=$(git rev-parse HEAD)
+  fi
+fi
+
+if [[ "$OUTCOME" == "failed" && -z "$reason" ]]; then
+  if [[ -f "$verdict" ]]; then reason=$(json "$verdict" reason); fi
+  if [[ -z "$reason" ]]; then reason=$(json "$result" reason); fi
 fi
 
 pushed=""
+landed_sha=""
 for attempt in 1 2 3; do
   git fetch -q "$remote" main
   if [[ -n "$work_commit" ]]; then
     if ! git rebase -q FETCH_HEAD; then
       git rebase --abort || true
-      git format-patch -1 "$work_commit" --stdout > "$work_dir/patch.diff"
-      git reset -q --hard FETCH_HEAD
+      mkdir -p .evidence-build
+      git format-patch -1 "$work_commit" --stdout > .evidence-build/conflicted.patch
+      git checkout -q --detach FETCH_HEAD
       work_commit=""
-      OUTCOME="failed"
-      reason="The build conflicted with newer commits on main; the patch is in the run artifacts."
+      OUTCOME="failed"; reason="The change conflicted with newer commits on main; the patch is in the run artifacts."
     fi
   else
-    git reset -q --hard FETCH_HEAD
+    git checkout -q --detach FETCH_HEAD
   fi
 
   record_args=(--outcome "$OUTCOME" --result "$result" --run-url "$RUN_URL")
@@ -103,13 +137,14 @@ for attempt in 1 2 3; do
     record_args+=(--commit "$landed_sha")
   fi
   if [[ -n "$reason" ]]; then record_args+=(--reason "$reason"); fi
+  if [[ -f "$scores" ]]; then record_args+=(--scores "$scores"); fi
   $EB import > /dev/null
-  $EB record "$ITEM" "${record_args[@]}" --rank
+  $EB record "$ITEM" "${record_args[@]}"
 
   git add build-specs/evidence-files/build-queue.json
   queue_commit=""
   if ! git diff --cached --quiet; then
-    git commit -q -m "chore(factory): record evidence build ${OUTCOME} for ${ITEM}" -m "Run: ${RUN_URL}"
+    git commit -q -m "chore(factory): record ${kind} ${OUTCOME} for ${ITEM}" -m "Run: ${RUN_URL}"
     queue_commit="yes"
   fi
 
@@ -128,4 +163,4 @@ fi
 
 echo "landed_outcome=${OUTCOME}" >> "${GITHUB_OUTPUT:-/dev/null}"
 if [[ -n "$landed_sha" ]]; then echo "landed_commit=${landed_sha}" >> "${GITHUB_OUTPUT:-/dev/null}"; fi
-echo "Recorded ${OUTCOME} for ${ITEM}."
+echo "Recorded ${kind} ${OUTCOME} for ${ITEM}${reason:+ — $reason}."

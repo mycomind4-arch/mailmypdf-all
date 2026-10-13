@@ -1,5 +1,14 @@
 # MailMyPDF factory status
 
+## 2026-10-13 — Factory security hardening after automated review (implemented, locally verified)
+
+- **Three jobs, three machines:** `work` (model key, read-only token) runs the agent and judge and hands over only result/patch/scores; `verify` (no secrets) checks out the base commit (must be an ancestor of main), applies the patch and re-runs scope and every gate from scratch; `land` (push token, no repository code executed) checks verdict, patch sha256, base ancestry, credential absence, re-checks scope and data-only gates via `land-check`, then commits and records. Fixes token theft via git hooks/config, node_modules, `$GITHUB_ENV` and forged results in the old single-job design.
+- **No shell for web-reading agents:** research, refresh, discovery and reviewer roles have no Bash; Read is limited to the checkout with `/proc`, `/sys`, `/etc`, home and `.git` denied; Write/Edit limited to their evidence or opportunity paths. The reviewer writes its verdict to a fresh temp directory outside the checkout. Agent env drops runner file-command and token variables; non-essential Claude traffic disabled.
+- **Scope cannot be widened by evidence:** build targets are honored only under `scopes.build.targetPrefixes`; research/refresh files declaring targets outside them, or containing instruction-like text (`research.injectionPatterns`), fail the quality gate. The builder prompt treats evidence text as data. Shared cores past review become human-only (skipped with reason); refresh scope forbids `_platform` and `_shared`.
+- **Git hardening:** every judge git call disables hooks, fsmonitor and external diff; patches use `--no-ext-diff --no-textconv`.
+- **Verified:** `node --test scripts/evidence-build.test.mjs` 25/25, including forged-result rejection, swapped patch, foreign base, broad build targets, planted instructions, human-only shared cores, and research through work → verify → land.
+- **Residual risk (documented, not solved):** the build agent must run pnpm/node with the model key in its environment, so web-sourced text that slips past the quality gate and reviewer could still try to steer it into exfiltrating that key; an egress allowlist for the work job (for example a hardened runner) would close it. Owner should use a dedicated Anthropic key with a low spend limit. Claude Code path-scoped permission syntax is configured from documentation and not yet exercised in a real run.
+
 ## 2026-10-13 — Factory queue: research, review, refresh, discovery and profit ranking (implemented, locally verified)
 
 - **One queue for the whole factory:** `build-queue.json` now holds 453 items: 442 registry workflows waiting for research, 10 build items, 1 weekly discovery item; refresh items appear when an evidence file passes `nextReviewDue` (7-day lead).

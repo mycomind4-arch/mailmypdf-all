@@ -6,21 +6,28 @@ name: Evidence factory queue
 #                   research the next evidence file, highest estimated profit
 #                   first; an independent reviewer agent must accept research
 #                   (every 2 hours)
-# Each stage runs serially. The agent has no push credentials;
-# scripts/evidence-build.mjs judges its work (scope, price guard, gates
-# against a pre-run baseline, review) from a copy outside the checkout, and
-# only then does the landing step push to main. The monthly budget in
-# build-queue.config.json is the real throttle: runs stop when it is spent.
+#
+# Three jobs on three separate machines, so nothing an agent does can reach a
+# credential it was not given:
+#   work    model key, read-only repository token. Runs the agent and the
+#           judge (scripts/evidence-build.mjs, copied before the agent runs)
+#           and hands over only data: result, patch, scores.
+#   verify  no secrets. Checks out the base commit (an ancestor of main),
+#           applies the patch and re-runs scope and every gate from scratch.
+#   land    push token, no model key. Fresh checkout of main; runs no
+#           repository code; re-checks the verdict, patch hash and scope from
+#           git data; commits and records the outcome.
+# Web-reading agents (research, review, discovery) get no shell at all.
 #
 # Pushes made with the workflow token do not trigger other workflows, so a
 # landed build never auto-deploys. Landed builds dispatch Workspace UI
 # verification on main; deploy-mailmypdf.yml deploys only after a human push
-# (workflow_run event == push) or a manual dispatch.
+# or a manual dispatch. The monthly budget in build-queue.config.json is the
+# real throttle.
 #
 # Setup (owner): add repository secret ANTHROPIC_API_KEY, or
-# CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`. Without one, runs exit
-# early with a notice. Pause/resume, retry and skip live in Studio > Build
-# Queue, or `node scripts/evidence-build.mjs pause|resume|record`.
+# CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`. Use a key with its own
+# spend limit. Without one, runs exit early with a notice.
 
 run-name: "Evidence factory: ${{ inputs.item || format('next {0} item', inputs.stage || (github.event.schedule == '53 1-23/2 * * *' && 'research' || 'build')) }}"
 
@@ -44,9 +51,7 @@ on:
         default: ""
         type: string
 
-permissions:
-  contents: write
-  actions: write
+permissions: {}
 
 concurrency:
   group: evidence-${{ inputs.stage || (github.event.schedule == '53 1-23/2 * * *' && 'research' || 'build') }}
@@ -57,9 +62,16 @@ env:
 
 jobs:
   work:
-    name: Work one queue item
+    name: Work (agent)
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    outputs:
+      item: ${{ steps.pick.outputs.item }}
+      kind: ${{ steps.pick.outputs.kind }}
+      base: ${{ steps.pick.outputs.base }}
+      outcome: ${{ steps.run.outputs.outcome }}
     steps:
       - name: Check agent credentials
         id: creds
@@ -77,19 +89,17 @@ jobs:
         if: steps.creds.outputs.ready == 'true'
         with:
           persist-credentials: false
-          fetch-depth: 0
 
       - name: Copy the judge outside the checkout
         if: steps.creds.outputs.ready == 'true'
         run: |
           judge="$RUNNER_TEMP/evidence-build"
           mkdir -p "$judge"
-          cp scripts/evidence-build.mjs .github/scripts/evidence-build-land.sh build-specs/evidence-files/build-queue.config.json "$judge/"
+          cp scripts/evidence-build.mjs build-specs/evidence-files/build-queue.config.json "$judge/"
           {
             echo "EVIDENCE_BUILD_ROOT=$GITHUB_WORKSPACE"
             echo "EVIDENCE_BUILD_CONFIG=$judge/build-queue.config.json"
             echo "EB=node $judge/evidence-build.mjs"
-            echo "LAND=$judge/evidence-build-land.sh"
           } >> "$GITHUB_ENV"
 
       - uses: pnpm/action-setup@v4
@@ -108,12 +118,14 @@ jobs:
         if: steps.creds.outputs.ready == 'true'
         run: pnpm install --frozen-lockfile
 
+      # Outputs here are written before any agent exists on this machine.
       - name: Pick the item (ranked by estimated monthly profit)
         id: pick
         if: steps.creds.outputs.ready == 'true'
         env:
           REQUESTED: ${{ inputs.item }}
         run: |
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           if [ -n "$REQUESTED" ]; then
             if ! printf '%s' "$REQUESTED" | grep -Eq '^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$'; then
               echo "::error::Invalid item id: expected <vertical>/<workflow-id>."
@@ -162,56 +174,14 @@ jobs:
           if [ -n "$KEY_A" ]; then export ANTHROPIC_API_KEY="$KEY_A"; fi
           if [ -n "$KEY_O" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$KEY_O"; fi
           unset KEY_A KEY_O
-          line=$($EB run "$ITEM" --agent claude --reviewer claude | tail -n 1)
+          line=$($EB run "$ITEM" --agent claude --reviewer claude --rank | tail -n 1)
           echo "$line"
           outcome=$(printf '%s' "$line" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).outcome))')
           echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
 
-      - name: Land on main and record the outcome
-        id: land
-        if: contains(fromJSON('["built","partial","failed","rejected"]'), steps.run.outputs.outcome)
-        env:
-          ITEM: ${{ steps.pick.outputs.item }}
-          OUTCOME: ${{ steps.run.outputs.outcome }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          GITHUB_TOKEN: ${{ github.token }}
-          SCAN_A: ${{ secrets.ANTHROPIC_API_KEY }}
-          SCAN_O: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: bash "$LAND"
-
-      - name: Verify main with Workspace UI CI
-        if: steps.pick.outputs.kind == 'build' && (steps.land.outputs.landed_outcome == 'built' || steps.land.outputs.landed_outcome == 'partial')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run workspace-ui-ci.yml --ref main --repo "$GITHUB_REPOSITORY"
-
-      - name: Summarize
-        if: always() && steps.pick.outputs.item != ''
-        run: |
-          result="$GITHUB_WORKSPACE/.evidence-build/result.json"
-          if [ -f "$result" ]; then
-            node -e '
-              const r = require(process.argv[1]);
-              const out = [
-                `## ${r.kind} ${r.id}: ${r.outcome}`,
-                r.reason ? `**Why:** ${r.reason}` : "",
-                r.report?.summary ?? "",
-                "",
-                `Attempts: ${r.attempts} · Agent cost: $${r.costUsd} · Files: ${r.files?.length ?? 0}`,
-                r.review ? `Independent review: ${r.review.verdict}${r.review.problems?.length ? " — " + r.review.problems.slice(0, 5).join("; ") : ""}` : "",
-                "",
-                "| Gate | Result | Note |", "|---|---|---|",
-                ...(r.gateSummary ?? []).map((g) => `| ${g.id} | ${g.ok ? "ok" : "FAIL"} | ${String(g.note).replace(/\|/g, "/")} |`),
-                ...(r.scopeViolations?.length ? ["", "Scope violations:", ...r.scopeViolations.map((v) => `- ${v.file}: ${v.reason}`)] : []),
-                ...(r.report?.followUps?.length ? ["", "Needs a human:", ...r.report.followUps.map((x) => `- ${x}`)] : []),
-              ];
-              console.log(out.join("\n"));
-            ' "$result" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
       # Agent transcripts can echo anything the agent saw. Strip credential
-      # values before the scratch directory becomes a downloadable artifact
-      # (this repository is public, so artifacts are too).
+      # values before files leave this machine (artifacts of a public
+      # repository are public).
       - name: Redact credentials from run files
         if: always() && steps.pick.outputs.item != ''
         env:
@@ -231,12 +201,168 @@ jobs:
             }
           '
 
-      - name: Upload run files (prompts, gate results, review, report, patch)
+      - name: Hand over result, patch and scores
         if: always() && steps.pick.outputs.item != ''
         uses: actions/upload-artifact@v4
         with:
-          name: evidence-factory-${{ github.run_id }}
+          name: factory-work-${{ github.run_id }}
           path: .evidence-build/
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 14
+
+  verify:
+    name: Verify (no secrets)
+    needs: work
+    if: needs.work.outputs.outcome == 'built' || needs.work.outputs.outcome == 'partial'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check the base commit and copy the judge from main
+        env:
+          BASE: ${{ needs.work.outputs.base }}
+        run: |
+          if ! printf '%s' "$BASE" | grep -Eq '^[0-9a-f]{40}$' || ! git merge-base --is-ancestor "$BASE" HEAD; then
+            echo "::error::The work job's base commit is not part of main."
+            exit 1
+          fi
+          judge="$RUNNER_TEMP/evidence-build"
+          mkdir -p "$judge"
+          cp scripts/evidence-build.mjs build-specs/evidence-files/build-queue.config.json "$judge/"
+          git checkout -q --detach "$BASE"
+          {
+            echo "EVIDENCE_BUILD_ROOT=$GITHUB_WORKSPACE"
+            echo "EVIDENCE_BUILD_CONFIG=$judge/build-queue.config.json"
+            echo "EB=node $judge/evidence-build.mjs"
+          } >> "$GITHUB_ENV"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.10.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install workspace (base lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build workspace packages
+        if: needs.work.outputs.kind == 'build'
+        env:
+          ITEM: ${{ needs.work.outputs.item }}
+        run: |
+          pnpm --filter ./mailmypdf run prebuild
+          vertical="${ITEM%%/*}"
+          if [ -f "$vertical/package.json" ]; then
+            package_name=$(node -p "require('./${vertical}/package.json').name")
+            pnpm --filter "${package_name}^..." --workspace-concurrency=2 run build
+          fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: factory-work-${{ github.run_id }}
+          path: ${{ runner.temp }}/work
+
+      - name: Re-apply the patch and re-run scope and gates
+        run: |
+          mkdir -p "$RUNNER_TEMP/verdict"
+          $EB verify --result "$RUNNER_TEMP/work/result.json" --patch "$RUNNER_TEMP/work/patch.diff" --out "$RUNNER_TEMP/verdict/verdict.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: factory-verdict-${{ github.run_id }}
+          path: ${{ runner.temp }}/verdict/verdict.json
+          retention-days: 14
+
+  land:
+    name: Land and record
+    needs: [work, verify]
+    if: always() && needs.work.outputs.item != '' && contains(fromJSON('["built","partial","failed","rejected"]'), needs.work.outputs.outcome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Copy the judge from main
+        run: |
+          judge="$RUNNER_TEMP/evidence-build"
+          mkdir -p "$judge" "$RUNNER_TEMP/input"
+          cp scripts/evidence-build.mjs .github/scripts/evidence-build-land.sh build-specs/evidence-files/build-queue.config.json "$judge/"
+          {
+            echo "EVIDENCE_BUILD_ROOT=$GITHUB_WORKSPACE"
+            echo "EVIDENCE_BUILD_CONFIG=$judge/build-queue.config.json"
+            echo "EB=node $judge/evidence-build.mjs"
+            echo "LAND=$judge/evidence-build-land.sh"
+            echo "FACTORY_INPUT=$RUNNER_TEMP/input"
+          } >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: factory-work-${{ github.run_id }}
+          path: ${{ runner.temp }}/input
+
+      - uses: actions/download-artifact@v4
+        if: needs.verify.result == 'success'
+        with:
+          name: factory-verdict-${{ github.run_id }}
+          path: ${{ runner.temp }}/input
+
+      - name: Land on main and record the outcome
+        id: land
+        env:
+          ITEM: ${{ needs.work.outputs.item }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SCAN_A: ${{ secrets.ANTHROPIC_API_KEY }}
+          SCAN_O: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: bash "$LAND"
+
+      - name: Verify main with Workspace UI CI
+        if: needs.work.outputs.kind == 'build' && (steps.land.outputs.landed_outcome == 'built' || steps.land.outputs.landed_outcome == 'partial')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run workspace-ui-ci.yml --ref main --repo "$GITHUB_REPOSITORY"
+
+      - name: Summarize
+        if: always()
+        run: |
+          input="$RUNNER_TEMP/input"
+          [ -f "$input/result.json" ] || exit 0
+          node -e '
+            const fs = require("fs");
+            const r = require(process.argv[1]);
+            const v = fs.existsSync(process.argv[2]) ? require(process.argv[2]) : null;
+            const out = [
+              `## ${r.kind} ${r.id}: work ${r.outcome}${v ? `, verified ${v.outcome}` : ""}`,
+              v?.reason ? `**Why:** ${v.reason}` : r.reason ? `**Why:** ${r.reason}` : "",
+              r.report?.summary ?? "",
+              "",
+              `Attempts: ${r.attempts} · Agent cost: $${r.costUsd} · Files: ${r.files?.length ?? 0}`,
+              r.review ? `Independent review: ${r.review.verdict}${r.review.problems?.length ? " — " + r.review.problems.slice(0, 5).join("; ") : ""}` : "",
+              "",
+              "| Gate (independent verify) | Result | Note |", "|---|---|---|",
+              ...((v?.gateSummary ?? r.gateSummary) ?? []).map((g) => `| ${g.id} | ${g.ok ? "ok" : "FAIL"} | ${String(g.note).replace(/\|/g, "/")} |`),
+              ...(r.report?.followUps?.length ? ["", "Needs a human:", ...r.report.followUps.map((x) => `- ${x}`)] : []),
+            ];
+            console.log(out.join("\n"));
+          ' "$input/result.json" "$input/verdict.json" >> "$GITHUB_STEP_SUMMARY"
