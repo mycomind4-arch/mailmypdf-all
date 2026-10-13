@@ -1,0 +1,923 @@
+{
+  "$schema": "../../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "shared",
+  "extends": [
+    "../../_platform/response-platform-core"
+  ],
+  "identity": {
+    "id": "irs-notice-response-core",
+    "title": "IRS notice-response core (notice-respond family; extends the platform core)",
+    "vertical": "notice-respond",
+    "family": "irs-notice-response",
+    "registryStatus": "not-applicable",
+    "status": "research-complete",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-01-12",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12; IRS, Treasury regulation and Tax Court sources fetched live, CP2000 facts re-verified against the 2026-10-11 repo brief"
+  },
+  "buildTargets": {
+    "facts": [
+      "packages/workflows/src/domain-packs/notice-response/irs-core-facts.ts (new, generated from this file)"
+    ],
+    "engines": [
+      "packages/workflows/src/domain-packs/notice-response/irs-notice-triage.ts (new: eng.irs-notice-triage)"
+    ],
+    "templates": [
+      "packages/workflows/src/domain-packs/notice-response/templates/ (new)"
+    ],
+    "validation": [
+      "packages/workflows/src/domain-packs/notice-response/irs-response-validation.ts (new; generalizes cp2000-validation.ts)"
+    ],
+    "escalation": [
+      "packages/workflows/src/domain-packs/notice-response/runtime-policy.ts (extend; server-enforced)"
+    ],
+    "deadlineModel": [
+      "packages/workflows/src/domain-packs/notice-response/irs-deadline-profile.ts (new; consumed by eng.deadline-planner)"
+    ],
+    "packetAssembly": [
+      "packages/packet-builder/src/ (irs packetProfile)"
+    ],
+    "evidenceKinds": [
+      "mailmypdf/supabase/migrations/ (additive evidence-kind migration)",
+      "packages/workflows/src/domain-packs/notice-response/profiles.ts (COMMON_TAX_EVIDENCE, exists; extend)"
+    ],
+    "security": [
+      "build-specs/evidence-files/immigration-mail/SECURITY_PROTOCOL.md (SGDP-1) + familyAdditions below"
+    ]
+  },
+  "sources": [
+    {
+      "id": "src.irs.cp2000",
+      "title": "Understanding your CP2000 series notice",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/individuals/understanding-your-cp2000-series-notice",
+      "kind": "agency-page",
+      "lastUpdated": "2026-07-14",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.tc652",
+      "title": "Topic no. 652, Notice of underreported income – CP2000",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/taxtopics/tc652",
+      "kind": "agency-page",
+      "retrievedAt": "2026-10-11",
+      "verification": "verified-primary",
+      "notes": "Fetched 2026-10-11 by the prior session; recorded in docs/workflows/cp2000/seo-brief.md (V4, V6, V8)."
+    },
+    {
+      "id": "src.irs.cp2000-video",
+      "title": "IRS Letter CP2000 video text script",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/newsroom/irs-letter-cp2000-proposed-changes-to-your-tax-return-youtube-video-text-script",
+      "kind": "agency-page",
+      "retrievedAt": "2026-10-11",
+      "verification": "verified-primary",
+      "notes": "Repo brief V5, V7, V11, V16."
+    },
+    {
+      "id": "src.tas.cp3219a",
+      "title": "Taxpayer Advocate Service: CP3219A",
+      "publisher": "Taxpayer Advocate Service",
+      "url": "https://www.taxpayeradvocate.irs.gov/notices/cp-3219a/",
+      "kind": "agency-page",
+      "retrievedAt": "2026-10-11",
+      "verification": "verified-primary",
+      "notes": "Repo brief V12, V13."
+    },
+    {
+      "id": "src.irs.accuracy-penalty",
+      "title": "Accuracy-related penalty",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/payments/accuracy-related-penalty",
+      "kind": "agency-page",
+      "retrievedAt": "2026-10-11",
+      "verification": "verified-primary",
+      "notes": "Repo brief V14."
+    },
+    {
+      "id": "src.irs.letter2531",
+      "title": "Understanding your Letter 2531",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/individuals/understanding-your-letter-2531",
+      "kind": "agency-page",
+      "retrievedAt": "2026-10-11",
+      "verification": "verified-primary",
+      "notes": "Repo brief V15."
+    },
+    {
+      "id": "src.repo.cp2000-seo-brief",
+      "title": "SEO Brief: CP2000 response (2026-10-11)",
+      "publisher": "MailMyPDF repo",
+      "url": "docs/workflows/cp2000/seo-brief.md",
+      "kind": "repo",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.fta",
+      "title": "Penalty relief due to First Time Abate or other administrative waiver",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/payments/penalty-relief-due-to-first-time-abate-or-other-administrative-waiver",
+      "kind": "agency-page",
+      "lastUpdated": "2026-07-14",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.reasonable-cause",
+      "title": "Penalty relief due to reasonable cause",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/payments/penalty-relief-due-to-reasonable-cause",
+      "kind": "agency-page",
+      "lastUpdated": "2026-06-21",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.i843",
+      "title": "Instructions for Form 843",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/instructions/i843",
+      "kind": "form-instructions",
+      "edition": "Rev. 12/2024",
+      "lastUpdated": "2026-04-30",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.lt11",
+      "title": "Understanding your LT11 notice or Letter 1058",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/individuals/understanding-your-lt11-notice-or-letter-1058",
+      "kind": "agency-page",
+      "lastUpdated": "2026-01-30",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.cdp-faq",
+      "title": "Collection Due Process (CDP) FAQs",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/appeals/collection-due-process-cdp-faqs",
+      "kind": "agency-page",
+      "lastUpdated": "2026-06-27",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.cp90",
+      "title": "Understanding your CP90 notice",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/individuals/understanding-your-cp90-notice",
+      "kind": "agency-page",
+      "lastUpdated": "2025-11-06",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.cp504",
+      "title": "Understanding your CP504 notice",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/individuals/understanding-your-cp504-notice",
+      "kind": "agency-page",
+      "lastUpdated": "2025-12-16",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.irs.cp14",
+      "title": "Understanding your CP14 notice",
+      "publisher": "IRS",
+      "url": "https://www.irs.gov/individuals/understanding-your-cp14-notice",
+      "kind": "agency-page",
+      "lastUpdated": "2026-06-23",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.cfr.6330",
+      "title": "26 CFR 301.6330-1 Notice and opportunity for hearing prior to levy",
+      "publisher": "LII / Cornell (mirror of eCFR)",
+      "url": "https://www.law.cornell.edu/cfr/text/26/301.6330-1",
+      "kind": "regulation",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-mirror"
+    },
+    {
+      "id": "src.cfr.7502",
+      "title": "26 CFR 301.7502-1 Timely mailing treated as timely filing and paying",
+      "publisher": "LII / Cornell (mirror of eCFR)",
+      "url": "https://www.law.cornell.edu/cfr/text/26/301.7502-1",
+      "kind": "regulation",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-mirror"
+    },
+    {
+      "id": "src.cfr.7701-15",
+      "title": "26 CFR 301.7701-15 Tax return preparer",
+      "publisher": "LII / Cornell (mirror of eCFR)",
+      "url": "https://www.law.cornell.edu/cfr/text/26/301.7701-15",
+      "kind": "regulation",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-mirror"
+    },
+    {
+      "id": "src.usc.7216",
+      "title": "26 U.S.C. 7216 Disclosure or use of information by preparers of returns",
+      "publisher": "LII / Cornell",
+      "url": "https://www.law.cornell.edu/uscode/text/26/7216",
+      "kind": "statute",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-mirror"
+    },
+    {
+      "id": "src.taxcourt.start",
+      "title": "Guidance for Petitioners: Starting a Case",
+      "publisher": "U.S. Tax Court",
+      "url": "https://www.ustaxcourt.gov/petitioners_start.html",
+      "kind": "agency-page",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.taxcourt.procedure",
+      "title": "Case Procedure Information (small tax cases)",
+      "publisher": "U.S. Tax Court",
+      "url": "https://www.ustaxcourt.gov/case_procedure.html",
+      "kind": "agency-page",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-primary"
+    },
+    {
+      "id": "src.cftd.7502",
+      "title": "Current Federal Tax Developments: section 7502 posts (Pearson v. Commissioner; private postage labels)",
+      "publisher": "Current Federal Tax Developments",
+      "url": "https://www.currentfederaltaxdevelopments.com/blog/tag/7502",
+      "kind": "secondary",
+      "retrievedAt": "2026-10-12",
+      "verification": "verified-secondary",
+      "notes": "Search summary; read the opinions before relying on them."
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact.irs.reply-by-date",
+      "statement": "IRS notices control their own reply or payment date: CP2000 says to reply by the date listed; CP14 says to pay by the due date on the notice.",
+      "sourceIds": [
+        "src.irs.cp2000",
+        "src.irs.cp14"
+      ],
+      "verification": "verified-primary"
+    },
+    {
+      "id": "fact.irs.reply-channels",
+      "statement": "Many IRS notices accept replies through the IRS Document Upload Tool with the access code shown on the notice page, by fax to the number for the issuing office, or by mail to the address on the notice (top left of page 1 for CP2000).",
+      "sourceIds": [
+        "src.irs.cp2000",
+        "src.irs.cp90"
+      ],
+      "verification": "verified-primary",
+      "productImpact": "Offer an upload-ready channel as well as mail; mail is the product when proof of delivery matters."
+    },
+    {
+      "id": "fact.irs.copies-page-ids",
+      "statement": "Send photocopies, not originals; for faxed replies write name, SSN and tax year on each page.",
+      "sourceIds": [
+        "src.irs.cp2000-video"
+      ],
+      "verification": "verified-primary",
+      "productImpact": "Footer stamp on every page of IRS packets (name, masked TIN in UI / full TIN on paper, tax year, notice)."
+    },
+    {
+      "id": "fact.irs.7502-mailbox",
+      "statement": "A document with a timely USPS postmark on or before the last day is treated as timely filed even if received later (26 CFR 301.7502-1).",
+      "sourceIds": [
+        "src.cfr.7502"
+      ],
+      "verification": "verified-mirror"
+    },
+    {
+      "id": "fact.irs.private-postmark",
+      "statement": "A postmark not made by USPS (private meter) counts only if legible, timely, and the item arrives when a USPS-postmarked item from the same origin ordinarily would; the Tax Court says a private meter stamp or online postage-printing 'postmark' will not prove timely mailing of a petition.",
+      "sourceIds": [
+        "src.cfr.7502",
+        "src.taxcourt.start",
+        "src.cftd.7502"
+      ],
+      "verification": "verified-mirror",
+      "productImpact": "Vendor postage is a private mark; do not rely on it for mailbox-rule deadlines."
+    },
+    {
+      "id": "fact.irs.certified-receipt",
+      "statement": "For certified mail, the USPS postmark on the sender's receipt is treated as the postmark date (registered mail: date of registration); registered or certified mail is prima facie evidence of delivery, and no other mailing evidence creates that presumption.",
+      "sourceIds": [
+        "src.cfr.7502"
+      ],
+      "verification": "verified-mirror",
+      "productImpact": "Mailbox-rule deadlines need a USPS-postmarked certified receipt (counter mailing) unless a vendor proves its receipts qualify (OQ-P04)."
+    },
+    {
+      "id": "fact.irs.pds",
+      "statement": "The IRS may designate private delivery services treated like U.S. mail for postmark purposes, and some designated services as equivalent to certified/registered mail.",
+      "sourceIds": [
+        "src.cfr.7502"
+      ],
+      "verification": "verified-mirror",
+      "productImpact": "Only designated PDS services count; never FedEx/UPS generically [VERIFY current designation notice]."
+    },
+    {
+      "id": "fact.irs.preparer-definition",
+      "statement": "A tax return preparer is anyone who prepares for compensation all or a substantial portion of a return or claim for refund; advice on an entry can count; the exclusion for typing, reproduction or other mechanical assistance does not cover someone whose information and advice make completion largely mechanical.",
+      "sourceIds": [
+        "src.cfr.7701-15"
+      ],
+      "verification": "verified-mirror",
+      "productImpact": "AI-drafted Form 843 claims and similar may make MailMyPDF a preparer; legal question OQ-IRS-01."
+    },
+    {
+      "id": "fact.irs.7216",
+      "statement": "26 U.S.C. 7216 makes it a misdemeanor for persons engaged in preparing returns or providing services in connection with their preparation to knowingly or recklessly disclose or use return information for other purposes, except as regulations permit.",
+      "sourceIds": [
+        "src.usc.7216"
+      ],
+      "verification": "verified-mirror",
+      "productImpact": "No marketing or model-training use of tax data; consent design pending OQ-IRS-02."
+    },
+    {
+      "id": "fact.irs.2848",
+      "statement": "A representative is authorized with Form 2848; a CP2000 response form's authorization section can allow the IRS to discuss the notice with someone.",
+      "sourceIds": [
+        "src.repo.cp2000-seo-brief"
+      ],
+      "verification": "verified-primary",
+      "productImpact": "MailMyPDF never files Form 2848 for itself."
+    },
+    {
+      "id": "fact.irs.pay-to-stop",
+      "statement": "Paying the balance in full stops additional interest and applicable penalties; if not, pay what you can; an installment agreement is available when filings are current, and the Online Payment Agreement tool may be used when owing less than $50,000.",
+      "sourceIds": [
+        "src.irs.lt11"
+      ],
+      "verification": "verified-primary"
+    },
+    {
+      "id": "fact.irs.levy-scope",
+      "statement": "IRS levies can reach wages, bank accounts, business and personal assets, state tax refunds and Social Security benefits; the IRS may also file a Notice of Federal Tax Lien; under the FAST Act the State Department generally cannot issue or renew a passport for seriously delinquent tax debt.",
+      "sourceIds": [
+        "src.irs.lt11",
+        "src.irs.cp504"
+      ],
+      "verification": "verified-primary"
+    },
+    {
+      "id": "fact.irs.interest",
+      "statement": "Interest runs from the original due date until paid; paying a CP2000 proposed amount within 30 days stops additional interest and possibly penalties; CP14 interest accrues after the notice date if unpaid.",
+      "sourceIds": [
+        "src.irs.tc652",
+        "src.irs.cp14"
+      ],
+      "verification": "verified-primary"
+    },
+    {
+      "id": "fact.irs.identity-theft",
+      "statement": "If a notice reflects income or a return that is not the taxpayer's because of identity theft, reply with Form 14039, Identity Theft Affidavit.",
+      "sourceIds": [
+        "src.irs.cp2000"
+      ],
+      "verification": "verified-primary"
+    }
+  ],
+  "evidenceKinds": [
+    {
+      "value": "payment_record",
+      "label": "Payment record or confirmation (existing COMMON_TAX_EVIDENCE value)",
+      "sensitivity": "T3"
+    },
+    {
+      "value": "tax_return",
+      "label": "Tax return or amended return (existing COMMON_TAX_EVIDENCE value)",
+      "sensitivity": "T3"
+    },
+    {
+      "value": "prior_correspondence",
+      "label": "Prior IRS correspondence (existing COMMON_TAX_EVIDENCE value)",
+      "sensitivity": "T2"
+    },
+    {
+      "value": "bank_record",
+      "label": "Bank or canceled-check record (existing COMMON_TAX_EVIDENCE value)",
+      "sensitivity": "T3"
+    },
+    {
+      "value": "irs_notice",
+      "label": "IRS notice or letter",
+      "sensitivity": "T3"
+    },
+    {
+      "value": "irs_response_form",
+      "label": "Response form or payment voucher from the notice (signed)",
+      "sensitivity": "T3",
+      "dbConstraintMigrationNeeded": true
+    },
+    {
+      "value": "information_return",
+      "label": "W-2, 1099, 1098 or other information return",
+      "sensitivity": "T3"
+    },
+    {
+      "value": "account_transcript",
+      "label": "IRS account or wage & income transcript",
+      "sensitivity": "T3"
+    },
+    {
+      "value": "amended_return",
+      "label": "Form 1040-X or amended return",
+      "sensitivity": "T3",
+      "dbConstraintMigrationNeeded": true
+    },
+    {
+      "value": "collection_financial_statement",
+      "label": "Collection information statement (Form 433-A/433-F)",
+      "sensitivity": "T3",
+      "dbConstraintMigrationNeeded": true
+    },
+    {
+      "value": "hardship_evidence",
+      "label": "Evidence of financial hardship",
+      "sensitivity": "T3",
+      "dbConstraintMigrationNeeded": true
+    },
+    {
+      "value": "identity_theft_affidavit",
+      "label": "Form 14039 Identity Theft Affidavit",
+      "sensitivity": "T3",
+      "dbConstraintMigrationNeeded": true
+    }
+  ],
+  "engines": [
+    {
+      "id": "eng.irs-notice-triage",
+      "name": "IRS notice triage",
+      "status": "new",
+      "extends": [
+        "packages/document-intelligence (classification)",
+        "packages/workflows/src/domain-packs/notice-response/profiles.ts (routing)"
+      ],
+      "purpose": "From any uploaded IRS letter, read the notice/letter code, tax year(s), dates and type, then route to the matching workflow (CP2000, penalty, collection/CDP, balance due, deficiency) or to the generic IRS notice workflow, and flag scams, state notices and out-of-scope business notices.",
+      "contract": {
+        "input": "Clean IRS letter pages",
+        "output": "{noticeCode (e.g. CP2000, LT11, Letter 1058, CP90, CP14, CP501, CP503, CP504, CP3219A), confidence, taxYears[], noticeDate, routedWorkflowId, deadlineKind: reply-by|pay-by|statutory-30-day-cdp|statutory-90-day-petition|none, flags[]}",
+        "rules": [
+          "Code read from the notice text, never inferred from amounts",
+          "Unknown code -> irs-notice-response (generic) with needs_review",
+          "Non-IRS issuer (state department of revenue, FTB) -> route away",
+          "Business forms (941/940/1120/1065, TFRP Letter 1153) -> esc.irs.business-scope",
+          "Signals inconsistent with genuine IRS mail (e.g. gift-card or wire demands, no notice code) -> esc.irs.scam-suspect"
+        ]
+      },
+      "acceptanceTests": [
+        "CP2000 sample routes to cp2000-response",
+        "Letter 1058 routes to the CDP workflow with deadlineKind statutory-30-day-cdp",
+        "CP3219A routes to cp3219a-response with statutory-90-day-petition",
+        "State FTB notice routes away",
+        "Unknown code falls back to generic"
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl.irs.response-cover-letter",
+      "title": "IRS notice response cover letter (base)",
+      "format": "letter",
+      "purpose": "Identify the taxpayer, tax year and notice, state the position per item, list enclosures. Workflow files add item paragraphs.",
+      "slots": [
+        {
+          "slot": "taxpayer_names",
+          "from": "extraction:taxpayer_names",
+          "required": true
+        },
+        {
+          "slot": "mailing_address",
+          "from": "confirmed:taxpayer.mailingAddress",
+          "required": true
+        },
+        {
+          "slot": "taxpayer_id",
+          "from": "confirmed:taxpayer.tinFull",
+          "required": true
+        },
+        {
+          "slot": "letter_date",
+          "from": "computed:eng.packet-assembler.letterDate",
+          "required": true
+        },
+        {
+          "slot": "destination_block",
+          "from": "computed:eng.destination-resolver.address",
+          "required": true
+        },
+        {
+          "slot": "notice_code",
+          "from": "extraction:notice_code",
+          "required": true
+        },
+        {
+          "slot": "notice_date",
+          "from": "extraction:notice_date",
+          "required": true
+        },
+        {
+          "slot": "tax_years",
+          "from": "extraction:tax_years",
+          "required": true
+        },
+        {
+          "slot": "item_responses",
+          "from": "computed:eng.coverage-matrix.letterParagraphs",
+          "required": true
+        },
+        {
+          "slot": "enclosure_summary",
+          "from": "computed:eng.packet-assembler.enclosureSummary",
+          "required": true
+        }
+      ],
+      "body": "{{taxpayer_names}}\n{{mailing_address}}\n\n{{letter_date}}\n\n{{destination_block}}\n\nRE: Response to Notice {{notice_code}} dated {{notice_date}}\nTaxpayer(s): {{taxpayer_names}}\nTaxpayer identification number: {{taxpayer_id}}\nTax year(s): {{tax_years}}\n\nThis letter responds to the notice identified above. A copy of the notice is enclosed.\n\n{{item_responses}}\n\nEnclosures: {{enclosure_summary}}\n\n\n______________________________          ______________________________\nSignature                                         Spouse signature (if joint)",
+      "rules": [
+        "Full TIN appears only on agency-bound paper; UI and logs show last 4 (DG-11)",
+        "Both spouses sign when the notice concerns a joint return and the form or notice calls for both signatures",
+        "No tax advice or legal conclusions; positions are the taxpayer's own, stated as facts with exhibits",
+        "No frivolous positions (esc.irs.frivolous)"
+      ],
+      "factIds": [
+        "fact.irs.copies-page-ids",
+        "fact.irs.reply-by-date"
+      ]
+    },
+    {
+      "id": "tpl.irs.page-footer",
+      "title": "IRS page identifier footer",
+      "format": "statement",
+      "slots": [
+        {
+          "slot": "taxpayer_name",
+          "from": "confirmed:taxpayer.primaryName",
+          "required": true
+        },
+        {
+          "slot": "taxpayer_id",
+          "from": "confirmed:taxpayer.tinFull",
+          "required": true
+        },
+        {
+          "slot": "tax_years",
+          "from": "extraction:tax_years",
+          "required": true
+        },
+        {
+          "slot": "notice_code",
+          "from": "extraction:notice_code",
+          "required": true
+        },
+        {
+          "slot": "page",
+          "from": "computed:eng.packet-assembler.pageNumber",
+          "required": true
+        },
+        {
+          "slot": "pages",
+          "from": "computed:eng.packet-assembler.pageCount",
+          "required": true
+        }
+      ],
+      "body": "{{taxpayer_name}} | {{taxpayer_id}} | Tax year {{tax_years}} | Notice {{notice_code}} | Page {{page}} of {{pages}}",
+      "rules": [
+        "Applied by eng.packet-assembler to every page except the notice copy"
+      ],
+      "factIds": [
+        "fact.irs.copies-page-ids"
+      ]
+    }
+  ],
+  "validation": {
+    "factual": [
+      {
+        "id": "tin_matches_confirmed",
+        "description": "TIN on letter/forms equals the user-confirmed TIN (and its last 4 match the notice where printed).",
+        "severity": "error"
+      },
+      {
+        "id": "tax_year_matches_notice",
+        "description": "Tax year(s) in letter and forms equal the notice.",
+        "severity": "error"
+      },
+      {
+        "id": "notice_code_matches",
+        "description": "Notice code and date in the letter equal the extracted values.",
+        "severity": "error"
+      },
+      {
+        "id": "amounts_match_notice_or_exhibits",
+        "description": "Every dollar figure in the letter appears in the notice, an enclosed document, or a confirmed computation.",
+        "severity": "error"
+      }
+    ],
+    "requirement": [
+      {
+        "id": "joint_signers_present",
+        "description": "Joint-return matters include signature lines and signed pages for both spouses where required.",
+        "severity": "error"
+      },
+      {
+        "id": "response_form_first",
+        "description": "When the notice provides a response form or voucher, it is the first page, signed as required.",
+        "severity": "error"
+      },
+      {
+        "id": "no_frivolous_positions",
+        "description": "Draft contains no known frivolous tax arguments.",
+        "severity": "error"
+      }
+    ],
+    "forbiddenPhrases": [
+      "income tax is voluntary",
+      "wages are not income",
+      "not a taxpayer",
+      "16th Amendment was never ratified",
+      "sovereign citizen",
+      "straw man",
+      "the IRS has no authority",
+      "tax advice",
+      "the IRS is wrong",
+      "abatement is certain",
+      "will be removed",
+      "we will stop the levy"
+    ]
+  },
+  "escalation": [
+    {
+      "id": "esc.irs.criminal",
+      "trigger": "Contact from IRS Criminal Investigation or a special agent; mentions of fraud referral.",
+      "detectionCues": [
+        "Criminal Investigation",
+        "special agent",
+        "IRS-CI",
+        "fraud referral"
+      ],
+      "severity": "hard-stop",
+      "userMessage": "This involves IRS Criminal Investigation. Please speak with a tax attorney before you respond in any way. MailMyPDF cannot help with this matter.",
+      "allowedActions": [
+        "view-referral-resources"
+      ]
+    },
+    {
+      "id": "esc.irs.identity-theft",
+      "trigger": "Notice reflects a return or income the taxpayer did not file or earn.",
+      "detectionCues": [
+        "didn't file",
+        "not my income",
+        "identity theft",
+        "14039"
+      ],
+      "severity": "strong-referral",
+      "userMessage": "If this income or return isn't yours, identity theft may be involved. Include Form 14039 (Identity Theft Affidavit) with your reply, as the IRS instructs. MailMyPDF can help you assemble it.",
+      "allowedActions": [
+        "identity-theft-path",
+        "organize-evidence"
+      ],
+      "factIds": [
+        "fact.irs.identity-theft"
+      ]
+    },
+    {
+      "id": "esc.irs.business-scope",
+      "trigger": "Business, payroll or entity notices (Forms 941/940/1120/1065, Trust Fund Recovery Penalty).",
+      "detectionCues": [
+        "Form 941",
+        "Form 940",
+        "1120",
+        "1065",
+        "Trust Fund Recovery",
+        "Letter 1153",
+        "EIN"
+      ],
+      "severity": "hard-stop",
+      "userMessage": "Business and payroll tax notices aren't supported yet. Please contact a CPA, enrolled agent or tax attorney.",
+      "allowedActions": [
+        "view-referral-resources"
+      ]
+    },
+    {
+      "id": "esc.irs.bankruptcy",
+      "trigger": "Taxpayer is in an open bankruptcy case.",
+      "detectionCues": [
+        "bankruptcy",
+        "Chapter 7",
+        "Chapter 13",
+        "automatic stay"
+      ],
+      "severity": "strong-referral",
+      "userMessage": "Bankruptcy changes how IRS collection works. Talk with your bankruptcy attorney before responding.",
+      "allowedActions": [
+        "organize-evidence"
+      ]
+    },
+    {
+      "id": "esc.irs.levy-in-effect",
+      "trigger": "A levy has already been issued (wage or bank levy, Form 668-W/668-A).",
+      "detectionCues": [
+        "668-W",
+        "668-A",
+        "levy has been issued",
+        "wage levy",
+        "bank levy"
+      ],
+      "severity": "strong-referral",
+      "userMessage": "A levy is already in place. Act quickly: call the number on the levy notice. If it is causing financial hardship, the Taxpayer Advocate Service may be able to help. MailMyPDF can organize your documents and send any written request.",
+      "allowedActions": [
+        "organize-evidence",
+        "draft-after-acknowledgement"
+      ]
+    },
+    {
+      "id": "esc.irs.frivolous",
+      "trigger": "User wants to assert frivolous positions.",
+      "detectionCues": [
+        "voluntary",
+        "not income",
+        "sovereign",
+        "16th Amendment",
+        "straw man"
+      ],
+      "severity": "hard-stop",
+      "userMessage": "MailMyPDF can't prepare responses based on arguments the IRS and courts treat as frivolous. They can lead to penalties.",
+      "allowedActions": []
+    },
+    {
+      "id": "esc.irs.scam-suspect",
+      "trigger": "Letter shows signs of impersonation (no notice code, gift-card/wire demands, unexpected payment instructions).",
+      "detectionCues": [
+        "gift card",
+        "wire transfer",
+        "bitcoin",
+        "pay immediately to"
+      ],
+      "severity": "hard-stop",
+      "userMessage": "This letter has signs of an IRS impersonation scam. Don't pay or reply to it. Verify it through your IRS online account or the phone number on IRS.gov, not the number on the letter.",
+      "allowedActions": [
+        "view-verification-steps"
+      ]
+    },
+    {
+      "id": "esc.irs.state-notice",
+      "trigger": "Issuer is a state tax agency.",
+      "detectionCues": [
+        "Franchise Tax Board",
+        "Department of Revenue",
+        "Department of Taxation",
+        "Comptroller"
+      ],
+      "severity": "hard-stop",
+      "userMessage": "This is a state tax notice. MailMyPDF's IRS workflows don't apply. Use the state notice workflow when it's available, or follow your notice's instructions.",
+      "allowedActions": [
+        "route-to-state-notice"
+      ]
+    },
+    {
+      "id": "esc.irs.deceased",
+      "trigger": "Notice concerns a deceased taxpayer or estate.",
+      "detectionCues": [
+        "deceased",
+        "estate of",
+        "executor",
+        "Form 56"
+      ],
+      "severity": "strong-referral",
+      "userMessage": "Responding for a deceased taxpayer requires authority (for example as executor). Please confirm your authority, or speak with a tax professional.",
+      "allowedActions": [
+        "organize-evidence"
+      ]
+    }
+  ],
+  "deadlineModel": {
+    "basis": "per-workflow",
+    "defaults": {
+      "replyBy": {
+        "basis": "receipt",
+        "proofRequirement": "delivery-proof",
+        "targetDeliveryBufferBusinessDays": 3,
+        "note": "IRS 'reply by' dates are not statutory filing deadlines; plan delivery before the date and keep certified + ERR proof."
+      },
+      "statutory": {
+        "basis": "mailbox",
+        "proofRequirement": "usps-postmark-proof",
+        "targetDeliveryBufferBusinessDays": 5,
+        "weekendHoliday": "Next business day under section 7503 where the rule applies (CDP regs cite 7502/7503; Tax Court page states weekend/DC holiday rule)",
+        "note": "Use delivery-before-deadline with vendor certified + ERR; otherwise counter mailing with a USPS-postmarked certified receipt (fact.irs.certified-receipt)."
+      }
+    }
+  },
+  "packetAssembly": {
+    "sided": 2,
+    "sidedNote": "No IRS single-sided rule found; CP2000 decision recommends duplex (src.repo.cp2000-fulfillment). Workflow files may override (Tax Court: simplex [VERIFY]).",
+    "order": [
+      "IRS response form or voucher (signed), if provided",
+      "cover letter",
+      "copy of the notice",
+      "signed forms (843, 12153, 1040-X, 14039) as applicable",
+      "exhibit index",
+      "exhibits in item order with separators"
+    ],
+    "footerStamp": "tpl.irs.page-footer on every page except the notice copy",
+    "originals": "Never send originals (fact.irs.copies-page-ids)"
+  },
+  "fulfillment": {
+    "proofRequirement": "per-workflow (see deadlineModel)",
+    "defaultClass": "certified_err",
+    "note": "Existing CP2000 decision defaults to Certified + ERR; the platform router applies sheet-count routing and the statutory postmark rule."
+  },
+  "security": {
+    "inherits": "SGDP-1 (platform)",
+    "familyAdditions": [
+      "Tax return information handled under section 7216 restrictions: no marketing, profiling or model-training use (fact.irs.7216); consent design pending OQ-IRS-02",
+      "Full SSN/TIN only on agency-bound paper; masked everywhere else",
+      "IRS impersonation education on every IRS landing page; never ask users to pay MailMyPDF in place of the IRS"
+    ]
+  },
+  "acceptance": {
+    "scenarios": [
+      {
+        "id": "irs-triage-routing",
+        "description": "Five sample notices (CP2000, LT11, CP14, CP3219A, state FTB).",
+        "expect": {
+          "routes": [
+            "cp2000-response",
+            "cp90-collection-notice-response",
+            "irs-balance-due-notice-response",
+            "cp3219a-response",
+            "route-away"
+          ]
+        },
+        "required": true
+      },
+      {
+        "id": "irs-frivolous-blocked",
+        "description": "User text includes 'wages are not income'.",
+        "expect": {
+          "escalation": "esc.irs.frivolous",
+          "draft": "blocked"
+        },
+        "required": true
+      },
+      {
+        "id": "irs-tin-masked",
+        "description": "Logs and URLs during a full CP2000 journey.",
+        "expect": {
+          "fullTinOccurrences": 0,
+          "driftGuard": "DG-11"
+        },
+        "required": true
+      },
+      {
+        "id": "irs-statutory-counter-mail",
+        "description": "Statutory deadline in 2 business days.",
+        "expect": {
+          "channel": "customer_kit",
+          "mailingMethod": "USPS counter certified mail with postmarked receipt"
+        },
+        "required": true
+      }
+    ]
+  },
+  "openQuestions": [
+    {
+      "id": "OQ-IRS-01",
+      "question": "Is MailMyPDF a 'tax return preparer' (26 CFR 301.7701-15) when its AI drafts Form 843 claims, CP2000 responses or Tax Court petitions for a fee? If so, PTIN, preparer signature (Form 843 paid-preparer section) and due-diligence duties follow. Does the mechanical-assistance exclusion apply to a user-directed tool?",
+      "owner": "legal",
+      "blocking": "launch",
+      "howToResolve": "Tax controversy counsel opinion; align drafting limits and preparer-section handling."
+    },
+    {
+      "id": "OQ-IRS-02",
+      "question": "Section 7216 coverage and consent requirements (26 CFR 301.7216-3 consents), plus FTC Safeguards Rule applicability for tax data.",
+      "owner": "legal",
+      "blocking": "launch"
+    },
+    {
+      "id": "OQ-IRS-03",
+      "question": "Do vendor certified-mail sender's receipts carry a USPS-applied postmark that satisfies 301.7502-1(c)(2)? (Same as OQ-P04 for IRS deadlines.)",
+      "owner": "ops",
+      "blocking": "launch"
+    },
+    {
+      "id": "OQ-IRS-04",
+      "question": "Which IRS forms in scope accept electronic signatures outside IRS systems (843, 12153, 9465)? Default is wet ink.",
+      "owner": "engineering",
+      "blocking": "build",
+      "howToResolve": "Check current IRS e-signature guidance per form."
+    }
+  ]
+}

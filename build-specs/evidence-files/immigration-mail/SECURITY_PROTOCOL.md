@@ -45,10 +45,10 @@ identity, tax or status records. The machine-readable version is in
 7. **Vendors.**
    - Sign a DPA (and a BAA where the vendor offers one) with each print vendor.
    - Turn on the shortest retention available (LetterStream Document Purge; Lob 90-day default).
-   - Request the SOC 2 reports (OQ-04).
+   - Request the SOC 2 reports (OQ-P04).
    - Envelopes show only the address blocks.
 8. **Return address.** Use the signer's address as known to USCIS, so returned packets never come
-   to MailMyPDF (OQ-06).
+   to MailMyPDF (OQ-P06).
 9. **Safe-address mode** (VAWA/T/U/abuse):
    - Use only the address the user chooses.
    - No marketing mail.

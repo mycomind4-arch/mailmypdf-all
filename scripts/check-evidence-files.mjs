@@ -75,6 +75,25 @@ function merge(base, overlay) {
   return merged;
 }
 
+function resolveExtends(file, doc, errors, chain) {
+  let merged = { ...doc };
+  for (const key of MERGE_ARRAYS) merged[key] = doc[key] ?? [];
+  for (const parent of doc.extends ?? []) {
+    const parentPath = resolve(dirname(file), `${parent}.evidence.json`);
+    if (!existsSync(parentPath)) {
+      errors.push(`extends: ${parent} not found at ${relative(ROOT, parentPath)}`);
+      continue;
+    }
+    if (chain.has(parentPath)) {
+      errors.push(`extends: cycle through ${relative(ROOT, parentPath)}`);
+      continue;
+    }
+    const parentDoc = resolveExtends(parentPath, load(parentPath), errors, new Set([...chain, parentPath]));
+    merged = merge(parentDoc, merged);
+  }
+  return merged;
+}
+
 /** Collect every value of `key` anywhere in a JSON tree, with its JSON path. */
 function collect(node, key, path = "$", out = []) {
   if (Array.isArray(node)) node.forEach((child, i) => collect(child, key, `${path}[${i}]`, out));
@@ -122,18 +141,9 @@ for (const file of files) {
     for (const e of validateSchema.errors) errors.push(`schema ${e.dataPath || "/"} ${e.message}`);
   }
 
-  // Resolve extends.
-  let merged = { ...doc };
-  for (const key of MERGE_ARRAYS) merged[key] = doc[key] ?? [];
-  for (const parent of doc.extends ?? []) {
-    const parentPath = join(dirname(file), `${parent}.evidence.json`);
-    if (!existsSync(parentPath)) {
-      errors.push(`extends: ${parent} not found at ${relative(ROOT, parentPath)}`);
-      continue;
-    }
-    merged = merge(load(parentPath), merged);
-    merged.identity = doc.identity;
-  }
+  // Resolve extends recursively (workflow -> family core -> platform core).
+  let merged = resolveExtends(file, doc, errors, new Set([file]));
+  merged.identity = doc.identity;
 
   // Unique ids per merged collection.
   for (const key of MERGE_ARRAYS) {

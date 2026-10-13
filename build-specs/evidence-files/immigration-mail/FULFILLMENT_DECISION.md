@@ -18,7 +18,7 @@ packets only**. Fact ids refer to `_shared/uscis-response-core.evidence.json`.
 
 ## Providers (verified 2026-10-12)
 
-| Provider | Fits USCIS packets | Key facts | Gaps to close (OQ-04) |
+| Provider | Fits USCIS packets | Key facts | Gaps to close (OQ-P04) |
 |---|---|---|---|
 | **Docsmit** | ≤47 sheets (flat) / ≤50 (Priority letter) | API: Priority Mail, **Priority with Signature**, Certified + ERR, Express listed in pricing. `sided=1` is the default. A **Certification PDF** contains the mailed copy, tracking and USPS proof of delivery. Tracksmit sandbox. Pricing: Priority with Signature $16.20, Express $31.95, Certified + ERR $10.30, $0.10/page. | Delivery webhooks marked "coming soon", so poll `GET /messages/sent`. Security report and retention defaults unknown. Express not in the API sendType list. |
 | **LetterStream** | Certified flat ≤75 sheets; **>75 auto-boxed** (Priority Certified) | Certified + ERR (must be chosen at mailing). Simplex example: 75 pages $25.82. API approval required; test mode; callbacks every 4 hours; **Document Purge**; HIPAA claim. | Single-sided API parameter, box pricing, SOC 2 report, delivery-time SLAs. |

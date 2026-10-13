@@ -91,5 +91,5 @@ kind, unknown engine, overclaimed verification and unknown canonical id. It caug
 ## Status (2026-10-12)
 
 Research complete for 5 workflows. Nothing in this directory is built, deployed or legally reviewed.
-Launch is blocked by legal questions OQ-01, OQ-02, OQ-03 and OQ-05, and by vendor diligence OQ-04
+Launch is blocked by legal questions OQ-01, OQ-02, OQ-03 and OQ-05, and by vendor diligence OQ-P04
 (see `_shared/uscis-response-core.evidence.json`).

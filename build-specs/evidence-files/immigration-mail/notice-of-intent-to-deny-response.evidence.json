@@ -134,7 +134,7 @@
       "slots": [
         { "slot": "signer_name", "from": "confirmed:signer.fullName", "required": true },
         { "slot": "signer_address", "from": "confirmed:signer.mailingAddress", "required": true },
-        { "slot": "letter_date", "from": "computed:eng.uscis-packet-assembler.letterDate", "required": true },
+        { "slot": "letter_date", "from": "computed:eng.packet-assembler.letterDate", "required": true },
         { "slot": "destination_block", "from": "computed:eng.destination-resolver.address", "required": true },
         { "slot": "form_number", "from": "extraction:form_number", "required": true },
         { "slot": "receipt_number", "from": "extraction:receipt_number", "required": true },
@@ -144,8 +144,8 @@
         { "slot": "notice_date", "from": "extraction:notice_date", "required": true },
         { "slot": "response_due_date", "from": "extraction:response_due_date", "required": true },
         { "slot": "ground_sections", "from": "computed:eng.coverage-matrix.groundSections", "required": true },
-        { "slot": "attorney_brief_note", "from": "computed:eng.uscis-packet-assembler.attorneyBriefNote", "required": false },
-        { "slot": "enclosure_summary", "from": "computed:eng.uscis-packet-assembler.enclosureSummary", "required": true }
+        { "slot": "attorney_brief_note", "from": "computed:eng.packet-assembler.attorneyBriefNote", "required": false },
+        { "slot": "enclosure_summary", "from": "computed:eng.packet-assembler.enclosureSummary", "required": true }
       ],
       "body": "{{signer_name}}\n{{signer_address}}\n\n{{letter_date}}\n\n{{destination_block}}\n\nRE: Response to Notice of Intent to Deny\nForm {{form_number}} | Receipt Number: {{receipt_number}}\n{{#if a_number}}A-Number: {{a_number}}\n{{/if}}Applicant/Beneficiary: {{applicant_name}}\n{{#if petitioner_name}}Petitioner: {{petitioner_name}}\n{{/if}}Notice Date: {{notice_date}} | Response Due: {{response_due_date}}\n\nDear Officer:\n\nThis is the response to the Notice of Intent to Deny dated {{notice_date}}. The notice is enclosed first. All requested materials are submitted together in this single package. Each ground stated in the notice is addressed below in the order it appears.\n\n{{ground_sections}}\n{{#if attorney_brief_note}}\n{{attorney_brief_note}}\n{{/if}}\nEnclosures: {{enclosure_summary}}\n\nRespectfully submitted,\n\n\n______________________________\n{{signer_name}}",
       "rules": [
@@ -173,19 +173,19 @@
     { "id": "notice", "label": "Your NOID", "purpose": "Upload every page; reject asylum notices and final decisions.", "uses": ["secureUpload", "documentScanning", "classification", "extraction"], "engines": ["eng.escalation-gate"], "completeWhen": ["notice_clean", "notice_kind == notice_of_intent_to_deny", "not_asylum", "not_decision"] },
     { "id": "advisory", "label": "Before you start", "purpose": "Strong-referral acknowledgement; option to work with your own attorney (upload their brief later).", "engines": ["eng.escalation-gate"], "requires": ["notice"], "completeWhen": ["noid_advisory_acknowledged"] },
     { "id": "notice-details", "label": "Confirm details", "purpose": "Identifiers, dates, destination, channel.", "engines": ["eng.destination-resolver"], "requires": ["advisory"], "completeWhen": ["identifiers_confirmed", "destination_confirmed"] },
-    { "id": "timeline", "label": "Deadline plan", "purpose": "Printed due date, target delivery, ship-by; NOIDs are 30 days or less and cannot be extended.", "engines": ["eng.uscis-deadline"], "requires": ["notice-details"], "completeWhen": ["deadline_confirmed"] },
+    { "id": "timeline", "label": "Deadline plan", "purpose": "Printed due date, target delivery, ship-by; NOIDs are 30 days or less and cannot be extended.", "engines": ["eng.deadline-planner"], "requires": ["notice-details"], "completeWhen": ["deadline_confirmed"] },
     { "id": "grounds", "label": "Why USCIS intends to deny", "purpose": "One card per stated ground, quoted exactly, with severity (factual / organize-only / referral).", "engines": ["eng.request-itemizer", "eng.escalation-gate"], "requires": ["notice-details"], "completeWhen": ["all_grounds_categorized", "ground_escalations_acknowledged"] },
     { "id": "evidence", "label": "Evidence by ground", "purpose": "Attach records to each ground; relationship timeline when bona fides are at issue.", "engines": ["eng.coverage-matrix", "eng.bona-fide-timeline"], "requires": ["grounds"], "completeWhen": ["every_ground_has_evidence_or_statement"] },
     { "id": "statements", "label": "Your statements", "purpose": "Each person writes their own declaration (and invites affiants); print, sign in ink, upload.", "engines": ["eng.contributor-portal", "eng.wet-ink-signature-loop"], "requires": ["grounds"], "completeWhen": ["required_declarations_signed_or_not_applicable"] },
     { "id": "attorney", "label": "Attorney response (optional)", "purpose": "Upload a brief from your own attorney to include unaltered.", "requires": ["grounds"], "completeWhen": ["attorney_brief_uploaded_or_skipped"] },
     { "id": "draft", "label": "Response letter", "purpose": "Ground-by-ground factual letter and exhibit index.", "uses": ["draft", "draftProvenance", "validation"], "requires": ["evidence", "statements", "attorney"], "completeWhen": ["draft_validated", "every_ground_addressed_once", "no_unresolved_placeholders"] },
-    { "id": "review", "label": "Review packet", "purpose": "Findings, exact packet, delivery estimate vs due date, price, approval.", "engines": ["eng.uscis-packet-assembler", "eng.fulfillment-router"], "requires": ["draft", "timeline"], "completeWhen": ["no_error_findings", "exact_packet_approved"] },
+    { "id": "review", "label": "Review packet", "purpose": "Findings, exact packet, delivery estimate vs due date, price, approval.", "engines": ["eng.packet-assembler", "eng.fulfillment-router"], "requires": ["draft", "timeline"], "completeWhen": ["no_error_findings", "exact_packet_approved"] },
     { "id": "mail", "label": "Pay & send", "purpose": "Fastest compliant class by default; proof of delivery.", "uses": ["payment", "mailing", "tracking", "proofAudit"], "engines": ["eng.customer-kit"], "requires": ["review"], "completeWhen": ["submitted_via_channel", "proof_recorded"] }
   ],
   "gates": [
     { "id": "noid-advisory", "kind": "consent", "label": "User acknowledged the NOID advisory", "required": true, "enforcedBy": "eng.escalation-gate (server)" },
     { "id": "grounds-complete", "kind": "requirement", "label": "Every stated ground addressed exactly once", "required": true },
-    { "id": "delivery-before-due", "kind": "requirement", "label": "Expected delivery before the printed due date", "required": true, "enforcedBy": "eng.uscis-deadline" },
+    { "id": "delivery-before-due", "kind": "requirement", "label": "Expected delivery before the printed due date", "required": true, "enforcedBy": "eng.deadline-planner" },
     { "id": "exact-packet-review", "kind": "human_review", "label": "Exact packet approved", "beforeCapability": "approval", "required": true }
   ],
   "validation": {

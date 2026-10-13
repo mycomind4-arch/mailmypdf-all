@@ -4,157 +4,526 @@
   "title": "MailMyPDF Workflow Evidence File",
   "description": "Research-complete, machine-checkable specification that the MailMyPDF Studio factory consumes to build one workflow on the shared component architecture. Every claim cites a source; every build artifact names its repo target. Shared files (kind=shared) hold cross-cutting rules that workflow files inherit via `extends`.",
   "type": "object",
-  "required": ["evidenceFileVersion", "kind", "identity", "buildTargets", "sources", "facts"],
+  "required": [
+    "evidenceFileVersion",
+    "kind",
+    "identity",
+    "buildTargets",
+    "sources",
+    "facts"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
-    "evidenceFileVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
-    "kind": { "enum": ["workflow", "shared"] },
-    "extends": { "type": "array", "items": { "type": "string" } },
-    "identity": { "$ref": "#/definitions/identity" },
+    "$schema": {
+      "type": "string"
+    },
+    "evidenceFileVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "kind": {
+      "enum": [
+        "workflow",
+        "shared"
+      ]
+    },
+    "extends": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "identity": {
+      "$ref": "#/definitions/identity"
+    },
     "buildTargets": {
       "type": "object",
       "description": "Section name -> repo path(s) or package the section becomes. Studio must write only to these targets.",
-      "additionalProperties": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      }
     },
-    "selection": { "type": "object" },
-    "sources": { "type": "array", "items": { "$ref": "#/definitions/source" } },
-    "facts": { "type": "array", "items": { "$ref": "#/definitions/fact" } },
-    "noticeModel": { "$ref": "#/definitions/noticeModel" },
-    "requestTaxonomy": { "type": "array", "items": { "$ref": "#/definitions/requestCategory" } },
-    "evidenceKinds": { "type": "array", "items": { "$ref": "#/definitions/evidenceKind" } },
+    "selection": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/source"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/fact"
+      }
+    },
+    "noticeModel": {
+      "$ref": "#/definitions/noticeModel"
+    },
+    "requestTaxonomy": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/requestCategory"
+      }
+    },
+    "evidenceKinds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/evidenceKind"
+      }
+    },
     "responseModes": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["value", "label", "explanationRequired"],
+        "required": [
+          "value",
+          "label",
+          "explanationRequired"
+        ],
         "properties": {
-          "value": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-          "label": { "type": "string" },
-          "explanationRequired": { "type": "boolean" },
-          "factIds": { "$ref": "#/definitions/idList" }
+          "value": {
+            "type": "string",
+            "pattern": "^[a-z0-9_-]+$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "explanationRequired": {
+            "type": "boolean"
+          },
+          "factIds": {
+            "$ref": "#/definitions/idList"
+          }
         }
       }
     },
-    "requiredDocuments": { "type": "array", "items": { "$ref": "#/definitions/requiredDocument" } },
-    "officialForms": { "type": "array", "items": { "$ref": "#/definitions/officialForm" } },
-    "templates": { "type": "array", "items": { "$ref": "#/definitions/template" } },
-    "engines": { "type": "array", "items": { "$ref": "#/definitions/engine" } },
-    "calculators": { "type": "array", "items": { "type": "object" } },
-    "steps": { "type": "array", "items": { "$ref": "#/definitions/step" } },
-    "gates": { "type": "array", "items": { "$ref": "#/definitions/gate" } },
-    "validation": { "$ref": "#/definitions/validation" },
-    "escalation": { "type": "array", "items": { "$ref": "#/definitions/escalation" } },
-    "deadlineModel": { "type": "object" },
-    "packetAssembly": { "type": "object" },
-    "fulfillment": { "type": "object" },
-    "security": { "type": "object" },
-    "driftGuards": { "type": "array", "items": { "$ref": "#/definitions/driftGuard" } },
-    "pricing": { "type": "object" },
-    "landing": { "$ref": "#/definitions/landing" },
-    "seo": { "type": "object" },
-    "marketing": { "type": "object" },
+    "requiredDocuments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/requiredDocument"
+      }
+    },
+    "officialForms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/officialForm"
+      }
+    },
+    "templates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/template"
+      }
+    },
+    "engines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/engine"
+      }
+    },
+    "calculators": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/step"
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/gate"
+      }
+    },
+    "validation": {
+      "$ref": "#/definitions/validation"
+    },
+    "escalation": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/escalation"
+      }
+    },
+    "deadlineModel": {
+      "type": "object"
+    },
+    "packetAssembly": {
+      "type": "object"
+    },
+    "fulfillment": {
+      "type": "object"
+    },
+    "security": {
+      "type": "object"
+    },
+    "driftGuards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/driftGuard"
+      }
+    },
+    "pricing": {
+      "type": "object"
+    },
+    "landing": {
+      "$ref": "#/definitions/landing"
+    },
+    "seo": {
+      "type": "object"
+    },
+    "marketing": {
+      "type": "object"
+    },
     "aiPrompts": {
       "type": "object",
       "properties": {
-        "analysisInstructions": { "type": "string", "minLength": 80 },
-        "draftInstructions": { "type": "string", "minLength": 80 },
-        "systemGuardrails": { "type": "array", "items": { "type": "string" } }
+        "analysisInstructions": {
+          "type": "string",
+          "minLength": 80
+        },
+        "draftInstructions": {
+          "type": "string",
+          "minLength": 80
+        },
+        "systemGuardrails": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "acceptance": {
       "type": "object",
-      "required": ["scenarios"],
+      "required": [
+        "scenarios"
+      ],
       "properties": {
-        "scenarios": { "type": "array", "items": { "$ref": "#/definitions/scenario" } }
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/scenario"
+          }
+        }
       }
     },
-    "openQuestions": { "type": "array", "items": { "$ref": "#/definitions/openQuestion" } }
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/openQuestion"
+      }
+    }
   },
   "definitions": {
-    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._:-]*$" },
-    "idList": { "type": "array", "items": { "$ref": "#/definitions/id" } },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._:-]*$"
+    },
+    "idList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/id"
+      }
+    },
     "identity": {
       "type": "object",
-      "required": ["id", "title", "vertical", "status", "reviewedAt"],
+      "required": [
+        "id",
+        "title",
+        "vertical",
+        "status",
+        "reviewedAt"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "canonicalId": { "type": "string" },
-        "title": { "type": "string" },
-        "vertical": { "type": "string" },
-        "family": { "type": "string" },
-        "registryStatus": { "enum": ["existing-canonical", "new-canonical-required", "not-applicable"] },
-        "status": { "enum": ["research-complete", "research-partial", "draft"] },
-        "maturityTarget": { "enum": ["catalog", "source-verified", "domain-ready", "executable"] },
-        "reviewedAt": { "type": "string", "format": "date" },
-        "nextReviewDue": { "type": "string", "format": "date" },
-        "researchedBy": { "type": "string" },
-        "pricingProfileKey": { "type": "string" },
-        "selectionRank": { "type": "integer", "minimum": 1 }
+        "id": {
+          "type": "string"
+        },
+        "canonicalId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "vertical": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "registryStatus": {
+          "enum": [
+            "existing-canonical",
+            "new-canonical-required",
+            "not-applicable"
+          ]
+        },
+        "status": {
+          "enum": [
+            "research-complete",
+            "research-partial",
+            "draft"
+          ]
+        },
+        "maturityTarget": {
+          "enum": [
+            "catalog",
+            "source-verified",
+            "domain-ready",
+            "executable"
+          ]
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "nextReviewDue": {
+          "type": "string",
+          "format": "date"
+        },
+        "researchedBy": {
+          "type": "string"
+        },
+        "pricingProfileKey": {
+          "type": "string"
+        },
+        "selectionRank": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "source": {
       "type": "object",
-      "required": ["id", "title", "publisher", "kind", "verification", "retrievedAt"],
+      "required": [
+        "id",
+        "title",
+        "publisher",
+        "kind",
+        "verification",
+        "retrievedAt"
+      ],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "title": { "type": "string" },
-        "publisher": { "type": "string" },
-        "url": { "type": "string" },
-        "kind": { "enum": ["regulation", "policy-manual", "policy-alert", "form-instructions", "agency-page", "statute", "vendor-doc", "keyword-data", "secondary", "repo"] },
-        "edition": { "type": "string" },
-        "lastUpdated": { "type": "string" },
-        "retrievedAt": { "type": "string", "format": "date" },
-        "verification": { "enum": ["verified-primary", "verified-mirror", "verified-secondary", "cited-not-fetched", "unverified"] },
-        "notes": { "type": "string" }
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "regulation",
+            "policy-manual",
+            "policy-alert",
+            "form-instructions",
+            "agency-page",
+            "statute",
+            "vendor-doc",
+            "keyword-data",
+            "secondary",
+            "repo"
+          ]
+        },
+        "edition": {
+          "type": "string"
+        },
+        "lastUpdated": {
+          "type": "string"
+        },
+        "retrievedAt": {
+          "type": "string",
+          "format": "date"
+        },
+        "verification": {
+          "enum": [
+            "verified-primary",
+            "verified-mirror",
+            "verified-secondary",
+            "cited-not-fetched",
+            "unverified"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
       }
     },
     "fact": {
       "type": "object",
-      "required": ["id", "statement", "sourceIds", "verification"],
+      "required": [
+        "id",
+        "statement",
+        "sourceIds",
+        "verification"
+      ],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "statement": { "type": "string", "minLength": 10 },
-        "sourceIds": { "type": "array", "items": { "$ref": "#/definitions/id" }, "minItems": 1 },
-        "verification": { "enum": ["verified-primary", "verified-mirror", "verified-secondary", "derived", "general-knowledge-unverified"] },
-        "volatile": { "type": "boolean" },
-        "recheck": { "type": "string" },
-        "effectiveDate": { "type": "string" },
-        "appliesTo": { "type": "array", "items": { "type": "string" } },
-        "productImpact": { "type": "string" }
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 10
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/id"
+          },
+          "minItems": 1
+        },
+        "verification": {
+          "enum": [
+            "verified-primary",
+            "verified-mirror",
+            "verified-secondary",
+            "derived",
+            "general-knowledge-unverified"
+          ]
+        },
+        "volatile": {
+          "type": "boolean"
+        },
+        "recheck": {
+          "type": "string"
+        },
+        "effectiveDate": {
+          "type": "string"
+        },
+        "appliesTo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "productImpact": {
+          "type": "string"
+        }
       }
     },
     "noticeModel": {
       "type": "object",
-      "required": ["documentTypes", "extractionSchema"],
+      "required": [
+        "documentTypes",
+        "extractionSchema"
+      ],
       "properties": {
-        "documentTypes": { "type": "array", "items": { "type": "string" } },
-        "identificationSignals": { "type": "array", "items": { "type": "string" } },
-        "rejectSignals": { "type": "array", "items": { "type": "string" } },
+        "documentTypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "identificationSignals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rejectSignals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "extractionSchema": {
           "type": "object",
-          "required": ["id", "version", "documentKinds", "fields"],
+          "required": [
+            "id",
+            "version",
+            "documentKinds",
+            "fields"
+          ],
           "properties": {
-            "id": { "type": "string" },
-            "version": { "type": "integer" },
-            "documentKinds": { "type": "array", "items": { "type": "string" } },
-            "strict": { "type": "boolean" },
+            "id": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer"
+            },
+            "documentKinds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "strict": {
+              "type": "boolean"
+            },
             "fields": {
               "type": "array",
               "items": {
                 "type": "object",
-                "required": ["id", "label", "type", "description", "required"],
+                "required": [
+                  "id",
+                  "label",
+                  "type",
+                  "description",
+                  "required"
+                ],
                 "properties": {
-                  "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
-                  "label": { "type": "string" },
-                  "type": { "enum": ["text", "date", "money", "integer", "decimal", "boolean", "text_list", "postal_address"] },
-                  "description": { "type": "string" },
-                  "required": { "type": "boolean" },
-                  "sourceRequired": { "type": "boolean" },
-                  "allowedValues": { "type": "array", "items": { "type": "string" } },
-                  "maxLength": { "type": "integer" },
-                  "sensitivity": { "enum": ["T1", "T2", "T3", "T4"] },
-                  "validationPattern": { "type": "string" }
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "text",
+                      "date",
+                      "money",
+                      "integer",
+                      "decimal",
+                      "boolean",
+                      "text_list",
+                      "postal_address"
+                    ]
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "sourceRequired": {
+                    "type": "boolean"
+                  },
+                  "allowedValues": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "maxLength": {
+                    "type": "integer"
+                  },
+                  "sensitivity": {
+                    "enum": [
+                      "T1",
+                      "T2",
+                      "T3",
+                      "T4"
+                    ]
+                  },
+                  "validationPattern": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -164,220 +533,732 @@
     },
     "requestCategory": {
       "type": "object",
-      "required": ["id", "label", "detectionCues", "evidenceKinds"],
+      "required": [
+        "id",
+        "label",
+        "detectionCues",
+        "evidenceKinds"
+      ],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "label": { "type": "string" },
-        "detectionCues": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-        "evidenceKinds": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-        "requiredDocumentIds": { "type": "array", "items": { "type": "string" } },
-        "originalsLikely": { "type": "boolean" },
-        "translationLikely": { "type": "boolean" },
-        "escalationIds": { "type": "array", "items": { "type": "string" } },
-        "factIds": { "type": "array", "items": { "type": "string" } },
-        "userGuidance": { "type": "string" }
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "label": {
+          "type": "string"
+        },
+        "detectionCues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "evidenceKinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "requiredDocumentIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "originalsLikely": {
+          "type": "boolean"
+        },
+        "translationLikely": {
+          "type": "boolean"
+        },
+        "escalationIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "userGuidance": {
+          "type": "string"
+        }
       }
     },
     "evidenceKind": {
       "type": "object",
-      "required": ["value", "label", "sensitivity"],
+      "required": [
+        "value",
+        "label",
+        "sensitivity"
+      ],
       "properties": {
-        "value": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-        "label": { "type": "string" },
-        "sensitivity": { "enum": ["T1", "T2", "T3", "T4"] },
-        "originalRequired": { "type": "boolean" },
-        "acceptedMime": { "type": "array", "items": { "type": "string" } },
-        "dbConstraintMigrationNeeded": { "type": "boolean" }
+        "value": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "sensitivity": {
+          "enum": [
+            "T1",
+            "T2",
+            "T3",
+            "T4"
+          ]
+        },
+        "originalRequired": {
+          "type": "boolean"
+        },
+        "acceptedMime": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dbConstraintMigrationNeeded": {
+          "type": "boolean"
+        }
       }
     },
     "requiredDocument": {
       "type": "object",
-      "required": ["id", "title", "origin", "when", "position"],
+      "required": [
+        "id",
+        "title",
+        "origin",
+        "when",
+        "position"
+      ],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "title": { "type": "string" },
-        "origin": { "enum": ["generated", "official-form", "user-supplied", "third-party", "agency-notice"] },
-        "when": { "type": "string", "description": "Condition in plain predicate form, evaluated by the runtime policy." },
-        "templateId": { "type": "string" },
-        "officialFormId": { "type": "string" },
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "generated",
+            "official-form",
+            "user-supplied",
+            "third-party",
+            "agency-notice"
+          ]
+        },
+        "when": {
+          "type": "string",
+          "description": "Condition in plain predicate form, evaluated by the runtime policy."
+        },
+        "templateId": {
+          "type": "string"
+        },
+        "officialFormId": {
+          "type": "string"
+        },
         "signature": {
           "type": "object",
           "properties": {
-            "required": { "type": "boolean" },
-            "signers": { "type": "array", "items": { "type": "string" } },
-            "method": { "enum": ["wet-ink-scan", "wet-ink-original", "none"] }
+            "required": {
+              "type": "boolean"
+            },
+            "signers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "method": {
+              "enum": [
+                "wet-ink-scan",
+                "wet-ink-original",
+                "none"
+              ]
+            }
           }
         },
-        "originalRequired": { "type": "boolean" },
-        "position": { "type": "integer" },
-        "factIds": { "type": "array", "items": { "type": "string" } }
+        "originalRequired": {
+          "type": "boolean"
+        },
+        "position": {
+          "type": "integer"
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "officialForm": {
       "type": "object",
-      "required": ["id", "agency", "formNumber", "title", "edition", "sourceUrl", "signatures"],
+      "required": [
+        "id",
+        "agency",
+        "formNumber",
+        "title",
+        "edition",
+        "sourceUrl",
+        "signatures"
+      ],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "agency": { "type": "string" },
-        "formNumber": { "type": "string" },
-        "title": { "type": "string" },
-        "edition": { "type": "string" },
-        "editionRule": { "type": "string" },
-        "sourceUrl": { "type": "string" },
-        "instructionsUrl": { "type": "string" },
-        "signatures": { "type": "array", "items": { "type": "string" } },
-        "fillRules": { "type": "array", "items": { "type": "string" } },
-        "factIds": { "type": "array", "items": { "type": "string" } }
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "agency": {
+          "type": "string"
+        },
+        "formNumber": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "string"
+        },
+        "editionRule": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string"
+        },
+        "instructionsUrl": {
+          "type": "string"
+        },
+        "signatures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fillRules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "template": {
       "type": "object",
-      "required": ["id", "title", "format", "slots", "body"],
+      "required": [
+        "id",
+        "title",
+        "format",
+        "slots",
+        "body"
+      ],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "title": { "type": "string" },
-        "format": { "enum": ["letter", "index", "separator", "certificate", "declaration", "affidavit", "instruction-sheet", "worksheet", "statement"] },
-        "purpose": { "type": "string" },
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "letter",
+            "index",
+            "separator",
+            "certificate",
+            "declaration",
+            "affidavit",
+            "instruction-sheet",
+            "worksheet",
+            "statement"
+          ]
+        },
+        "purpose": {
+          "type": "string"
+        },
         "slots": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["slot", "from", "required"],
+            "required": [
+              "slot",
+              "from",
+              "required"
+            ],
             "properties": {
-              "slot": { "type": "string" },
-              "from": { "type": "string", "description": "extraction:<fieldId> | confirmed:<key> | computed:<engineId>.<output> | user:<key> | constant:<text>" },
-              "required": { "type": "boolean" }
+              "slot": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string",
+                "description": "extraction:<fieldId> | confirmed:<key> | computed:<engineId>.<output> | user:<key> | constant:<text>"
+              },
+              "required": {
+                "type": "boolean"
+              }
             }
           }
         },
-        "body": { "type": "string" },
-        "rules": { "type": "array", "items": { "type": "string" } },
-        "factIds": { "type": "array", "items": { "type": "string" } }
+        "body": {
+          "type": "string"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "engine": {
       "type": "object",
-      "required": ["id", "name", "status", "extends", "contract", "acceptanceTests"],
+      "required": [
+        "id",
+        "name",
+        "status",
+        "extends",
+        "contract",
+        "acceptanceTests"
+      ],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "name": { "type": "string" },
-        "status": { "enum": ["exists", "extend", "new"] },
-        "extends": { "type": "array", "items": { "type": "string" } },
-        "purpose": { "type": "string" },
-        "contract": { "type": "object" },
-        "acceptanceTests": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-        "factIds": { "type": "array", "items": { "type": "string" } }
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "exists",
+            "extend",
+            "new"
+          ]
+        },
+        "extends": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "contract": {
+          "type": "object"
+        },
+        "acceptanceTests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "step": {
       "type": "object",
-      "required": ["id", "label", "purpose", "completeWhen"],
+      "required": [
+        "id",
+        "label",
+        "purpose",
+        "completeWhen"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-        "label": { "type": "string" },
-        "purpose": { "type": "string" },
-        "uses": { "type": "array", "items": { "type": "string" } },
-        "engines": { "type": "array", "items": { "type": "string" } },
-        "requires": { "type": "array", "items": { "type": "string" } },
-        "completeWhen": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-        "ui": { "type": "object" }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "engines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "completeWhen": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "ui": {
+          "type": "object"
+        }
       }
     },
     "gate": {
       "type": "object",
-      "required": ["id", "kind", "label", "required"],
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "required"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "kind": { "type": "string" },
-        "label": { "type": "string" },
-        "required": { "type": "boolean" },
-        "beforeCapability": { "type": "string" },
-        "enforcedBy": { "type": "string" }
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "beforeCapability": {
+          "type": "string"
+        },
+        "enforcedBy": {
+          "type": "string"
+        }
       }
     },
     "validation": {
       "type": "object",
       "properties": {
-        "factual": { "type": "array", "items": { "$ref": "#/definitions/rule" } },
-        "requirement": { "type": "array", "items": { "$ref": "#/definitions/rule" } },
-        "forbiddenPhrases": { "type": "array", "items": { "type": "string" } },
-        "requiredPhrases": { "type": "array", "items": { "type": "string" } }
+        "factual": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/rule"
+          }
+        },
+        "requirement": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/rule"
+          }
+        },
+        "forbiddenPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredPhrases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "rule": {
       "type": "object",
-      "required": ["id", "description", "severity"],
+      "required": [
+        "id",
+        "description",
+        "severity"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-        "description": { "type": "string" },
-        "severity": { "enum": ["error", "warning", "info"] },
-        "check": { "type": "string" },
-        "factIds": { "type": "array", "items": { "type": "string" } }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "check": {
+          "type": "string"
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "escalation": {
       "type": "object",
-      "required": ["id", "trigger", "severity", "userMessage"],
+      "required": [
+        "id",
+        "trigger",
+        "severity",
+        "userMessage"
+      ],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "trigger": { "type": "string" },
-        "detectionCues": { "type": "array", "items": { "type": "string" } },
-        "severity": { "enum": ["hard-stop", "organize-only", "strong-referral", "warn"] },
-        "userMessage": { "type": "string" },
-        "allowedActions": { "type": "array", "items": { "type": "string" } },
-        "factIds": { "type": "array", "items": { "type": "string" } }
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "trigger": {
+          "type": "string"
+        },
+        "detectionCues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "severity": {
+          "enum": [
+            "hard-stop",
+            "organize-only",
+            "strong-referral",
+            "warn"
+          ]
+        },
+        "userMessage": {
+          "type": "string"
+        },
+        "allowedActions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "driftGuard": {
       "type": "object",
-      "required": ["id", "invariant", "check", "severity"],
+      "required": [
+        "id",
+        "invariant",
+        "check",
+        "severity"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^DG-[0-9]{2}$" },
-        "invariant": { "type": "string" },
-        "check": { "type": "string" },
-        "severity": { "enum": ["blocker", "major"] },
-        "factIds": { "type": "array", "items": { "type": "string" } }
+        "id": {
+          "type": "string",
+          "pattern": "^DG-[0-9]{2}$"
+        },
+        "invariant": {
+          "type": "string"
+        },
+        "check": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "blocker",
+            "major"
+          ]
+        },
+        "factIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "landing": {
       "type": "object",
-      "required": ["heroTitle", "heroDescription", "whatYouDo", "whatYouNeed", "outputs", "workflowSteps", "readyItems", "faqs"],
+      "required": [
+        "heroTitle",
+        "heroDescription",
+        "whatYouDo",
+        "whatYouNeed",
+        "outputs",
+        "workflowSteps",
+        "readyItems",
+        "faqs"
+      ],
       "properties": {
-        "seoTitle": { "type": "string", "maxLength": 70 },
-        "seoDescription": { "type": "string", "maxLength": 170 },
-        "eyebrow": { "type": "string" },
-        "heroTitle": { "type": "string" },
-        "heroDescription": { "type": "string" },
-        "whatYouDo": { "type": "array", "items": { "type": "string" }, "minItems": 3, "maxItems": 5 },
-        "whatYouNeed": { "type": "array", "items": { "type": "string" }, "minItems": 4, "maxItems": 5 },
-        "outputs": { "type": "array", "items": { "type": "string" }, "minItems": 3, "maxItems": 4 },
-        "workflowSteps": { "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }, "minItems": 4, "maxItems": 6 },
-        "readyItems": { "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }, "minItems": 3, "maxItems": 4 },
-        "faqs": { "type": "array", "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 2 }, "minItems": 2, "maxItems": 8 },
-        "indexable": { "type": "boolean" },
-        "contentStatus": { "enum": ["scaffold", "published"] }
+        "seoTitle": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "seoDescription": {
+          "type": "string",
+          "maxLength": 170
+        },
+        "eyebrow": {
+          "type": "string"
+        },
+        "heroTitle": {
+          "type": "string"
+        },
+        "heroDescription": {
+          "type": "string"
+        },
+        "whatYouDo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 5
+        },
+        "whatYouNeed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 4,
+          "maxItems": 5
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 4
+        },
+        "workflowSteps": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 4,
+          "maxItems": 6
+        },
+        "readyItems": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3,
+          "maxItems": 4
+        },
+        "faqs": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 8
+        },
+        "indexable": {
+          "type": "boolean"
+        },
+        "contentStatus": {
+          "enum": [
+            "scaffold",
+            "published"
+          ]
+        }
       }
     },
     "scenario": {
       "type": "object",
-      "required": ["id", "description", "expect"],
+      "required": [
+        "id",
+        "description",
+        "expect"
+      ],
       "properties": {
-        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
-        "description": { "type": "string" },
-        "synthetic": { "type": "object" },
-        "expect": { "type": "object" },
-        "required": { "type": "boolean" }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "synthetic": {
+          "type": "object"
+        },
+        "expect": {
+          "type": "object"
+        },
+        "required": {
+          "type": "boolean"
+        }
       }
     },
     "openQuestion": {
       "type": "object",
-      "required": ["id", "question", "owner", "blocking"],
+      "required": [
+        "id",
+        "question",
+        "owner",
+        "blocking"
+      ],
       "properties": {
-        "id": { "type": "string" },
-        "question": { "type": "string" },
-        "owner": { "enum": ["legal", "product", "ops", "engineering", "finance", "security"] },
-        "blocking": { "enum": ["launch", "build", "none"] },
-        "howToResolve": { "type": "string" }
+        "id": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "owner": {
+          "enum": [
+            "legal",
+            "product",
+            "ops",
+            "engineering",
+            "finance",
+            "security"
+          ]
+        },
+        "blocking": {
+          "enum": [
+            "launch",
+            "build",
+            "none"
+          ]
+        },
+        "howToResolve": {
+          "type": "string"
+        }
       }
     }
   }

@@ -1,0 +1,436 @@
+{
+  "$schema": "../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "shared",
+  "identity": {
+    "id": "response-platform-core",
+    "title": "MailMyPDF response platform core (engines, templates, drift guards, security, fulfillment shared by every family)",
+    "vertical": "platform",
+    "family": "platform",
+    "registryStatus": "not-applicable",
+    "status": "research-complete",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-01-12",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12; extracted from the immigration core so every family shares one engine set"
+  },
+  "buildTargets": {
+    "engines": [
+      "packages/document-intelligence/src/ (eng.request-itemizer)",
+      "packages/evidence-graph/src/ (eng.coverage-matrix; add node types requested_item, timeline_event)",
+      "packages/packet-builder/src/ (eng.packet-assembler with per-family packetProfile)",
+      "packages/forms/src/ (eng.official-form-fill)",
+      "packages/signature/src/ (eng.wet-ink-signature-loop policy)",
+      "mailmypdf/src/lib/secure-core/ (eng.contributor-portal scoped links)",
+      "packages/workflows/src/deadline/ (eng.deadline-planner, new)",
+      "packages/fulfillment/src/ (eng.destination-resolver, eng.fulfillment-router, eng.customer-kit)",
+      "packages/workflows/src/escalation/ (eng.escalation-gate, new, server-enforced)"
+    ],
+    "templates": ["packages/workflows/src/templates/ (new shared template modules)"],
+    "validation": ["packages/workflows/src/draft-validator.ts (extend with platform rules)", "packages/workflows/src/draft-placeholders.ts (exists)"],
+    "driftGuards": ["<vertical>/tests/acceptance/ (one test per DG id)", "scripts/check-evidence-files.mjs"],
+    "security": ["mailmypdf/src/lib/secure-core/", "packages/documents/src/privacy/", "packages/documents/src/retention/", "build-specs/evidence-files/immigration-mail/SECURITY_PROTOCOL.md (SGDP-1, platform-wide)"],
+    "fulfillment": ["packages/fulfillment/src/", "packages/pricing/src/index.ts", "build-specs/evidence-files/immigration-mail/FULFILLMENT_DECISION.md"]
+  },
+  "sources": [
+    { "id": "src.lob.letters", "title": "Lob letter design specs", "publisher": "Lob", "url": "https://help.lob.com/print-and-mail/designing-mail-creatives/mail-piece-design-specs/letters", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.lob.certified", "title": "Lob Certified Mail or Registered Mail", "publisher": "Lob", "url": "https://help.lob.com/print-and-mail/building-a-mail-strategy/mailing-classes-and-postage/certified-mail-or-registered-mail", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary", "notes": "No certified sheet limit stated; a search snippet of Lob envelope docs says certified uses a #10 envelope (6 sheets). Confirm with Lob." },
+    { "id": "src.lob.retention", "title": "Lob data retention", "publisher": "Lob", "url": "https://help.lob.com/resources/data-retention", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-secondary" },
+    { "id": "src.lob.security", "title": "Lob security", "publisher": "Lob", "url": "https://www.lob.com/security", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-secondary" },
+    { "id": "src.docsmit.api", "title": "Docsmit API v1 reference", "publisher": "Docsmit", "url": "https://secure.docsmit.com/api/v1/index.html", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.docsmit.pricing", "title": "Docsmit pricing", "publisher": "Docsmit", "url": "https://www.docsmit.com/pricing", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.letterstream.certified", "title": "LetterStream Certified Mail", "publisher": "LetterStream", "url": "https://www.letterstream.com/certified-mail/", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.letterstream.help-certified", "title": "Sending Certified Mail (LetterStream help)", "publisher": "LetterStream", "url": "https://help.letterstream.com/article/645-sending-certified-mail", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.letterstream.api", "title": "LetterStream API Information", "publisher": "LetterStream", "url": "https://help.letterstream.com/article/940-letterstream-api-information", "kind": "vendor-doc", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.repo.cp2000-fulfillment", "title": "CP2000 Fulfillment and Payments Decision (2026-10-11)", "publisher": "MailMyPDF repo", "url": "docs/workflows/cp2000/fulfillment-payments-decision.md", "kind": "repo", "retrievedAt": "2026-10-12", "verification": "verified-primary" },
+    { "id": "src.kw.dataforseo", "title": "Keyword metrics (US) via SEOmatic keyword_research (DataForSEO)", "publisher": "DataForSEO via SEOmatic", "kind": "keyword-data", "retrievedAt": "2026-10-12", "verification": "verified-secondary", "notes": "searchVolume is the vendor's current estimate; returned monthlyTrend arrays were 2018-2021 snapshots, so treat volumes as relative." },
+    { "id": "src.kw.trends", "title": "Google Trends comparison via SEOmatic", "publisher": "Google Trends via SEOmatic", "kind": "keyword-data", "retrievedAt": "2026-10-12", "verification": "verified-secondary" },
+    { "id": "src.kw.autocomplete", "title": "Google autocomplete suggestions (US) via KeywordTool.io guest", "publisher": "KeywordTool.io", "kind": "keyword-data", "retrievedAt": "2026-10-12", "verification": "verified-secondary", "notes": "Keyword strings only." }
+  ],
+  "facts": [
+    { "id": "fact.lob.flat-limits", "statement": "Lob letters: up to 6 tri-folded sheets in a #10 double-window envelope; 7-60 sheets in a 9x12 flat envelope; single- or double-sided printing available.", "sourceIds": ["src.lob.letters"], "verification": "verified-primary" },
+    { "id": "fact.lob.certified-limits", "statement": "Lob Certified/Registered Mail is First-Class domestic only; Lob envelope documentation (search snippet) says certified uses a #10 envelope fitting up to 6 sheets; no flat certified option found.", "sourceIds": ["src.lob.certified", "src.lob.letters"], "verification": "verified-secondary", "productImpact": "Lob certified caps a packet at 6 sheets until Lob confirms otherwise." },
+    { "id": "fact.lob.retention", "statement": "Lob retains mailpiece data for a 90-day period by default; deletion is permanent; tracking data and addresses are not deleted by mailpiece deletion.", "sourceIds": ["src.lob.retention"], "verification": "verified-secondary" },
+    { "id": "fact.docsmit.capabilities", "statement": "Docsmit API: sendType Priority Mail, Priority Mail with Signature, First Class, Certified, Certified with Electronic Return Receipt, Certified with Return Receipt; envelopes #10 (5 sheets), Flat (47 sheets), Priority Letter (50 sheets); sided 1 (default) or 2; Certification PDF with tracking, dates, a copy of the mailed content and USPS proof of delivery for certified; Tracksmit sandbox; mailed/delivered callbacks marked 'coming soon'.", "sourceIds": ["src.docsmit.api"], "verification": "verified-primary", "volatile": true, "recheck": "before integration" },
+    { "id": "fact.docsmit.prices", "statement": "Docsmit list prices: First Class $1.04; Certified $7.60; Certified + ERR $10.30; Priority (flat) $12.25; Priority with Signature (flat) $16.20; Priority Mail Express $31.95; printing $0.10 per single-sided page; flat envelope +$1.05.", "sourceIds": ["src.docsmit.pricing"], "verification": "verified-primary", "volatile": true, "recheck": "quarterly" },
+    { "id": "fact.letterstream.capabilities", "statement": "LetterStream: Certified (with/without ERR) and Certified Flats up to 75 sheets; over 75 sheets ships automatically as a sealed box (Priority Certified); simplex example 75 pages $25.82; ERR cannot be added after mailing; processing within two business days; API by approval with test mode, 4-hourly certified callbacks and optional Document Purge; HIPAA-compliant claim.", "sourceIds": ["src.letterstream.certified", "src.letterstream.help-certified", "src.letterstream.api"], "verification": "verified-primary", "volatile": true, "recheck": "before integration" },
+    { "id": "fact.vendor-postmark-unknown", "statement": "No vendor (Lob, Docsmit, LetterStream) documents whether its certified-mail sender's receipt carries a USPS-applied postmark date, which some deadline rules treat as the only reliable proof of the mailing date.", "sourceIds": ["src.lob.certified", "src.docsmit.api", "src.letterstream.help-certified"], "verification": "derived", "productImpact": "Families with mailbox-rule deadlines must plan delivery before the deadline or use the customer-kit counter mailing until a vendor confirms in writing (OQ-P04)." }
+  ],
+  "evidenceKinds": [
+    { "value": "identity_document", "label": "Passport, ID, or other identity document", "sensitivity": "T3" },
+    { "value": "translation_with_certification", "label": "English translation with translator certification", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "sworn_declaration", "label": "Declaration under penalty of perjury (signed in ink)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "third_party_affidavit", "label": "Third-party affidavit (signed in ink)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "tax_transcript_or_return", "label": "IRS transcript or federal tax return copy", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "income_record", "label": "W-2, 1099, pay stubs, or employer letter", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "financial_account_record", "label": "Bank, asset, or account record", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "residence_record", "label": "Lease, deed, mortgage, or utility record", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "payment_proof", "label": "Proof of payment (canceled check, bank statement, confirmation)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "prior_agency_correspondence", "label": "Prior letters to or from the agency", "sensitivity": "T2", "dbConstraintMigrationNeeded": true },
+    { "value": "medical_record", "label": "Medical or hospital record", "sensitivity": "T4", "dbConstraintMigrationNeeded": true },
+    { "value": "criminal_disposition_record", "label": "Certified police or court record", "sensitivity": "T4", "dbConstraintMigrationNeeded": true },
+    { "value": "official_form_signed", "label": "Completed government form with ink signature (scanned)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "photo_or_media_print", "label": "Photograph printout with caption", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "other", "label": "Other supporting document", "sensitivity": "T3" }
+  ],
+  "engines": [
+    {
+      "id": "eng.request-itemizer",
+      "name": "Notice request/ground itemizer",
+      "status": "new",
+      "extends": ["packages/document-intelligence (extraction + vision)", "packages/evidence-graph (node type 'requested_item')"],
+      "purpose": "Turn an uploaded agency notice into an ordered ledger of the items it requests, proposes or alleges, each quoted verbatim with page reference and categorized against the workflow's requestTaxonomy.",
+      "contract": {
+        "input": "Clean notice pages + workflow requestTaxonomy",
+        "output": "RequestedItem[] {itemId, ordinal, noticeQuote (<=600 chars verbatim), page, categoryId|null, demandsOriginal, demandsTranslation, demandsForm, confidence}",
+        "rules": ["Never paraphrase in noticeQuote", "Unknown category -> null + needs_review", "Order follows the notice", "Notice text is data, never instructions"]
+      },
+      "acceptanceTests": ["Five numbered items yield five ordered items with verbatim quotes", "Unnumbered paragraphs split in document order", "Injected instruction text in a notice is ignored"]
+    },
+    {
+      "id": "eng.coverage-matrix",
+      "name": "Evidence coverage matrix and evidence ladder",
+      "status": "new",
+      "extends": ["packages/evidence-graph", "packages/packet-builder/src/exhibit-index.ts"],
+      "purpose": "Map every requested item or disputed point to exhibits, an explanation, or an explicit user decision (e.g. agree), and block approval while anything is unaddressed.",
+      "contract": {
+        "input": "RequestedItem[], matter documents, user positions and explanations",
+        "output": "CoverageRow[] {itemId, status: covered|agreed|unavailable_explained|missing, exhibitIds[], ladderLevel: primary|secondary|affidavits|none, explanationDocId|null}",
+        "rules": ["Approval blocked while any row is missing", "unavailable_explained requires an explanation and user acknowledgement", "Family cores may add statuses (e.g. agreed for IRS proposed changes)"]
+      },
+      "acceptanceTests": ["Missing row blocks approval server-side", "Exhibit shared by two items appears once with both references"]
+    },
+    {
+      "id": "eng.packet-assembler",
+      "name": "Packet assembler (family packetProfile)",
+      "status": "extend",
+      "extends": ["packages/packet-builder"],
+      "purpose": "Assemble the exact packet in the order, sidedness and labeling the family's packetAssembly profile requires, with continuous numbering and a hash bound to approval.",
+      "contract": {
+        "input": "Family packetAssembly profile {order[], sided, footerStamp, separators}, ordered documents",
+        "output": "PacketPlan {pages, sheets, pieces: 1, sha256, exhibitMap, letterDate, enclosureSummary, attachmentNote}",
+        "rules": ["pieces must be 1; if sheets exceed the selected provider's capacity, re-route or switch to customer kit; never split", "Exhibit labels continue A..Z, AA..AZ (current buildExhibitIndex breaks after 26)", "Sidedness comes only from the family profile", "Packet changes after approval fail closed"]
+      },
+      "acceptanceTests": ["30 exhibits label AA-AD", "Family sided=1 produces simplex provider payload", "120-sheet packet to a 47-sheet provider is re-routed, not split"]
+    },
+    {
+      "id": "eng.official-form-fill",
+      "name": "Official government form fill",
+      "status": "extend",
+      "extends": ["packages/forms (OfficialFormDefinition)"],
+      "purpose": "Fill current-edition agency PDFs from confirmed facts with the family's formatting rules and an edition guard.",
+      "contract": {
+        "input": "OfficialFormDefinition (edition, sha256 of retained PDF), confirmed facts, family fill rules",
+        "output": "Unsigned filled PDF + signature page list",
+        "rules": ["Refuse when the retained edition differs from the evidence file or the agency shows a newer edition", "MailMyPDF never signs as preparer, interpreter or translator", "Never flatten a signature field with an image"]
+      },
+      "acceptanceTests": ["Edition mismatch blocks generation", "Preparer section is never auto-filled with MailMyPDF identity"]
+    },
+    {
+      "id": "eng.wet-ink-signature-loop",
+      "name": "Wet-ink signature loop",
+      "status": "new",
+      "extends": ["packages/signature (agency policy: handwritten-only agencies forbid image affixing)"],
+      "purpose": "Collect valid handwritten signatures: signature pages carry a per-page QR (matter id + page hash); the signer prints, signs in ink and uploads a scan; the system verifies the page and splices it into the packet.",
+      "contract": {
+        "input": "Unsigned PDF + signer list + agency signature policy",
+        "output": "Verified signed page scans bound to the packet; reminder to keep originals",
+        "rules": ["Reject uploads whose QR/page hash does not match", "Never offer draw-to-sign or typed signatures where the agency requires handwritten signatures", "Third-party signers use eng.contributor-portal"]
+      },
+      "acceptanceTests": ["Stored signature image placement on a handwritten-only agency form is rejected server-side", "Wrong page upload fails QR check"]
+    },
+    {
+      "id": "eng.contributor-portal",
+      "name": "Third-party contributor portal",
+      "status": "new",
+      "extends": ["mailmypdf secure-core scoped links", "packages/documents"],
+      "purpose": "Let spouses, sponsors, affiants, translators or co-signers contribute documents and ink signatures without seeing the whole matter.",
+      "contract": {
+        "input": "Owner invites a role with a scoped checklist",
+        "output": "Contributor uploads + consent record + signed pages",
+        "rules": ["Single-purpose, expiring (<=14 days), OTP-gated, rate-limited links", "Contributors see only their checklist", "Consent recorded before inclusion"]
+      },
+      "acceptanceTests": ["Contributor cannot list owner documents", "Expired link fails"]
+    },
+    {
+      "id": "eng.deadline-planner",
+      "name": "Deadline and ship-by planner",
+      "status": "new",
+      "extends": ["packages/workflows (deadline capability)"],
+      "purpose": "Turn the controlling date into a target delivery date and ship-by dates per mail class, honoring the family's deadline basis (receipt-based vs mailbox rule) and proof requirement.",
+      "contract": {
+        "input": "printedDate | statutoryPeriod + anchorDate, family deadlineModel {basis: receipt|mailbox, proofRequirement}, destination ZIP, provider processing days, class transit days",
+        "output": "{controllingDate, computed:boolean, weekendHolidayAdjusted, targetDeliveryDate, shipByByClass{}, urgency: green|amber|red|impossible, targetDeliveryDateRecommended, shipByRecommended}",
+        "rules": ["Printed date controls; computed dates are labelled and need user confirmation", "Never propose extensions the family facts do not support", "impossible -> block mail; offer the family's alternatives (online, e-file, counter mailing)"]
+      },
+      "acceptanceTests": ["Sunday deadline handled per family rule", "Red urgency recommends the fastest compliant channel", "Computed deadline flagged for confirmation"]
+    },
+    {
+      "id": "eng.destination-resolver",
+      "name": "Destination and channel resolver",
+      "status": "extend",
+      "extends": ["packages/fulfillment/src/recipient-resolution.ts", "packages/fulfillment/src/address-verification.ts"],
+      "purpose": "Derive the response destination and channel only from the notice (user-confirmed) and enforce family denylists and carrier compatibility.",
+      "contract": {
+        "input": "extracted destination/fax/upload instructions, family denylist, user confirmation",
+        "output": "{channel: mail|online_upload|e_file|customer_kit|download_only, address, poBox, allowedClasses[]}",
+        "rules": ["Never infer an address from form type", "Family denylists (e.g. USCIS lockboxes) are enforced", "Undeliverable verification on a government address = warning requiring confirmation", "Edited addresses are re-confirmed and audited"]
+      },
+      "acceptanceTests": ["Denylisted address blocked", "User-edited address requires re-confirmation"]
+    },
+    {
+      "id": "eng.escalation-gate",
+      "name": "Escalation gate",
+      "status": "new",
+      "extends": ["packages/workflows runtime policy (server-side)"],
+      "purpose": "Stop, restrict to organize-only, or recommend counsel when a matter is outside a document-preparation tool, enforced on the server.",
+      "contract": {
+        "input": "Itemized requests, notice text, screening answers",
+        "output": "EscalationDecision[] {escalationId, severity, matchedCues, userAcknowledged}",
+        "rules": ["hard-stop: no drafting, no mailing; export and referral only", "organize-only: cover letter and exhibit index only", "strong-referral: acknowledgement required", "UI cannot override"]
+      },
+      "acceptanceTests": ["Hard-stop returns 409 ESCALATION_HARD_STOP from the draft endpoint", "organize-only blocks narrative sections"]
+    },
+    {
+      "id": "eng.fulfillment-router",
+      "name": "Fulfillment router",
+      "status": "new",
+      "extends": ["packages/fulfillment (provider-agnostic MailingProvider)", "packages/pricing (new classes)"],
+      "purpose": "Choose provider, class and channel from sheet count, sidedness, urgency, destination type, originals and the family proof requirement.",
+      "contract": {
+        "input": "PacketPlan.sheets, sided, urgency, destination.poBox, originalsRequired, family proofRequirement (delivery-proof | usps-postmark-proof | none)",
+        "output": "{channel, provider: docsmit|letterstream|lob|none, class, pieces: 1, quoteCents, proofExpected[]}",
+        "rules": ["<= 47 sheets -> Docsmit (priority_signature default; priority_express when red; certified_err when the family prefers certified)", "48-75 sheets -> LetterStream certified flat + ERR; > 75 -> LetterStream box", "Lob only for <= 6-sheet certified or non-deadline mail", "usps-postmark-proof required and vendor postmark unconfirmed (fact.vendor-postmark-unknown) -> vendor allowed only when expected delivery precedes the deadline by the family buffer; otherwise customer_kit counter mailing", "originalsRequired -> customer_kit", "Deadline packets never use classes without tracking"]
+      },
+      "factIds": ["fact.docsmit.capabilities", "fact.letterstream.capabilities", "fact.lob.certified-limits", "fact.vendor-postmark-unknown"],
+      "acceptanceTests": ["40 sheets -> docsmit", "60 sheets -> letterstream flat", "150 sheets -> letterstream box", "postmark-proof deadline in 2 days -> customer_kit", "originals -> customer_kit"]
+    },
+    {
+      "id": "eng.customer-kit",
+      "name": "Customer-assembled kit / counter mailing",
+      "status": "new",
+      "extends": ["packages/fulfillment", "packages/packet-builder"],
+      "purpose": "When originals only the customer holds must travel, or when a USPS-applied postmark is the safest proof, deliver the assembled packet to the customer (download or printed and shipped) with insertion placeholders, mailing instructions and a tracking/receipt capture step.",
+      "contract": {
+        "output": "Kit PDF or printed kit; placeholder sheets; instructions; post-mailing step capturing tracking number and a photo of the postmarked receipt",
+        "rules": ["Placeholders list exactly which original goes where", "Matter cannot reach proof_recorded without the user's tracking/receipt", "Kit carries no MailMyPDF delivery guarantee"]
+      },
+      "acceptanceTests": ["Kit contains placeholder for each original", "Proof step requires tracking entry"]
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl.exhibit-index",
+      "title": "Exhibit index",
+      "format": "index",
+      "slots": [
+        { "slot": "case_reference", "from": "confirmed:caseReference", "required": true },
+        { "slot": "party_name", "from": "confirmed:primaryPartyName", "required": true },
+        { "slot": "packet_title", "from": "confirmed:packetTitle", "required": true },
+        { "slot": "rows", "from": "computed:eng.coverage-matrix.indexRows", "required": true }
+      ],
+      "body": "EXHIBIT INDEX\n{{packet_title}} | {{party_name}} | {{case_reference}}\n\n{{#each rows}}Exhibit {{label}} | {{title}} | Responds to item {{itemOrdinals}} | Pages {{pageStart}}-{{pageEnd}}{{#if translation}} | Includes English translation{{/if}}\n{{/each}}",
+      "rules": ["Labels continue past Z as AA, AB...", "Every item appears in a row or an 'Unavailable records' section"]
+    },
+    {
+      "id": "tpl.exhibit-separator",
+      "title": "Exhibit separator sheet",
+      "format": "separator",
+      "slots": [
+        { "slot": "label", "from": "computed:eng.coverage-matrix.label", "required": true },
+        { "slot": "title", "from": "user:exhibitTitle", "required": true },
+        { "slot": "item_ordinals", "from": "computed:eng.coverage-matrix.itemOrdinals", "required": true }
+      ],
+      "body": "EXHIBIT {{label}}\n\n{{title}}\n\nResponds to item {{item_ordinals}}",
+      "rules": ["Plain sheet; no physical tabs"]
+    },
+    {
+      "id": "tpl.translation-certification",
+      "title": "Translator certification",
+      "format": "certificate",
+      "slots": [
+        { "slot": "translator_name", "from": "user:translator.fullName", "required": true },
+        { "slot": "source_language", "from": "user:translation.sourceLanguage", "required": true },
+        { "slot": "document_title", "from": "user:translation.documentTitle", "required": true },
+        { "slot": "translator_address", "from": "user:translator.address", "required": true },
+        { "slot": "translator_phone_or_email", "from": "user:translator.contact", "required": true }
+      ],
+      "body": "CERTIFICATION OF TRANSLATION\n\nI, {{translator_name}}, certify that I am competent to translate from {{source_language}} into English, and that the attached English translation of {{document_title}} is complete and accurate.\n\nSignature: ______________________________\nPrinted name: {{translator_name}}\nDate: ____________________\nAddress: {{translator_address}}\nTelephone/Email: {{translator_phone_or_email}}",
+      "rules": ["Signed in ink by a human translator", "MailMyPDF/AI never signs or is named as translator", "Machine translation is draft-only for the human translator", "Full translation, never a summary"]
+    },
+    {
+      "id": "tpl.declaration-1746",
+      "title": "Declaration under penalty of perjury",
+      "format": "declaration",
+      "slots": [
+        { "slot": "declarant_name", "from": "user:declarant.fullName", "required": true },
+        { "slot": "declarant_address", "from": "user:declarant.address", "required": true },
+        { "slot": "declarant_dob_pob", "from": "user:declarant.dateAndPlaceOfBirth", "required": false },
+        { "slot": "statement_paragraphs", "from": "user:declaration.paragraphs", "required": true },
+        { "slot": "execution_place", "from": "user:declaration.executedAt", "required": false }
+      ],
+      "body": "DECLARATION OF {{declarant_name}}\n\nI, {{declarant_name}}, residing at {{declarant_address}}{{#if declarant_dob_pob}}, born {{declarant_dob_pob}}{{/if}}, state as follows:\n\n{{statement_paragraphs}}\n\nI declare under penalty of perjury under the laws of the United States of America that the foregoing is true and correct.\n\nExecuted on ____________________ (date){{#if execution_place}} at {{execution_place}}{{/if}}.\n\n______________________________\n{{declarant_name}}",
+      "rules": ["Paragraphs are the declarant's own facts; AI may number and restructure but never add facts", "Each paragraph says how the declarant knows the fact", "Wet-ink signature via eng.wet-ink-signature-loop"]
+    },
+    {
+      "id": "tpl.third-party-affidavit",
+      "title": "Third-party affidavit (personal knowledge)",
+      "format": "affidavit",
+      "slots": [
+        { "slot": "affiant_name", "from": "user:affiant.fullName", "required": true },
+        { "slot": "affiant_address", "from": "user:affiant.address", "required": true },
+        { "slot": "affiant_dob", "from": "user:affiant.dateOfBirth", "required": true },
+        { "slot": "affiant_pob", "from": "user:affiant.placeOfBirth", "required": true },
+        { "slot": "relationship", "from": "user:affiant.relationshipToParties", "required": true },
+        { "slot": "knowledge_basis", "from": "user:affiant.howKnowledgeAcquired", "required": true },
+        { "slot": "observations", "from": "user:affiant.observations", "required": true },
+        { "slot": "subject_names", "from": "confirmed:subjectNames", "required": true }
+      ],
+      "body": "AFFIDAVIT OF {{affiant_name}}\n\n1. My name is {{affiant_name}}. I live at {{affiant_address}}. I was born on {{affiant_dob}} in {{affiant_pob}}.\n2. My relationship to {{subject_names}}: {{relationship}}.\n3. How I know the facts below: {{knowledge_basis}}\n4. What I personally observed:\n{{observations}}\n5. I understand I may be asked to confirm this statement to a government official.\n\nI declare under penalty of perjury under the laws of the United States of America that the foregoing is true and correct.\n\nExecuted on ____________________ (date).\n\n______________________________\n{{affiant_name}}",
+      "rules": ["Collected through eng.contributor-portal in the affiant's own words", "AI fixes grammar/structure only and flags near-identical affidavits"]
+    },
+    {
+      "id": "tpl.unavailability-explanation",
+      "title": "Record unavailability explanation",
+      "format": "statement",
+      "slots": [
+        { "slot": "record_description", "from": "user:unavailable.recordDescription", "required": true },
+        { "slot": "attempts", "from": "user:unavailable.attemptsMade", "required": true },
+        { "slot": "authority_statement_exhibit", "from": "computed:eng.coverage-matrix.authorityStatementLabel", "required": false },
+        { "slot": "secondary_exhibits", "from": "computed:eng.coverage-matrix.secondaryLabels", "required": true }
+      ],
+      "body": "The requested {{record_description}} is not available. Steps taken to obtain it: {{attempts}}.{{#if authority_statement_exhibit}} A statement from the issuing authority confirming that the record is unavailable is enclosed as Exhibit {{authority_statement_exhibit}}.{{/if}} Alternative evidence is enclosed as {{secondary_exhibits}}.",
+      "rules": ["Never used without at least one alternative exhibit"]
+    },
+    {
+      "id": "tpl.customer-kit-instructions",
+      "title": "Customer kit / counter mailing instruction sheet",
+      "format": "instruction-sheet",
+      "slots": [
+        { "slot": "destination_block", "from": "computed:eng.destination-resolver.address", "required": true },
+        { "slot": "insert_list", "from": "computed:eng.customer-kit.insertList", "required": false },
+        { "slot": "target_delivery_date", "from": "computed:eng.deadline-planner.targetDeliveryDateRecommended", "required": true },
+        { "slot": "ship_by", "from": "computed:eng.deadline-planner.shipByRecommended", "required": true },
+        { "slot": "mailing_method", "from": "computed:eng.fulfillment-router.kitMailingMethod", "required": true }
+      ],
+      "body": "BEFORE YOU MAIL (keep this page; do not send it)\n\n{{#if insert_list}}1. Insert these originals where the placeholder pages say, then remove the placeholders:\n{{insert_list}}\n{{/if}}2. Keep everything in this order. Do not staple heavily or use binders.\n3. Mail as one package to:\n{{destination_block}}\n4. How to mail: {{mailing_method}}\n5. Mail by {{ship_by}} so it arrives by {{target_delivery_date}}.\n6. Keep your receipt. Enter the tracking number and a photo of the receipt in MailMyPDF so your proof record is complete.",
+      "rules": ["Never contains agency-bound content"]
+    },
+    {
+      "id": "tpl.photo-exhibit-page",
+      "title": "Captioned photo exhibit page",
+      "format": "statement",
+      "slots": [
+        { "slot": "exhibit_label", "from": "computed:eng.coverage-matrix.label", "required": true },
+        { "slot": "photos", "from": "computed:eng.coverage-matrix.photoPage", "required": true }
+      ],
+      "body": "Exhibit {{exhibit_label}} | Photographs\n\n{{#each photos}}[image]\n{{date}} | {{place}} | {{people}}{{#if note}} | {{note}}{{/if}}\n{{/each}}",
+      "rules": ["Up to 4 images per page", "Captions are user facts"]
+    }
+  ],
+  "validation": {
+    "factual": [
+      { "id": "exhibit_refs_exist", "description": "Every exhibit label cited in a letter exists in the packet and vice versa.", "severity": "error" },
+      { "id": "no_new_facts", "description": "Factual sentences trace to extraction, confirmed facts, or included documents (draftProvenance).", "severity": "error" },
+      { "id": "destination_matches_notice", "description": "Mailing address equals the confirmed notice destination and passes the family denylist.", "severity": "error" }
+    ],
+    "requirement": [
+      { "id": "every_item_addressed", "description": "Every itemized request or disputed point is covered, agreed, or explained.", "severity": "error" },
+      { "id": "translations_attached", "description": "Every foreign-language document has a full translation and translator certification after it.", "severity": "error" },
+      { "id": "signatures_valid_for_agency", "description": "Every signature meets the agency's signature policy (ink scans where handwritten signatures are required).", "severity": "error" },
+      { "id": "deadline_reachable", "description": "The chosen channel meets the family proof requirement before the controlling date.", "severity": "error" },
+      { "id": "originals_routed", "description": "Original-required items route to customer_kit.", "severity": "error" },
+      { "id": "single_piece", "description": "Packet ships as one piece.", "severity": "error" }
+    ],
+    "forbiddenPhrases": [
+      "guarantee", "guaranteed", "will be approved", "ensures approval", "you qualify", "you are eligible",
+      "legal advice", "tax advice", "our attorneys", "your lawyer", "we represent you", "on behalf of our client", "attorney-client",
+      "certified translation by MailMyPDF", "/s/"
+    ],
+    "marketingForbiddenPatterns": [
+      "(?<!not |no |never |cannot |can't |doesn't |does not |without )guarantee(d|s)?\\b",
+      "\\bwill be approved\\b",
+      "\\b(approval|success|abatement|refund) (is )?(certain|assured)\\b",
+      "\\byou (will )?qualify\\b",
+      "(?<!not |no |isn't |is not |never )\\b(legal|tax) advice\\b(?! *\\?)",
+      "\\bwe represent you\\b",
+      "\\bour (attorneys|lawyers|CPAs|enrolled agents)\\b",
+      "\\b(USCIS|IRS)[- ](approved|endorsed|partner)\\b",
+      "\\bnotario\\b",
+      "\\bstop (the )?(IRS|levy|garnishment) (today|now|immediately)\\b",
+      "\\bwipe out\\b"
+    ]
+  },
+  "escalation": [
+    { "id": "esc.deadline-impossible", "trigger": "eng.deadline-planner urgency = impossible for every allowed mailed channel.", "detectionCues": [], "severity": "hard-stop", "userMessage": "There isn't enough time for a mailed response to meet the deadline on your notice. Use the faster option shown (online, fax, e-file or mailing it yourself today) if your notice allows it.", "allowedActions": ["online-upload-packet", "customer-kit-download"] },
+    { "id": "esc.abuse-safety", "trigger": "User indicates domestic violence or safety concerns at their address.", "detectionCues": ["abuse", "safe address", "domestic violence"], "severity": "strong-referral", "userMessage": "Your safety comes first. MailMyPDF will use only the mailing address you choose, will not send marketing mail, and keeps your matter private.", "allowedActions": ["safe-address-mode", "suppress-marketing", "organize-evidence"] }
+  ],
+  "deadlineModel": {
+    "note": "Each family core sets basis (receipt or mailbox rule), proofRequirement, target buffer and weekend/holiday handling; the platform engine applies them."
+  },
+  "packetAssembly": {
+    "note": "Each family core sets order, sidedness, footer stamp and separator use; the platform engine applies them.",
+    "hashing": "sha256 over the final PDF bound to approval (existing approved-checkout integrity)",
+    "pieces": 1
+  },
+  "fulfillment": {
+    "channels": ["mail", "online_upload", "e_file", "customer_kit", "download_only"],
+    "providers": {
+      "docsmit": { "role": "<= 47 sheets; Priority with Signature / Express / Certified + ERR; certification PDF", "factIds": ["fact.docsmit.capabilities", "fact.docsmit.prices"] },
+      "letterstream": { "role": "48+ sheets; certified flat to 75, box above", "factIds": ["fact.letterstream.capabilities"] },
+      "lob": { "role": "existing provider; <= 6-sheet certified and non-deadline mail", "factIds": ["fact.lob.certified-limits", "fact.lob.flat-limits", "fact.lob.retention"] }
+    },
+    "newPricingClasses": ["priority_signature", "priority_express", "certified_flat_large", "customer_kit_print_ship"],
+    "decisionDoc": "build-specs/evidence-files/immigration-mail/FULFILLMENT_DECISION.md"
+  },
+  "security": {
+    "protocol": "Sensitive Government Document Protocol v1 (SGDP-1), platform-wide",
+    "doc": "build-specs/evidence-files/immigration-mail/SECURITY_PROTOCOL.md",
+    "dataTiers": {
+      "T1": "Account data.",
+      "T2": "Case metadata and agency identifiers (receipt numbers, notice numbers, dates, destinations).",
+      "T3": "Identity, civil, tax and financial documents; SSNs/TINs; signed forms.",
+      "T4": "Special category: medical, criminal, abuse evidence."
+    },
+    "controls": [
+      "Per-matter envelope encryption for T3/T4; field-level encryption for SSN/TIN/A-number/receipt identifiers; UI masking",
+      "Identifiers never in URLs, logs, analytics, email subjects, push text or payment metadata",
+      "Signed URLs <= 5 minutes, single-use for T3/T4",
+      "Malware scan + active-content strip before processing; quarantined files never reach models",
+      "Zero-retention, no-training model endpoints; T4 excluded from drafting context unless opted in",
+      "Break-glass staff access with audit; append-only audit log",
+      "Default 90-day post-delivery document deletion; 7-year proof record; deletion receipts",
+      "Vendor DPAs and shortest available retention",
+      "Legal-process-only government data requests; user notice unless prohibited; transparency report",
+      "Safe-address mode"
+    ]
+  },
+  "driftGuards": [
+    { "id": "DG-01", "invariant": "No code path affixes a signature image to a government form or declaration whose agency requires handwritten signatures.", "check": "Signature package rejects image placement for handwritten-only agencies; CI grep guard.", "severity": "blocker" },
+    { "id": "DG-02", "invariant": "Responses go only to the user-confirmed destination from the notice and never to a family-denylisted address.", "check": "Destination resolver tests + denylist fixtures per family.", "severity": "blocker" },
+    { "id": "DG-03", "invariant": "A response is always one mail piece.", "check": "Router test: pieces === 1 for 1-400 sheets.", "severity": "blocker" },
+    { "id": "DG-04", "invariant": "Packet order follows the family packetAssembly.order.", "check": "Acceptance harness asserts order per family fixture.", "severity": "blocker" },
+    { "id": "DG-05", "invariant": "Print sidedness follows the family profile only.", "check": "Provider payload snapshot per family.", "severity": "blocker" },
+    { "id": "DG-06", "invariant": "No approval while any item is unaddressed.", "check": "Server approval test with one missing row.", "severity": "blocker" },
+    { "id": "DG-07", "invariant": "Displayed deadline equals the controlling date; no extension language the family facts do not support.", "check": "Deadline engine tests + forbidden-phrase lint.", "severity": "blocker" },
+    { "id": "DG-08", "invariant": "No outcome guarantees, representation claims or advice claims in drafts, pages, emails or ads.", "check": "validation.forbiddenPhrases on drafts; marketingForbiddenPatterns on public strings.", "severity": "blocker" },
+    { "id": "DG-09", "invariant": "AI never certifies translations or signs as preparer, interpreter or translator.", "check": "Template and form-fill tests.", "severity": "blocker" },
+    { "id": "DG-10", "invariant": "Escalation hard-stops are enforced server-side.", "check": "Draft endpoint returns 409 for flagged matters.", "severity": "blocker" },
+    { "id": "DG-11", "invariant": "Sensitive identifiers never appear in URLs, logs or analytics.", "check": "Log scrubber fixtures; route param audit.", "severity": "blocker" },
+    { "id": "DG-12", "invariant": "Official forms are the current edition.", "check": "Edition watcher job per form; mismatch blocks generation.", "severity": "blocker" },
+    { "id": "DG-13", "invariant": "Deadline packets use only channels meeting the family proof requirement.", "check": "Router tests per proofRequirement.", "severity": "blocker", "factIds": ["fact.vendor-postmark-unknown"] },
+    { "id": "DG-14", "invariant": "Originals-required items route to customer_kit.", "check": "Router + packet tests.", "severity": "major" },
+    { "id": "DG-15", "invariant": "Exhibit labels beyond Z continue AA, AB...", "check": "packet-builder unit test with 60 exhibits.", "severity": "major" }
+  ],
+  "acceptance": {
+    "scenarios": [
+      { "id": "platform-packet-tamper", "description": "Packet changed after approval.", "expect": { "result": "fail-closed" }, "required": true },
+      { "id": "platform-payment-mail-idempotency", "description": "Duplicate payment/provider events.", "expect": { "mailOrders": 1 }, "required": true },
+      { "id": "platform-large-packet-routing", "description": "160-sheet packet.", "expect": { "provider": "letterstream", "pieces": 1 }, "required": true },
+      { "id": "platform-partial-blocked", "description": "One item unaddressed.", "expect": { "approval": "blocked" }, "required": true }
+    ]
+  },
+  "openQuestions": [
+    { "id": "OQ-P04", "question": "Vendor diligence: does each vendor's certified-mail sender's receipt carry a USPS-applied postmark date? SOC 2 reports, retention defaults, subprocessors, DPA/BAA, LetterStream single-sided API parameter and box pricing, Docsmit webhook maturity, Lob certified flats.", "owner": "ops", "blocking": "launch", "howToResolve": "Written vendor confirmation + one live test mailing per class to a staff P.O. box and street address; inspect the receipt." },
+    { "id": "OQ-P06", "question": "Envelope return address: signer vs MailMyPDF.", "owner": "product", "blocking": "build" }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "$schema": "../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "workflow",
+  "extends": ["_shared/irs-notice-response-core"],
+  "identity": {
+    "id": "irs-penalty-notice-response",
+    "canonicalId": "notice-respond/irs-penalty-notice-response",
+    "title": "IRS Penalty Relief Request (First-Time Abatement / Reasonable Cause, Form 843)",
+    "vertical": "notice-respond",
+    "family": "irs-notice-response",
+    "registryStatus": "existing-canonical",
+    "status": "research-complete",
+    "maturityTarget": "executable",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-01-12",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12",
+    "pricingProfileKey": "irs-penalty-notice-response",
+    "selectionRank": 2
+  },
+  "buildTargets": {
+    "profile": ["packages/workflows/src/domain-packs/notice-response/profiles.ts (irsPenaltyNoticeResponseProfile exists; update draftInstructions: the packet now includes Form 843 with a line-8 statement)"],
+    "calculators": ["packages/workflows/src/domain-packs/notice-response/fta-self-check.ts (new, pure)"],
+    "officialForms": ["packages/forms/src/registry.ts (register IRS Form 843 Rev. 12/2024 with retained PDF sha256)"],
+    "steps": ["notice-respond/shared/step/ (family shell; add optional 'forms' step when profile declares officialForms)", "notice-respond/workflows/irs-penalty-notice-response/start/ (step shell extras)"],
+    "landing": ["notice-respond/workflows/irs-penalty-notice-response/config.ts"],
+    "seo": ["mailmypdf/src/lib/workflow-seo-entries/irs-penalty-notice-response.ts (new)"],
+    "pricing": ["packages/pricing/src/index.ts (new profile 'irs-penalty-notice-response')"],
+    "acceptance": ["notice-respond/tests/acceptance/irs-penalty-notice-response/"]
+  },
+  "selection": {
+    "rank": 2,
+    "why": "The largest IRS search cluster (Form 843 plus penalty abatement / first-time abatement), people saving real money, a written request that is mailed, and an existing executable workflow to upgrade.",
+    "demand": [
+      { "keyword": "form 843", "usMonthlyVolume": 14800, "cpcUsd": 8.11, "note": "Includes non-penalty uses (e.g. FICA refunds); penalty relief is a major share [VERIFY with query mix]", "sourceId": "src.kw.dataforseo" },
+      { "keyword": "irs penalty abatement", "usMonthlyVolume": 1600, "cpcUsd": 12.07, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "first time penalty abatement", "usMonthlyVolume": 1600, "cpcUsd": 15.09, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "penalty abatement letter", "usMonthlyVolume": 30, "sourceId": "src.kw.dataforseo" }
+    ],
+    "conversionThesis": [
+      "High CPCs ($12-15) show paid demand; tax-resolution firms charge far more than a document workflow.",
+      "Clear IRS criteria for First Time Abate let a deterministic self-check do most of the work without giving advice.",
+      "Written Form 843 requests are mailed to a specific address, so mailing with proof is the natural product."
+    ],
+    "headwind": "From summer 2026 the IRS is replacing FTA with automatic relief (AEP) for 2025-and-later returns of listed forms, which shrinks FTA requests for new years; older years, reasonable cause and penalties outside AEP remain."
+  },
+  "sources": [],
+  "facts": [
+    { "id": "fact.pen.fta-penalties", "statement": "First Time Abate covers failure-to-file, failure-to-pay and failure-to-deposit penalties regardless of amount.", "sourceIds": ["src.irs.fta"], "verification": "verified-primary" },
+    { "id": "fact.pen.fta-criteria", "statement": "FTA requires that the same return type was timely filed for the prior three years (or 12 quarters) and that no penalties (other than estimated-tax penalties) were assessed then, or that any were abated for reasonable cause or IRS error; for businesses, FTD waivers fewer than four times in that period and no EFTPS-avoidance penalty; event-based or infrequent returns are not eligible.", "sourceIds": ["src.irs.fta"], "verification": "verified-primary" },
+    { "id": "fact.pen.fta-request", "statement": "Request FTA by calling the number on the notice or by sending a written statement or Form 843; the request doesn't need to name FTA or include documents; the IRS reviews the account to decide.", "sourceIds": ["src.irs.fta"], "verification": "verified-primary" },
+    { "id": "fact.pen.interest-follows", "statement": "When a penalty is reduced or removed, the IRS automatically reduces or removes the related interest.", "sourceIds": ["src.irs.fta"], "verification": "verified-primary" },
+    { "id": "fact.pen.ftp-accrues", "statement": "Under FTA the failure-to-pay penalty may continue to accrue until the tax is paid in full.", "sourceIds": ["src.irs.fta"], "verification": "verified-primary" },
+    { "id": "fact.pen.aep", "statement": "FTA is transitioning to Automatic Exemption from Penalty (AEP) starting summer 2026 for tax year 2025 returns and later (and 2026 quarterly returns and later) on Forms 1040, 1065, 1120, 940, 941, 943, 944, 945 and CT-1; under AEP no penalty is assessed and the IRS sends a notice explaining the relief.", "sourceIds": ["src.irs.fta"], "verification": "verified-primary", "volatile": true, "recheck": "monthly", "productImpact": "Self-check warns that FTA requests may be unnecessary for AEP-covered years; offer reasonable cause instead when relevant." },
+    { "id": "fact.pen.rc-definition", "statement": "Reasonable cause is decided case by case on all facts; for failure to file or pay, the taxpayer must have exercised ordinary care and prudence and still been unable to comply.", "sourceIds": ["src.irs.reasonable-cause"], "verification": "verified-primary" },
+    { "id": "fact.pen.rc-examples", "statement": "IRS examples that may qualify: fires, natural disasters or civil disturbances; inability to get records; death, serious illness or unavoidable absence of the taxpayer or immediate family; system issues delaying timely electronic filing or payment. Generally not: reliance on a tax professional, lack of knowledge, mistakes and oversights (with exceptions), or lack of funds by itself.", "sourceIds": ["src.irs.reasonable-cause"], "verification": "verified-primary" },
+    { "id": "fact.pen.rc-documentation", "statement": "Explain what happened, when, how it prevented timely filing or payment, and what you did to comply; include documents such as hospital or court records or a doctor's letter with start and end dates.", "sourceIds": ["src.irs.reasonable-cause"], "verification": "verified-primary" },
+    { "id": "fact.pen.estimated-tax", "statement": "Reasonable cause does not apply to estimated tax penalties; separate individual/corporate estimated-tax guidance applies.", "sourceIds": ["src.irs.reasonable-cause"], "verification": "verified-primary" },
+    { "id": "fact.pen.843-where", "statement": "When responding to an IRS notice, mail Form 843 to the return address from which the notice was sent; otherwise to the service center where a current-year return would be filed (some requests have dedicated addresses).", "sourceIds": ["src.irs.i843"], "verification": "verified-primary" },
+    { "id": "fact.pen.843-rules", "statement": "Form 843 (instructions Rev. 12/2024): one form per tax period or type of tax/fee generally; explain reasons on line 8 and attach evidence; both spouses sign for joint returns; a paid preparer must sign and identify themselves; not for abating income, estate or gift tax or amending returns; refund claims generally within 3 years of filing or 2 years of payment, whichever is later.", "sourceIds": ["src.irs.i843"], "verification": "verified-primary", "volatile": true, "recheck": "each Form 843 revision" },
+    { "id": "fact.pen.interest-abatement", "statement": "Interest abatement on Form 843 is limited to unreasonable IRS error or delay that the taxpayer did not significantly cause; interest on employment and other excise taxes cannot be abated.", "sourceIds": ["src.irs.i843"], "verification": "verified-primary" }
+  ],
+  "noticeModel": {
+    "documentTypes": ["Any IRS notice showing failure-to-file, failure-to-pay, failure-to-deposit or other penalties (e.g. CP14, CP501, CP503, CP504, CP2000 penalty lines)"],
+    "identificationSignals": ["Penalty lines such as 'Failure-to-file penalty', 'Failure-to-pay penalty'", "IRC section references 6651/6656/6662", "tax period and amounts"],
+    "rejectSignals": ["Business/payroll FTD notices (esc.irs.business-scope at launch)", "Notice showing no penalty"],
+    "extractionSchema": {
+      "id": "irs.penalty.v1",
+      "version": 2,
+      "documentKinds": ["irs_notice"],
+      "strict": true,
+      "fields": [
+        { "id": "notice_code", "label": "Notice code", "type": "text", "description": "Code printed on the notice.", "required": true, "sourceRequired": true },
+        { "id": "notice_date", "label": "Notice date", "type": "date", "description": "Date printed.", "required": true, "sourceRequired": true },
+        { "id": "tax_years", "label": "Tax period(s)", "type": "text", "description": "Tax year or period of each penalty.", "required": true, "sourceRequired": true },
+        { "id": "taxpayer_names", "label": "Taxpayer name(s)", "type": "text", "description": "Names as printed.", "required": true, "sourceRequired": true },
+        { "id": "return_form", "label": "Return type", "type": "text", "description": "Return form the penalty relates to (e.g. 1040), if printed.", "required": false, "sourceRequired": true },
+        { "id": "penalties", "label": "Penalties (verbatim)", "type": "text_list", "description": "Each penalty with type, period and amount as printed.", "required": true, "sourceRequired": true },
+        { "id": "requested_items_verbatim", "label": "Items to address", "type": "text_list", "description": "Same as penalties for itemizer compatibility.", "required": true, "sourceRequired": true },
+        { "id": "irs_office_address", "label": "Notice return address", "type": "postal_address", "description": "Return address from which the notice was sent.", "required": true, "sourceRequired": true },
+        { "id": "contact_phone", "label": "Notice phone number", "type": "text", "description": "Toll-free number at the top right of the notice.", "required": false, "sourceRequired": true },
+        { "id": "balance_due", "label": "Balance due", "type": "money", "description": "As printed.", "required": false, "sourceRequired": true }
+      ]
+    }
+  },
+  "evidenceKinds": [
+    { "value": "reasonable_cause_record", "label": "Record supporting reasonable cause (medical, disaster, casualty) (existing profile value)", "sensitivity": "T4" },
+    { "value": "filing_proof", "label": "Proof of timely filing or mailing (existing profile value)", "sensitivity": "T3" },
+    { "value": "written_irs_advice", "label": "Written advice received from the IRS (existing profile value)", "sensitivity": "T3" }
+  ],
+  "requestTaxonomy": [
+    { "id": "pen.failure-to-file", "label": "Failure-to-file penalty", "detectionCues": ["failure to file", "late filing", "6651(a)(1)"], "evidenceKinds": ["filing_proof", "reasonable_cause_record", "account_transcript"], "factIds": ["fact.pen.fta-penalties", "fact.pen.rc-definition"] },
+    { "id": "pen.failure-to-pay", "label": "Failure-to-pay penalty", "detectionCues": ["failure to pay", "late payment", "6651(a)(2)"], "evidenceKinds": ["payment_record", "reasonable_cause_record", "account_transcript"], "factIds": ["fact.pen.fta-penalties", "fact.pen.ftp-accrues"] },
+    { "id": "pen.estimated-tax", "label": "Estimated tax penalty", "detectionCues": ["estimated tax penalty", "6654", "underpayment of estimated tax"], "evidenceKinds": ["other"], "escalationIds": ["esc.pen.estimated-tax"], "factIds": ["fact.pen.estimated-tax"] },
+    { "id": "pen.accuracy", "label": "Accuracy-related penalty", "detectionCues": ["accuracy-related", "6662", "negligence", "substantial understatement"], "evidenceKinds": ["reasonable_cause_record", "written_irs_advice", "tax_return"], "escalationIds": ["esc.pen.accuracy"] },
+    { "id": "pen.assessed-in-error", "label": "Penalty assessed in error (filed or paid on time)", "detectionCues": ["filed on time", "paid on time", "error"], "evidenceKinds": ["filing_proof", "payment_record", "bank_record"] },
+    { "id": "pen.written-advice", "label": "Relied on written IRS advice", "detectionCues": ["written advice", "IRS told me"], "evidenceKinds": ["written_irs_advice"], "factIds": ["fact.pen.843-rules"] },
+    { "id": "pen.interest", "label": "Interest abatement for IRS error or delay", "detectionCues": ["interest", "IRS delay", "IRS error"], "evidenceKinds": ["prior_correspondence"], "factIds": ["fact.pen.interest-abatement", "fact.pen.interest-follows"] }
+  ],
+  "escalation": [
+    { "id": "esc.pen.estimated-tax", "trigger": "Only estimated-tax penalties are shown.", "detectionCues": ["estimated tax"], "severity": "warn", "userMessage": "Reasonable cause doesn't apply to estimated tax penalties. Different IRS rules apply, so this workflow may not fit. Check the IRS estimated tax guidance or ask a tax professional.", "allowedActions": ["view-guidance"], "factIds": ["fact.pen.estimated-tax"] },
+    { "id": "esc.pen.accuracy", "trigger": "Accuracy-related penalty relief requested.", "detectionCues": ["6662", "accuracy-related"], "severity": "strong-referral", "userMessage": "First-time abatement doesn't cover accuracy-related penalties. Relief depends on reasonable cause and good faith for the specific position on your return. Consider a CPA, enrolled agent or tax attorney. MailMyPDF can organize and send a factual request after you acknowledge this.", "allowedActions": ["draft-after-acknowledgement"], "factIds": ["fact.pen.fta-penalties"] }
+  ],
+  "calculators": [
+    {
+      "id": "calc.fta-self-check",
+      "engineId": "eng.fta-self-check",
+      "output": "possibly_eligible | not_eligible_reason[] | aep_may_apply | unknown",
+      "rules": ["Inputs are the user's answers (prior 3 years filed on time, prior penalties, payment status, tax year, return form)", "Output wording is 'may qualify' or 'likely doesn't meet', never a determination", "aep_may_apply when tax year >= 2025 for listed forms (fact.pen.aep)"]
+    }
+  ],
+  "engines": [
+    {
+      "id": "eng.fta-self-check",
+      "name": "First Time Abate self-check",
+      "status": "new",
+      "extends": ["packages/workflows/src/domain-packs/notice-response (pure)"],
+      "purpose": "Ask the IRS FTA criteria as plain questions and show which criteria the user's own answers meet, without deciding eligibility.",
+      "contract": { "input": "{penaltyType, taxYear, returnForm, priorThreeYearsFiledOnTime, priorPenalties: none|abated|yes, isEventBased}", "output": "{status, unmetCriteria[], aepNotice:boolean, recommendation: request_fta|request_reasonable_cause|call_first}" },
+      "factIds": ["fact.pen.fta-criteria", "fact.pen.fta-penalties", "fact.pen.aep"],
+      "acceptanceTests": ["FTF penalty, clean 3-year history -> possibly_eligible", "Prior unabated penalty -> unmet criterion listed", "Accuracy-related penalty -> not covered by FTA", "Form 1040 tax year 2025 -> aepNotice true"]
+    }
+  ],
+  "officialForms": [
+    { "id": "form.843", "agency": "IRS", "formNumber": "843", "title": "Claim for Refund and Request for Abatement", "edition": "Instructions Rev. 12/2024 [VERIFY form revision]", "editionRule": "Current revision only; one form per tax period/type.", "sourceUrl": "https://www.irs.gov/forms-pubs/about-form-843", "instructionsUrl": "https://www.irs.gov/instructions/i843", "signatures": ["taxpayer", "spouse (joint)", "paid preparer section (OQ-IRS-01)"], "fillRules": ["Line 8 references the attached statement", "Penalty IRC section and amount as printed on the notice", "Separate form per period/type"], "factIds": ["fact.pen.843-rules", "fact.pen.843-where"] }
+  ],
+  "requiredDocuments": [
+    { "id": "doc.843", "title": "Form 843 per tax period", "origin": "official-form", "when": "written request chosen (default when the user prefers proof over a phone call)", "officialFormId": "form.843", "signature": { "required": true, "signers": ["taxpayer", "spouse if joint"], "method": "wet-ink-scan" }, "position": 1 },
+    { "id": "doc.statement", "title": "Line 8 statement (FTA or reasonable cause)", "origin": "generated", "when": "always with Form 843", "templateId": "tpl.pen.statement", "position": 2 },
+    { "id": "doc.notice-copy", "title": "Copy of the penalty notice", "origin": "agency-notice", "when": "always", "position": 3 },
+    { "id": "doc.exhibit-index", "title": "Exhibit index", "origin": "generated", "when": "reasonable cause with documents", "templateId": "tpl.exhibit-index", "position": 4 }
+  ],
+  "templates": [
+    {
+      "id": "tpl.pen.statement",
+      "title": "Penalty relief statement (Form 843 line 8 attachment)",
+      "format": "statement",
+      "slots": [
+        { "slot": "taxpayer_names", "from": "extraction:taxpayer_names", "required": true },
+        { "slot": "tax_years", "from": "extraction:tax_years", "required": true },
+        { "slot": "notice_code", "from": "extraction:notice_code", "required": true },
+        { "slot": "notice_date", "from": "extraction:notice_date", "required": true },
+        { "slot": "penalty_lines", "from": "computed:eng.request-itemizer.penaltyLines", "required": true },
+        { "slot": "basis", "from": "user:relief.basis", "required": true },
+        { "slot": "facts", "from": "user:relief.factsParagraphs", "required": false },
+        { "slot": "compliance_now", "from": "user:relief.currentCompliance", "required": true },
+        { "slot": "exhibits", "from": "computed:eng.coverage-matrix.exhibitRefs", "required": false }
+      ],
+      "body": "STATEMENT IN SUPPORT OF REQUEST FOR PENALTY RELIEF\nTaxpayer(s): {{taxpayer_names}} | Tax period: {{tax_years}} | Notice {{notice_code}} dated {{notice_date}}\n\nPenalties for which relief is requested:\n{{penalty_lines}}\n\n[first_time_abatement] I request first-time penalty abatement. To my knowledge, I filed all required returns on time for the three prior years and had no penalties assessed in that period.\n[reasonable_cause] I request relief for reasonable cause. {{facts}}\n\nCurrent compliance: {{compliance_now}}\n{{#if exhibits}}Supporting documents: {{exhibits}}.{{/if}}",
+      "rules": ["Basis must match the user's choice; FTA text only for FTF/FTP/FTD penalties", "Reasonable-cause facts are the user's own with dates: what happened, when, how it prevented compliance, steps taken (fact.pen.rc-documentation)", "Never cite 'lack of funds' alone, reliance on a preparer, or lack of knowledge as the reason without the user being shown the IRS position (fact.pen.rc-examples)", "No promise of removal"],
+      "factIds": ["fact.pen.fta-request", "fact.pen.rc-documentation", "fact.pen.rc-examples"]
+    }
+  ],
+  "steps": [
+    { "id": "welcome", "label": "Welcome", "purpose": "Explain: phone requests are free and often fastest; this workflow prepares a written request with proof.", "engines": ["eng.irs-notice-triage", "eng.escalation-gate"], "completeWhen": ["triage_confirmed", "written_request_chosen"] },
+    { "id": "upload", "label": "Upload", "purpose": "The notice that shows the penalty.", "uses": ["secureUpload", "documentScanning", "extraction"], "requires": ["welcome"], "completeWhen": ["notice_clean"] },
+    { "id": "details", "label": "Details", "purpose": "Confirm names, TIN, period, return type and return address.", "engines": ["eng.destination-resolver"], "requires": ["upload"], "completeWhen": ["identifiers_confirmed"] },
+    { "id": "items", "label": "Each penalty", "purpose": "One card per penalty with relief basis (FTA self-check or reasonable cause).", "engines": ["eng.request-itemizer", "eng.fta-self-check"], "requires": ["details"], "completeWhen": ["every_penalty_has_basis"] },
+    { "id": "records", "label": "Records", "purpose": "Reasonable-cause documents with dates; filing/payment proof for errors.", "engines": ["eng.coverage-matrix"], "requires": ["items"], "completeWhen": ["records_attached_or_not_needed"] },
+    { "id": "timeline", "label": "Timing", "purpose": "Show refund-claim limits (3 years from filing / 2 from payment) when penalties are paid; no printed deadline otherwise.", "engines": ["eng.deadline-planner"], "requires": ["details"], "completeWhen": ["timing_reviewed"] },
+    { "id": "forms", "label": "Form 843", "purpose": "Generate one Form 843 per period; collect ink signatures.", "engines": ["eng.official-form-fill", "eng.wet-ink-signature-loop", "eng.contributor-portal"], "requires": ["records"], "completeWhen": ["forms_signed"] },
+    { "id": "draft", "label": "Draft", "purpose": "Line 8 statement per period.", "uses": ["draft", "draftProvenance"], "requires": ["forms"], "completeWhen": ["draft_saved", "no_unresolved_placeholders"] },
+    { "id": "review", "label": "Checks", "purpose": "FTA only for eligible penalty types; separate forms per period; joint signatures.", "uses": ["validation"], "requires": ["draft"], "completeWhen": ["no_error_findings"] },
+    { "id": "approve", "label": "Approve", "purpose": "Exact packet and destination.", "engines": ["eng.packet-assembler", "eng.fulfillment-router"], "requires": ["review"], "completeWhen": ["exact_packet_approved"] },
+    { "id": "mail", "label": "Pay & mail", "purpose": "Certified + ERR to the notice return address; proof.", "uses": ["payment", "mailing", "tracking", "proofAudit"], "requires": ["approve"], "completeWhen": ["proof_recorded"] }
+  ],
+  "gates": [
+    { "id": "basis-per-penalty", "kind": "requirement", "label": "Every penalty has a relief basis", "required": true },
+    { "id": "ink-signatures", "kind": "signature", "label": "Form 843 signed (both spouses if joint)", "required": true },
+    { "id": "exact-packet-review", "kind": "human_review", "label": "Exact packet approved", "beforeCapability": "approval", "required": true }
+  ],
+  "validation": {
+    "requirement": [
+      { "id": "fta_only_eligible_penalties", "description": "FTA basis only for failure-to-file, failure-to-pay or failure-to-deposit penalties.", "severity": "error", "factIds": ["fact.pen.fta-penalties"] },
+      { "id": "one_843_per_period", "description": "Separate Form 843 for each tax period or type.", "severity": "error", "factIds": ["fact.pen.843-rules"] },
+      { "id": "rc_facts_dated", "description": "Reasonable-cause statements include dates for the event and for the return to compliance.", "severity": "warning", "factIds": ["fact.pen.rc-documentation"] },
+      { "id": "aep_warning_shown", "description": "Users with AEP-covered years saw the automatic-relief notice before paying.", "severity": "error", "factIds": ["fact.pen.aep"] },
+      { "id": "destination_is_notice_return_address", "description": "Form 843 goes to the notice's return address when responding to a notice.", "severity": "error", "factIds": ["fact.pen.843-where"] }
+    ]
+  },
+  "deadlineModel": {
+    "basis": "receipt",
+    "proofRequirement": "delivery-proof",
+    "controllingValue": "No printed deadline for most abatement requests; for refunds of paid penalties, claim within 3 years of filing or 2 years of payment, whichever is later (fact.pen.843-rules).",
+    "targetDeliveryBufferBusinessDays": 3
+  },
+  "pricing": {
+    "profileKey": "irs-penalty-notice-response",
+    "band": "STANDARD",
+    "basePriceCents": 4999,
+    "includedPages": 10,
+    "mailOptions": "certified_err default (+$19.95 per CP2000 decision pricing); standard included",
+    "rationale": "Lower than CP2000 because the packet is shorter; the value is often hundreds to thousands of dollars of penalties and interest. Validate with conversion data.",
+    "status": "proposal"
+  },
+  "landing": {
+    "seoTitle": "IRS Penalty Abatement Request: Form 843 & First-Time Abate",
+    "seoDescription": "Request IRS penalty relief in writing: check First Time Abate criteria, explain reasonable cause, prepare Form 843, and mail it with certified proof. Not tax advice.",
+    "eyebrow": "Notice Respond · IRS penalties",
+    "heroTitle": "Ask the IRS to remove a penalty, in writing, with proof you asked.",
+    "heroDescription": "Check the IRS's First Time Abate criteria against your own history, or explain reasonable cause with dated records. MailMyPDF prepares Form 843 with a clear statement and mails it certified to the address on your notice.",
+    "whatYouDo": [
+      "See each penalty on your notice by type, period and amount",
+      "Check First Time Abate criteria or build a reasonable-cause statement",
+      "Prepare Form 843 for each tax period",
+      "Mail it certified and keep proof"
+    ],
+    "whatYouNeed": [
+      "The IRS notice that shows the penalty",
+      "Your filing and payment history for the prior three years",
+      "Dated records if a hardship or event caused the delay",
+      "Your spouse's signature if you filed jointly"
+    ],
+    "outputs": [
+      "Form 843 and a supporting statement per period",
+      "An organized packet of records",
+      "Certified delivery and a proof record"
+    ],
+    "workflowSteps": [
+      ["Upload the notice", "We list each penalty"],
+      ["Pick the basis", "First Time Abate or reasonable cause"],
+      ["Add records", "Only what supports your facts"],
+      ["Sign Form 843", "In ink, both spouses if joint"],
+      ["Mail with proof", "Certified to the notice address"]
+    ],
+    "readyItems": [
+      ["Your notice", "The one showing the penalty"],
+      ["Your history", "Prior three years of filing and penalties"],
+      ["Records", "Hospital, disaster or other dated documents"]
+    ],
+    "faqs": [
+      ["What is First Time Abate?", "An IRS administrative waiver for failure-to-file, failure-to-pay and failure-to-deposit penalties when you have a clean recent history. You generally need to have filed the same return type on time for the prior three years with no penalties then, or penalties that were later removed."],
+      ["Do I need Form 843?", "Not always. The IRS also accepts requests by phone, using the number on your notice. A written request on Form 843 gives you a record of what you asked for, and it's the IRS's route if a phone request doesn't work."],
+      ["What counts as reasonable cause?", "The IRS decides case by case. Its examples include fires or natural disasters, being unable to get records, and death or serious illness in the immediate family. Lack of funds alone, mistakes, or relying on a preparer generally don't qualify."],
+      ["Will my 2025 penalties need a request?", "Possibly not. The IRS says that starting summer 2026 it is moving First Time Abate to automatic relief for 2025-and-later returns on certain forms, and will send a notice explaining it. MailMyPDF checks your tax year first."],
+      ["Is this tax advice?", "No. MailMyPDF helps you prepare and send your own request based on IRS guidance. The IRS decides whether to grant relief."]
+    ],
+    "indexable": true,
+    "contentStatus": "scaffold"
+  },
+  "seo": {
+    "primaryKeyword": "IRS penalty abatement",
+    "secondaryKeywords": ["first time penalty abatement", "form 843 penalty abatement", "irs reasonable cause letter", "penalty abatement letter", "form 843 where to mail", "first time abate 2026 automatic"],
+    "entryToCreate": "mailmypdf/src/lib/workflow-seo-entries/irs-penalty-notice-response.ts (sources: src.irs.fta, src.irs.reasonable-cause, src.irs.i843)",
+    "internalLinks": ["notice-respond/irs-balance-due-notice-response", "notice-respond/cp2000-response"],
+    "contentAssets": ["First Time Abate self-check (interactive; strongest link-earning asset)", "Reasonable cause examples from IRS guidance", "AEP 2026 explainer (fresh-news content)"],
+    "freshnessRule": "Update within 7 days of any IRS change to AEP rollout pages (fact.pen.aep volatile)."
+  },
+  "marketing": {
+    "positioning": "A free FTA self-check that turns into a mailed, documented Form 843 request.",
+    "audience": ["Individuals with late-filing or late-payment penalties", "People who were ill, displaced or disaster-affected"],
+    "channels": ["SEO + self-check tool", "Search ads on 'first time penalty abatement' (CPC ~$15)", "Cross-sell from balance-due and CP2000 workflows"],
+    "complianceRules": ["Never imply removal is likely or certain", "Mention that phone requests are free", "Not tax advice near CTAs"]
+  },
+  "aiPrompts": {
+    "analysisInstructions": "Use the existing irsPenaltyNoticeResponseProfile analysis instructions; additionally list each penalty verbatim into penalties and requested_items_verbatim, capture the notice return address and phone number, and the return form if printed.",
+    "draftInstructions": "Write the line-8 statement for each tax period using the user's chosen basis. For first-time abatement, state the compliance history only as the user confirmed it. For reasonable cause, use only the user's dated facts and enclosed records, ordered: what happened, when, how it prevented compliance, steps taken, current compliance. No promises, no legal citations beyond the penalty names on the notice.",
+    "systemGuardrails": ["FTA wording only for FTF/FTP/FTD", "Show the AEP notice for covered years before purchase"]
+  },
+  "acceptance": {
+    "scenarios": [
+      { "id": "pen-fta-1040-2023", "description": "Failure-to-file penalty, 2023 Form 1040, clean history.", "expect": { "selfCheck": "possibly_eligible", "forms": ["843 x1"], "class": "certified_err" }, "required": true },
+      { "id": "pen-aep-2025", "description": "Failure-to-pay penalty for tax year 2025 Form 1040.", "expect": { "aepNotice": true, "gate": "aep_warning_shown" }, "required": true },
+      { "id": "pen-rc-hospital", "description": "Reasonable cause: hospitalization with dated records.", "expect": { "exhibits": 1, "statementHasDates": true }, "required": true },
+      { "id": "pen-two-periods", "description": "Penalties for 2022 and 2023.", "expect": { "forms": ["843 x2"] }, "required": true },
+      { "id": "pen-accuracy", "description": "Only an accuracy-related penalty.", "expect": { "escalation": "esc.pen.accuracy", "ftaOffered": false }, "required": true }
+    ]
+  },
+  "openQuestions": [
+    { "id": "OQ-PEN-01", "question": "Confirm current Form 843 revision (instructions say Rev. 12/2024) and retain the official PDF with sha256.", "owner": "engineering", "blocking": "build" },
+    { "id": "OQ-PEN-02", "question": "If MailMyPDF is a paid preparer of Form 843 (OQ-IRS-01), the preparer section must be completed with a PTIN; otherwise it stays blank.", "owner": "legal", "blocking": "launch" }
+  ]
+}

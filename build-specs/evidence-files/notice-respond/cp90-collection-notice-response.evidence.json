@@ -1,0 +1,248 @@
+{
+  "$schema": "../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "workflow",
+  "extends": ["_shared/irs-notice-response-core"],
+  "identity": {
+    "id": "cp90-collection-notice-response",
+    "canonicalId": "notice-respond/cp90-collection-notice-response",
+    "title": "Final Notice of Intent to Levy: Request a Collection Due Process Hearing (LT11, Letter 1058, CP90; lien Letter 3172)",
+    "vertical": "notice-respond",
+    "family": "irs-notice-response",
+    "registryStatus": "existing-canonical",
+    "status": "research-complete",
+    "maturityTarget": "executable",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-01-12",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12",
+    "pricingProfileKey": "irs-cdp-hearing-request",
+    "selectionRank": 3
+  },
+  "buildTargets": {
+    "registry": ["packages/workflows/src/canonical-workflows.json (adopt catalog id; reviewed label change to 'Request a CDP Hearing (LT11, Letter 1058, CP90)')", "Factory adoption path: Notice Respond family adapter with reviewer-authored noticeProfile (docs/architecture/FACTORY_JOB_ORCHESTRATOR.md)"],
+    "profile": ["packages/workflows/src/domain-packs/notice-response/generated-profile-specs.json (machine-owned profile via factory) or profiles.ts (core)"],
+    "officialForms": ["packages/forms/src/registry.ts (IRS Form 12153, revision [VERIFY])"],
+    "steps": ["notice-respond/shared/step/ (family shell + optional 'forms' step)", "notice-respond/workflows/cp90-collection-notice-response/start/"],
+    "landing": ["notice-respond/workflows/cp90-collection-notice-response/config.ts (exists; replace copy)"],
+    "seo": ["mailmypdf/src/lib/workflow-seo-entries/cp90-collection-notice-response.ts (new)"],
+    "pricing": ["packages/pricing/src/index.ts (new profile 'irs-cdp-hearing-request')"],
+    "acceptance": ["notice-respond/tests/acceptance/cp90-collection-notice-response/"]
+  },
+  "selection": {
+    "rank": 3,
+    "why": "The hearing request is a written, signed, mailed document with a short statutory window, and a timely request suspends the levy. It is high stakes and high CPC, and the core value is MailMyPDF's: on-time delivery with proof.",
+    "demand": [
+      { "keyword": "form 12153", "usMonthlyVolume": 880, "cpcUsd": 7.64, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "lt11", "usMonthlyVolume": 390, "cpcUsd": 14.25, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "cp90", "usMonthlyVolume": 390, "cpcUsd": 7.6, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "irs notice of intent to levy", "usMonthlyVolume": 210, "cpcUsd": 16.76, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "collection due process hearing", "usMonthlyVolume": 140, "cpcUsd": 17.9, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "letter 1058", "usMonthlyVolume": 70, "sourceId": "src.kw.dataforseo" }
+    ],
+    "conversionThesis": [
+      "Highest CPCs in the IRS family ($14-18): tax-resolution firms buy these clicks because the customer is about to be levied.",
+      "Many taxpayers mainly need a payment plan; requesting a CDP hearing with a proposed alternative keeps the levy on hold while Appeals considers it.",
+      "Proof of timely mailing decides whether the taxpayer gets a CDP hearing (with Tax Court review) or only an equivalent hearing."
+    ]
+  },
+  "sources": [],
+  "facts": [
+    { "id": "fact.cdp.what", "statement": "LT11 / Letter 1058 tells the taxpayer the IRS intends to seize property for unpaid taxes and that they may request a Collection Due Process hearing; CP90 states the IRS intends to levy certain assets and that a CDP hearing lets the taxpayer appeal the intent to levy.", "sourceIds": ["src.irs.lt11", "src.irs.cp90"], "verification": "verified-primary" },
+    { "id": "fact.cdp.window", "statement": "A CDP hearing request for a levy notice must be made within the 30-day period that begins the day after the date of the CDP notice (the IRS FAQ phrases it as 30 days from receipt of an LT11 or L-1058; use the notice's printed date as controlling); living abroad does not extend it. Lien notices (Letter 3172) also give 30 days.", "sourceIds": ["src.cfr.6330", "src.irs.cdp-faq"], "verification": "verified-mirror", "productImpact": "Deadline planner uses notice date + 30 days unless the notice prints a different date, and plans for the earlier." },
+    { "id": "fact.cdp.mailbox", "statement": "The section 7502 and 7503 rules apply to the timeliness of a properly sent CDP hearing request.", "sourceIds": ["src.cfr.6330"], "verification": "verified-mirror", "productImpact": "Mailbox-rule deadline: USPS-postmarked certified receipt or delivery-before-deadline (fact.irs.certified-receipt, fact.irs.private-postmark)." },
+    { "id": "fact.cdp.contents", "statement": "The request must be in writing, dated and signed, and give the taxpayer's name, address, TIN, type of tax, tax period(s), a statement requesting an Appeals hearing, and the reasons for disagreement; Form 12153 is encouraged but not required; if a timely request is missing information the IRS will contact the taxpayer to perfect it within a reasonable time.", "sourceIds": ["src.cfr.6330"], "verification": "verified-mirror" },
+    { "id": "fact.cdp.where", "statement": "Send the request to the IRS office and address shown on the CDP notice (or hand deliver if permitted); if no address is shown, call 1-800-829-1040 for it. CP90 also allows submission through the IRS Document Upload Tool with the notice's access code.", "sourceIds": ["src.cfr.6330", "src.irs.cp90"], "verification": "verified-mirror" },
+    { "id": "fact.cdp.alternatives", "statement": "Appeals considers collection alternatives; including Form 433-A and/or 433-B as needed greatly reduces Appeals' decision time. Liability can be disputed only in limited circumstances, such as when there was no prior opportunity.", "sourceIds": ["src.irs.cdp-faq"], "verification": "verified-primary" },
+    { "id": "fact.cdp.suspension", "statement": "Levy actions covered by a timely CDP request are suspended while the hearing and any appeal are pending; the IRS may still levy for other taxes or periods, file liens and accept voluntary payments; collection limitation periods are suspended from receipt of a timely request until the determination is final.", "sourceIds": ["src.cfr.6330"], "verification": "verified-mirror" },
+    { "id": "fact.cdp.equivalent", "statement": "If the 30-day window is missed, an equivalent hearing may be requested within one year beginning the day after the date of the CDP notice; living abroad does not extend it.", "sourceIds": ["src.cfr.6330"], "verification": "verified-mirror" },
+    { "id": "fact.cdp.tax-court", "statement": "After a CDP notice of determination, a Tax Court petition must be filed within 30 days of the determination's mailing; small-case procedure is available when unpaid tax is $50,000 or less for all years combined.", "sourceIds": ["src.taxcourt.start", "src.taxcourt.procedure"], "verification": "verified-primary" },
+    { "id": "fact.cdp.frivolous", "statement": "Appeals does not give a face-to-face conference on liability to a taxpayer who raises only irrelevant or frivolous issues.", "sourceIds": ["src.cfr.6330"], "verification": "verified-mirror" },
+    { "id": "fact.cdp.cp504-distinct", "statement": "CP504 is a notice of intent to levy under IRC 6331(d) (including state refund levies) and the IRS page points to the Collection Appeals Program; it does not itself describe CDP rights.", "sourceIds": ["src.irs.cp504"], "verification": "verified-primary", "productImpact": "CP504 routes to irs-balance-due-notice-response, never here." }
+  ],
+  "noticeModel": {
+    "documentTypes": ["LT11", "Letter 1058", "CP90", "Letter 3172 (lien CDP)"],
+    "identificationSignals": ["'Notice of intent to seize (levy) your property or rights to property'", "'right to a hearing'", "'Collection Due Process'", "notice code LT11/L1058/CP90/3172", "printed respond-by date"],
+    "rejectSignals": ["CP504 (route to balance due)", "Notice of Determination (route to Tax Court guidance)", "Levy already issued: Form 668-W/668-A (esc.irs.levy-in-effect)"],
+    "extractionSchema": {
+      "id": "irs.cdp-notice.v1",
+      "version": 1,
+      "documentKinds": ["irs_notice"],
+      "strict": true,
+      "fields": [
+        { "id": "notice_code", "label": "Notice code", "type": "text", "description": "LT11, Letter 1058, CP90 or Letter 3172 as printed.", "required": true, "sourceRequired": true, "allowedValues": ["LT11", "Letter 1058", "CP90", "Letter 3172", "other"] },
+        { "id": "notice_date", "label": "Notice date", "type": "date", "description": "Date printed on the notice.", "required": true, "sourceRequired": true },
+        { "id": "printed_hearing_deadline", "label": "Hearing request date", "type": "date", "description": "Date by which the notice says to request a hearing, if printed.", "required": false, "sourceRequired": true },
+        { "id": "tax_years", "label": "Tax periods", "type": "text", "description": "Each tax period listed.", "required": true, "sourceRequired": true },
+        { "id": "tax_types", "label": "Tax types / forms", "type": "text_list", "description": "Tax type or form for each period.", "required": true, "sourceRequired": true },
+        { "id": "amounts_due", "label": "Amounts", "type": "text_list", "description": "Amount per period as printed.", "required": true, "sourceRequired": true },
+        { "id": "taxpayer_names", "label": "Taxpayer name(s)", "type": "text", "description": "Names as printed.", "required": true, "sourceRequired": true },
+        { "id": "irs_office_address", "label": "Hearing request address", "type": "postal_address", "description": "Office/address the notice directs requests to.", "required": true, "sourceRequired": true },
+        { "id": "contact_phone", "label": "Notice phone number", "type": "text", "description": "As printed.", "required": false, "sourceRequired": true },
+        { "id": "requested_items_verbatim", "label": "Periods at issue", "type": "text_list", "description": "Each period/amount line verbatim (itemizer input).", "required": true, "sourceRequired": true }
+      ]
+    }
+  },
+  "requestTaxonomy": [
+    { "id": "cdp.installment-agreement", "label": "Propose an installment agreement", "detectionCues": ["payment plan", "installment"], "evidenceKinds": ["collection_financial_statement", "income_record", "bank_record"], "factIds": ["fact.cdp.alternatives"] },
+    { "id": "cdp.offer-in-compromise", "label": "Propose an offer in compromise", "detectionCues": ["offer in compromise", "settle"], "evidenceKinds": ["collection_financial_statement"], "escalationIds": ["esc.cdp.oic"], "factIds": ["fact.cdp.alternatives"] },
+    { "id": "cdp.hardship-cnc", "label": "Financial hardship / currently not collectible", "detectionCues": ["hardship", "can't pay", "not collectible"], "evidenceKinds": ["collection_financial_statement", "hardship_evidence", "income_record"], "factIds": ["fact.cdp.alternatives"] },
+    { "id": "cdp.lien", "label": "Lien withdrawal, discharge or subordination (Letter 3172)", "detectionCues": ["lien", "3172", "withdrawal", "subordination"], "evidenceKinds": ["other"], "escalationIds": ["esc.cdp.lien"] },
+    { "id": "cdp.already-paid", "label": "Balance already paid or resolved", "detectionCues": ["paid", "already"], "evidenceKinds": ["payment_record", "bank_record", "account_transcript"] },
+    { "id": "cdp.liability", "label": "Dispute the underlying liability (only if no prior opportunity)", "detectionCues": ["don't owe", "wrong amount", "never received"], "evidenceKinds": ["tax_return", "account_transcript", "prior_correspondence"], "escalationIds": ["esc.cdp.liability"], "factIds": ["fact.cdp.alternatives"] },
+    { "id": "cdp.innocent-spouse", "label": "Innocent spouse relief", "detectionCues": ["innocent spouse", "ex-spouse", "8857"], "evidenceKinds": ["other"], "escalationIds": ["esc.cdp.innocent-spouse"] },
+    { "id": "cdp.other", "label": "Other reason", "detectionCues": ["other"], "evidenceKinds": ["other"] }
+  ],
+  "escalation": [
+    { "id": "esc.cdp.oic", "trigger": "User wants to propose an offer in compromise.", "detectionCues": ["offer in compromise"], "severity": "strong-referral", "userMessage": "An offer in compromise has its own forms, fees and financial disclosure. You can raise it in your hearing request, but consider professional help to prepare it.", "allowedActions": ["check-box-on-12153", "draft-after-acknowledgement"] },
+    { "id": "esc.cdp.lien", "trigger": "Lien-related relief requested.", "detectionCues": ["lien"], "severity": "warn", "userMessage": "Lien withdrawal, discharge and subordination each have specific requirements. MailMyPDF will include your request on Form 12153 exactly as you state it.", "allowedActions": ["draft"] },
+    { "id": "esc.cdp.liability", "trigger": "User disputes the underlying liability.", "detectionCues": ["don't owe"], "severity": "strong-referral", "userMessage": "You can dispute the amount in a CDP hearing only if you didn't have an earlier chance (for example, you never received a notice of deficiency). This is a legal question, so consider professional help.", "allowedActions": ["draft-after-acknowledgement"], "factIds": ["fact.cdp.alternatives"] },
+    { "id": "esc.cdp.innocent-spouse", "trigger": "Innocent spouse relief.", "detectionCues": ["innocent spouse"], "severity": "strong-referral", "userMessage": "Innocent spouse relief uses Form 8857 and has its own rules. Mention it on your hearing request, and consider professional help.", "allowedActions": ["draft-after-acknowledgement"] },
+    { "id": "esc.cdp.late", "trigger": "More than 30 days after the notice date.", "detectionCues": [], "severity": "warn", "userMessage": "The 30-day CDP window appears to have passed. You may still request an equivalent hearing within one year of the notice date, but it doesn't carry the same levy hold or Tax Court review. MailMyPDF will mark your request as an equivalent hearing.", "allowedActions": ["equivalent-hearing-path"], "factIds": ["fact.cdp.equivalent"] }
+  ],
+  "officialForms": [
+    { "id": "form.12153", "agency": "IRS", "formNumber": "12153", "title": "Request for a Collection Due Process or Equivalent Hearing", "edition": "[VERIFY current revision; about-page fetch returned 404 and PDF fetch timed out]", "editionRule": "Current revision only (DG-12).", "sourceUrl": "https://www.irs.gov/pub/irs-pdf/f12153.pdf", "signatures": ["taxpayer", "spouse if joint liability"], "fillRules": ["Check the notice type and tax periods exactly as on the notice", "Check each collection alternative the user chose", "Reasons section from the user's own statement (tpl.cdp.reasons)", "Never mark equivalent hearing unless the window has passed"], "factIds": ["fact.cdp.contents"] }
+  ],
+  "requiredDocuments": [
+    { "id": "doc.12153", "title": "Signed Form 12153", "origin": "official-form", "when": "always", "officialFormId": "form.12153", "signature": { "required": true, "signers": ["taxpayer", "spouse if joint"], "method": "wet-ink-scan" }, "position": 1, "factIds": ["fact.cdp.contents"] },
+    { "id": "doc.reasons", "title": "Reasons and proposed alternative (attachment)", "origin": "generated", "when": "always", "templateId": "tpl.cdp.reasons", "position": 2 },
+    { "id": "doc.notice-copy", "title": "Copy of the LT11/1058/CP90/3172", "origin": "agency-notice", "when": "always", "position": 3 },
+    { "id": "doc.433", "title": "Form 433-A/433-B collection information statement (user-prepared)", "origin": "user-supplied", "when": "installment, hardship or offer proposed", "position": 4, "factIds": ["fact.cdp.alternatives"] }
+  ],
+  "templates": [
+    {
+      "id": "tpl.cdp.reasons",
+      "title": "CDP hearing request: reasons and proposed alternative",
+      "format": "statement",
+      "slots": [
+        { "slot": "taxpayer_names", "from": "extraction:taxpayer_names", "required": true },
+        { "slot": "notice_code", "from": "extraction:notice_code", "required": true },
+        { "slot": "notice_date", "from": "extraction:notice_date", "required": true },
+        { "slot": "tax_years", "from": "extraction:tax_years", "required": true },
+        { "slot": "alternatives", "from": "user:cdp.selectedAlternatives", "required": true },
+        { "slot": "reasons", "from": "user:cdp.reasonsParagraphs", "required": true },
+        { "slot": "exhibits", "from": "computed:eng.coverage-matrix.exhibitRefs", "required": false }
+      ],
+      "body": "ATTACHMENT TO FORM 12153\nTaxpayer(s): {{taxpayer_names}} | Notice {{notice_code}} dated {{notice_date}} | Tax period(s): {{tax_years}}\n\nI request a Collection Due Process hearing with the IRS Independent Office of Appeals for the tax periods listed.\n\nCollection alternative(s) I want Appeals to consider:\n{{alternatives}}\n\nReasons:\n{{reasons}}\n{{#if exhibits}}\nEnclosed: {{exhibits}}.{{/if}}",
+      "rules": ["Reasons are the user's own facts (fact.cdp.contents)", "Never claim the request stops all collection; the levy hold covers the periods in the notice (fact.cdp.suspension)", "Frivolous positions are blocked (esc.irs.frivolous)", "Equivalent-hearing wording replaces the first sentence when the window has passed (esc.cdp.late)"],
+      "factIds": ["fact.cdp.contents", "fact.cdp.suspension"]
+    }
+  ],
+  "steps": [
+    { "id": "welcome", "label": "Welcome", "purpose": "Triage: LT11/1058/CP90/3172 versus CP504 or a levy already issued.", "engines": ["eng.irs-notice-triage", "eng.escalation-gate"], "completeWhen": ["triage_confirmed"] },
+    { "id": "upload", "label": "Upload", "purpose": "Every page of the notice.", "uses": ["secureUpload", "documentScanning", "extraction"], "requires": ["welcome"], "completeWhen": ["notice_clean"] },
+    { "id": "details", "label": "Details", "purpose": "Names, TIN, periods, tax types, request address.", "engines": ["eng.destination-resolver"], "requires": ["upload"], "completeWhen": ["identifiers_confirmed"] },
+    { "id": "timeline", "label": "Deadline", "purpose": "Day 30 from the notice date; CDP vs equivalent hearing; ship-by and counter-mailing fallback.", "engines": ["eng.deadline-planner"], "requires": ["details"], "completeWhen": ["deadline_confirmed", "hearing_type_set"] },
+    { "id": "items", "label": "What you're asking for", "purpose": "Pick alternatives and issues per period; escalations for OIC, liability, innocent spouse.", "engines": ["eng.request-itemizer"], "requires": ["details"], "completeWhen": ["at_least_one_issue_selected"] },
+    { "id": "records", "label": "Records", "purpose": "433-A/B, payment proof, hardship evidence.", "engines": ["eng.coverage-matrix", "eng.contributor-portal"], "requires": ["items"], "completeWhen": ["records_attached_or_not_needed"] },
+    { "id": "forms", "label": "Form 12153", "purpose": "Fill and ink-sign.", "engines": ["eng.official-form-fill", "eng.wet-ink-signature-loop"], "requires": ["records", "timeline"], "completeWhen": ["form_signed"] },
+    { "id": "draft", "label": "Draft", "purpose": "Reasons attachment.", "uses": ["draft", "draftProvenance"], "requires": ["forms"], "completeWhen": ["draft_saved", "no_unresolved_placeholders"] },
+    { "id": "review", "label": "Checks", "purpose": "Periods match the notice, signed, timely channel.", "uses": ["validation"], "requires": ["draft"], "completeWhen": ["no_error_findings"] },
+    { "id": "approve", "label": "Approve", "purpose": "Exact packet, channel: vendor certified + ERR if delivery precedes the deadline buffer, otherwise counter mailing kit.", "engines": ["eng.packet-assembler", "eng.fulfillment-router"], "requires": ["review"], "completeWhen": ["exact_packet_approved"] },
+    { "id": "mail", "label": "Pay & mail", "purpose": "Send; record certified receipt / tracking; remind to keep the postmarked receipt.", "uses": ["payment", "mailing", "tracking", "proofAudit"], "engines": ["eng.customer-kit"], "requires": ["approve"], "completeWhen": ["proof_recorded"] }
+  ],
+  "gates": [
+    { "id": "not-cp504", "kind": "policy", "label": "Notice carries CDP rights (not CP504)", "required": true, "enforcedBy": "eng.irs-notice-triage" },
+    { "id": "timely-channel", "kind": "requirement", "label": "Channel meets the mailbox-rule proof requirement before day 30", "required": true, "enforcedBy": "eng.fulfillment-router" },
+    { "id": "exact-packet-review", "kind": "human_review", "label": "Exact packet approved", "beforeCapability": "approval", "required": true }
+  ],
+  "validation": {
+    "requirement": [
+      { "id": "periods_match_notice", "description": "Form 12153 lists exactly the tax periods and types in the notice the user selected.", "severity": "error", "factIds": ["fact.cdp.contents"] },
+      { "id": "request_signed_dated", "description": "Form 12153 signed and dated in ink by each liable taxpayer.", "severity": "error", "factIds": ["fact.cdp.contents"] },
+      { "id": "hearing_type_matches_timing", "description": "CDP box only within the window; equivalent hearing box after it.", "severity": "error", "factIds": ["fact.cdp.window", "fact.cdp.equivalent"] },
+      { "id": "no_stop_all_claim", "description": "No statement that the request stops all IRS collection.", "severity": "error", "factIds": ["fact.cdp.suspension"] }
+    ]
+  },
+  "deadlineModel": {
+    "basis": "mailbox",
+    "proofRequirement": "usps-postmark-proof",
+    "controllingValue": "Earlier of the printed hearing-request date and notice date + 30 days (fact.cdp.window)",
+    "targetDeliveryBufferBusinessDays": 5,
+    "fallback": "Counter mailing: USPS Certified Mail at a post office with a postmarked sender's receipt (fact.irs.certified-receipt); or Document Upload Tool for CP90 (fact.cdp.where).",
+    "afterWindow": "Equivalent hearing until notice date + 1 year (fact.cdp.equivalent)."
+  },
+  "pricing": {
+    "profileKey": "irs-cdp-hearing-request",
+    "band": "ADVANCED",
+    "basePriceCents": 6999,
+    "includedPages": 12,
+    "mailOptions": "certified_err included when vendor delivery precedes the buffer; counter-mail kit otherwise (no mailing charge)",
+    "status": "proposal"
+  },
+  "landing": {
+    "seoTitle": "LT11 / Letter 1058 / CP90: Request a CDP Hearing (Form 12153)",
+    "seoDescription": "Got a final notice of intent to levy? Prepare Form 12153 with your proposed payment plan or hardship facts and send it within 30 days with mailing proof.",
+    "eyebrow": "Notice Respond · IRS levy notices",
+    "heroTitle": "Request your Collection Due Process hearing before the 30 days run out.",
+    "heroDescription": "An LT11, Letter 1058 or CP90 gives you 30 days to ask for a hearing with IRS Appeals. MailMyPDF prepares Form 12153 with the collection alternative you want considered, gets it signed, and sends it with proof of timely mailing.",
+    "whatYouDo": [
+      "Confirm your notice gives hearing rights and see your exact deadline",
+      "Choose what you want Appeals to consider (payment plan, hardship and more)",
+      "Prepare and sign Form 12153 with your reasons",
+      "Send it on time with a postmarked or delivered proof record"
+    ],
+    "whatYouNeed": [
+      "Every page of your LT11, Letter 1058 or CP90",
+      "Your income, expenses and assets if proposing a payment plan or hardship",
+      "Proof of any payments you've already made",
+      "Your spouse's signature if the debt is joint"
+    ],
+    "outputs": [
+      "A signed Form 12153 with your reasons attached",
+      "A complete, organized hearing request packet",
+      "Proof of timely mailing or delivery"
+    ],
+    "workflowSteps": [
+      ["Upload your notice", "We confirm it carries hearing rights"],
+      ["See your deadline", "Day 30 and your ship-by date"],
+      ["Choose your request", "Payment plan, hardship, other issues"],
+      ["Sign Form 12153", "In ink, both spouses if joint"],
+      ["Send with proof", "Certified mail or post-office counter kit"]
+    ],
+    "readyItems": [
+      ["Your notice", "LT11, Letter 1058, CP90 or Letter 3172"],
+      ["Finances", "Income, expenses and assets for a payment plan"],
+      ["Payment records", "If you've already paid some or all"]
+    ],
+    "faqs": [
+      ["How long do I have to request a CDP hearing?", "30 days, counted from the day after the date of the notice. If you miss it, you can ask for an equivalent hearing within a year, but that doesn't come with the same levy hold or Tax Court review."],
+      ["Does requesting a hearing stop the levy?", "A timely request suspends levy action for the tax periods in your notice while the hearing is pending. The IRS can still file liens, levy for other periods, and accept payments."],
+      ["Where do I send Form 12153?", "To the IRS office and address shown on your notice. MailMyPDF uses only that address."],
+      ["Is a CP504 the same as an LT11?", "No. A CP504 is an earlier notice of intent to levy and doesn't itself give Collection Due Process rights. MailMyPDF sends CP504 holders to the balance-due workflow."],
+      ["Is this tax advice?", "No. MailMyPDF helps you prepare and send your own request. Offers in compromise, liability disputes and innocent spouse claims usually call for a tax professional."]
+    ],
+    "indexable": true,
+    "contentStatus": "scaffold"
+  },
+  "seo": {
+    "primaryKeyword": "form 12153",
+    "secondaryKeywords": ["lt11", "letter 1058", "cp90", "irs notice of intent to levy", "collection due process hearing", "cdp hearing deadline", "equivalent hearing"],
+    "entryToCreate": "mailmypdf/src/lib/workflow-seo-entries/cp90-collection-notice-response.ts (sources: src.irs.lt11, src.irs.cp90, src.irs.cdp-faq, src.cfr.6330, src.cfr.7502)",
+    "internalLinks": ["notice-respond/irs-balance-due-notice-response", "notice-respond/cp3219a-response", "notice-respond/irs-penalty-notice-response"],
+    "contentAssets": ["CDP deadline calculator (notice date -> day 30, equivalent-hearing date)", "LT11 vs CP504 vs CP90 explainer", "How to mail time-critical IRS documents (7502 explainer)"]
+  },
+  "marketing": {
+    "positioning": "When a levy is 30 days away, MailMyPDF gets the hearing request in on time with proof, for a fraction of resolution-firm fees.",
+    "audience": ["Individuals with LT11/Letter 1058/CP90", "People who need a payment plan but missed earlier notices"],
+    "channels": ["Search ads on 'lt11', 'notice of intent to levy', 'collection due process hearing' (CPC $14-18)", "SEO deadline calculator", "Cross-sell from balance-due workflow when an LT11 arrives"],
+    "complianceRules": ["Never 'stop the levy' claims; say what a timely request does for the listed periods", "Not tax advice near CTAs"]
+  },
+  "aiPrompts": {
+    "analysisInstructions": "Confirm the notice is LT11, Letter 1058, CP90 or Letter 3172 (not CP504 or a levy already issued). Extract the notice date, any printed hearing-request date, every tax period with tax type and amount, the request address and phone number, verbatim. Never compute the 30-day date (the planner does) or judge eligibility for alternatives.",
+    "draftInstructions": "Write the Form 12153 attachment: request sentence (CDP or equivalent per timing), the alternatives the user selected, and the user's reasons as factual paragraphs with exhibit references. Do not claim collection stops entirely, do not argue liability unless the user selected that issue and acknowledged the referral, and never include frivolous positions.",
+    "systemGuardrails": ["Hearing type is set by the deadline planner, not the model", "No legal citations beyond the form and notice names"]
+  },
+  "acceptance": {
+    "scenarios": [
+      { "id": "cdp-lt11-installment", "description": "LT11 dated 12 days ago; user proposes an installment agreement with 433-F.", "expect": { "hearingType": "CDP", "channel": "mail", "class": "certified_err", "forms": ["12153"] }, "required": true },
+      { "id": "cdp-day-27", "description": "Notice dated 27 days ago.", "expect": { "channel": "customer_kit", "mailingMethod": "USPS counter certified mail with postmarked receipt" }, "required": true },
+      { "id": "cdp-day-45", "description": "Notice dated 45 days ago.", "expect": { "escalation": "esc.cdp.late", "hearingType": "equivalent" }, "required": true },
+      { "id": "cdp-cp504-upload", "description": "User uploads a CP504.", "expect": { "route": "irs-balance-due-notice-response" }, "required": true },
+      { "id": "cdp-joint", "description": "Joint liability.", "expect": { "signaturesVerified": 2 }, "required": true }
+    ]
+  },
+  "openQuestions": [
+    { "id": "OQ-CDP-01", "question": "Confirm Form 12153 current revision and retain the official PDF; confirm whether IRS accepts electronic signatures on it (OQ-IRS-04).", "owner": "engineering", "blocking": "build" },
+    { "id": "OQ-CDP-02", "question": "Offer optional Form 433-F assisted fill? It is financial-statement heavy; scope for v2.", "owner": "product", "blocking": "none" }
+  ]
+}

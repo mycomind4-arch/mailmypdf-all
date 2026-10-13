@@ -1,0 +1,228 @@
+{
+  "$schema": "../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "workflow",
+  "extends": ["_shared/irs-notice-response-core"],
+  "identity": {
+    "id": "irs-balance-due-notice-response",
+    "canonicalId": "notice-respond/irs-balance-due-notice-response",
+    "title": "IRS Balance-Due Notice Response (CP14, CP501, CP503, CP504)",
+    "vertical": "notice-respond",
+    "family": "irs-notice-response",
+    "registryStatus": "existing-canonical",
+    "status": "research-complete",
+    "maturityTarget": "executable",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-01-12",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12",
+    "pricingProfileKey": "cp14-response",
+    "selectionRank": 5
+  },
+  "buildTargets": {
+    "profile": ["packages/workflows/src/domain-packs/notice-response/profiles.ts (irsBalanceDueNoticeResponseProfile, cp14NoticeResponseProfile, cp504NoticeResponseProfile exist; keep, add triage + cross-sell)"],
+    "registry": ["Keep notice-respond/cp14-response and notice-respond/cp504-response as notice-specific landing entries that resolve to this family workflow's runtime (no duplicate runtime)"],
+    "steps": ["notice-respond/shared/step/ (family shell)", "notice-respond/workflows/irs-balance-due-notice-response/start/", "notice-respond/workflows/cp14-response/start/", "notice-respond/workflows/cp504-response/start/"],
+    "landing": ["notice-respond/workflows/irs-balance-due-notice-response/config.ts", "notice-respond/workflows/cp14-response/config.ts", "notice-respond/workflows/cp504-response/config.ts"],
+    "seo": ["mailmypdf/src/lib/workflow-seo-entries/ (new entries for cp14-response, cp504-response, irs-balance-due-notice-response)"],
+    "pricing": ["packages/pricing/src/index.ts (cp14-response and cp504-response exist at $59.99; review per pricing.proposal)"],
+    "acceptance": ["notice-respond/tests/acceptance/irs-balance-due-notice-response/"]
+  },
+  "selection": {
+    "rank": 5,
+    "why": "The largest notice-number search cluster and existing executable workflows. The mail role is narrower than ranks 1-4, so the workflow's value is triage, correcting a wrong or misapplied balance with documented proof, and routing to penalty relief or a CDP hearing at the right moment.",
+    "demand": [
+      { "keyword": "cp14", "usMonthlyVolume": 1300, "cpcUsd": 8.54, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "irs cp14", "usMonthlyVolume": 880, "cpcUsd": 9.22, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "cp504", "usMonthlyVolume": 1300, "cpcUsd": 12.33, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "irs cp504", "usMonthlyVolume": 480, "cpcUsd": 10.12, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "cp503", "usMonthlyVolume": 590, "cpcUsd": 9.0, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "cp501", "usMonthlyVolume": 260, "cpcUsd": 9.94, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "irs letter / irs notice (generic triage entry)", "usMonthlyVolume": 3700, "note": "irs letter 2,400 + irs notice 1,300; served by eng.irs-notice-triage", "sourceId": "src.kw.dataforseo" }
+    ],
+    "conversionThesis": [
+      "Volume is high but many people just pay or set up a plan online; the product must say so to earn trust.",
+      "Paid value: documented disputes (misapplied payments, wrong period), written hardship explanations, and cross-sell to penalty relief (failure-to-pay penalties are common on these notices) and to CDP when an LT11 follows.",
+      "Acts as the front door ('I got an IRS letter') for the whole IRS family via triage."
+    ],
+    "honestyRule": "Show free IRS options (Direct Pay, Online Payment Agreement, phone) before any paid step."
+  },
+  "sources": [],
+  "facts": [
+    { "id": "fact.bal.cp14", "statement": "CP14 says the taxpayer owes unpaid taxes and shows the amount; pay by the due date on the notice; if unable to pay in full, apply online for a payment plan or call; temporary collection delay may be possible for hardship; to disagree, call the number in the IRS Help section with paperwork such as canceled checks; no interest if paid in full by the notice date, otherwise interest and a late-payment penalty apply; disaster-area taxpayers receive CP14C with extra time.", "sourceIds": ["src.irs.cp14"], "verification": "verified-primary" },
+    { "id": "fact.bal.cp504", "statement": "CP504 is a Notice of Intent to Levy under IRC 6331(d), including state tax refunds; pay online or by mail with the bottom part of the notice; set up a payment plan if unable to pay in full; call to disagree; the IRS points to the Collection Appeals Program before collection action; consequences include levies, a Notice of Federal Tax Lien and passport action.", "sourceIds": ["src.irs.cp504"], "verification": "verified-primary" },
+    { "id": "fact.bal.already-paid", "statement": "For an LT11/Letter 1058, the IRS says to send proof of payment to the address at the top of the notice if already paid.", "sourceIds": ["src.irs.lt11"], "verification": "verified-primary", "productImpact": "Proof-of-payment letters are a documented mail use; apply the same pattern to earlier balance-due notices as user-directed correspondence." },
+    { "id": "fact.bal.cp501-503", "statement": "CP501 and CP503 are reminder notices in the balance-due sequence between CP14 and CP504 (general knowledge; not stated on the fetched CP14 page).", "sourceIds": ["src.irs.cp14"], "verification": "general-knowledge-unverified", "productImpact": "Detection only; fetch IRS CP501/CP503 pages before publishing copy about them." }
+  ],
+  "noticeModel": {
+    "documentTypes": ["CP14", "CP14C", "CP501", "CP503", "CP504"],
+    "identificationSignals": ["notice code CP14/CP501/CP503/CP504", "'Amount due'", "'Pay by'", "payment voucher at the bottom", "'Notice of intent to levy' (CP504)"],
+    "rejectSignals": ["LT11/Letter 1058/CP90 (route to cp90-collection-notice-response)", "CP2000 (route)", "Levy already issued (esc.irs.levy-in-effect)"],
+    "extractionSchema": {
+      "id": "irs.balance-due.v1",
+      "version": 2,
+      "documentKinds": ["irs_notice"],
+      "strict": true,
+      "fields": [
+        { "id": "notice_code", "label": "Notice code", "type": "text", "description": "CP14, CP14C, CP501, CP503 or CP504 as printed.", "required": true, "sourceRequired": true },
+        { "id": "notice_date", "label": "Notice date", "type": "date", "description": "Date printed.", "required": true, "sourceRequired": true },
+        { "id": "pay_by_date", "label": "Pay by", "type": "date", "description": "Printed due/pay-by date.", "required": false, "sourceRequired": true },
+        { "id": "tax_years", "label": "Tax period", "type": "text", "description": "Tax period(s) on the notice.", "required": true, "sourceRequired": true },
+        { "id": "taxpayer_names", "label": "Taxpayer name(s)", "type": "text", "description": "Names as printed.", "required": true, "sourceRequired": true },
+        { "id": "amount_due", "label": "Amount due", "type": "money", "description": "As printed.", "required": true, "sourceRequired": true },
+        { "id": "charges", "label": "Tax, penalty and interest lines (verbatim)", "type": "text_list", "description": "Each charge line as printed.", "required": true, "sourceRequired": true },
+        { "id": "requested_items_verbatim", "label": "Items to address", "type": "text_list", "description": "Charge lines for itemizer compatibility.", "required": true, "sourceRequired": true },
+        { "id": "irs_office_address", "label": "Notice return address", "type": "postal_address", "description": "Address at the top of the notice.", "required": true, "sourceRequired": true },
+        { "id": "contact_phone", "label": "Notice phone number", "type": "text", "description": "As printed.", "required": false, "sourceRequired": true }
+      ]
+    }
+  },
+  "requestTaxonomy": [
+    { "id": "bal.agree-pay", "label": "Agree and pay", "detectionCues": ["amount due", "pay"], "evidenceKinds": ["payment_record"], "userGuidance": "Pay online with IRS Direct Pay or by check with the voucher. No MailMyPDF service needed; we'll show the free options.", "factIds": ["fact.bal.cp14", "fact.irs.pay-to-stop"] },
+    { "id": "bal.already-paid", "label": "Already paid / payment not credited", "detectionCues": ["already paid", "payment not applied", "canceled check"], "evidenceKinds": ["payment_record", "bank_record", "account_transcript"], "factIds": ["fact.bal.already-paid"] },
+    { "id": "bal.wrong-balance", "label": "Balance or period is wrong", "detectionCues": ["incorrect", "wrong", "don't owe"], "evidenceKinds": ["tax_return", "account_transcript", "prior_correspondence"] },
+    { "id": "bal.payment-plan", "label": "Need a payment plan", "detectionCues": ["payment plan", "installment", "can't pay"], "evidenceKinds": ["other"], "userGuidance": "If you owe less than $50,000 and are current on filings, the IRS Online Payment Agreement is free and immediate.", "factIds": ["fact.irs.pay-to-stop"] },
+    { "id": "bal.hardship", "label": "Financial hardship", "detectionCues": ["hardship", "can't afford"], "evidenceKinds": ["hardship_evidence", "collection_financial_statement", "income_record"], "factIds": ["fact.bal.cp14"] },
+    { "id": "bal.penalty-relief", "label": "Penalty on the notice (route to penalty relief)", "detectionCues": ["penalty"], "evidenceKinds": ["other"], "userGuidance": "Continue in the IRS Penalty Relief workflow; your notice carries over." },
+    { "id": "bal.cap", "label": "Collection Appeals Program (CP504)", "detectionCues": ["Collection Appeals", "CAP"], "evidenceKinds": ["other"], "escalationIds": ["esc.bal.cap"], "factIds": ["fact.bal.cp504"] }
+  ],
+  "responseModes": [
+    { "value": "agree", "label": "I agree with the balance due", "explanationRequired": false },
+    { "value": "disagree", "label": "I disagree with the balance or account status", "explanationRequired": true },
+    { "value": "already_paid", "label": "I already paid some or all of this amount", "explanationRequired": true },
+    { "value": "payment_arrangement", "label": "I need to address payment arrangements", "explanationRequired": true },
+    { "value": "hardship", "label": "I need to explain a financial-hardship situation", "explanationRequired": true },
+    { "value": "other", "label": "I need to send other documented correspondence", "explanationRequired": true }
+  ],
+  "escalation": [
+    { "id": "esc.bal.cap", "trigger": "User wants a Collection Appeals Program appeal.", "detectionCues": ["CAP", "Collection Appeals"], "severity": "warn", "userMessage": "A Collection Appeals Program request follows its own process, which the IRS describes for CP504 before collection action. A letter from MailMyPDF isn't a CAP request by itself. Follow the instructions on your notice, and we can send supporting documents.", "allowedActions": ["supporting-correspondence"], "factIds": ["fact.bal.cp504"] }
+  ],
+  "requiredDocuments": [
+    { "id": "doc.cover-letter", "title": "Balance-due correspondence (dispute, proof of payment, hardship)", "origin": "generated", "when": "mode in disagree, already_paid, hardship, payment_arrangement, other", "templateId": "tpl.irs.response-cover-letter", "signature": { "required": true, "signers": ["taxpayer", "spouse if joint"], "method": "wet-ink-scan" }, "position": 1 },
+    { "id": "doc.notice-copy", "title": "Copy of the notice (with voucher page)", "origin": "agency-notice", "when": "always", "position": 2 },
+    { "id": "doc.exhibit-index", "title": "Exhibit index", "origin": "generated", "when": "any exhibits", "templateId": "tpl.exhibit-index", "position": 3 },
+    { "id": "doc.payment-check", "title": "Payment check with voucher (customer kit only)", "origin": "user-supplied", "when": "user chooses to pay by check through MailMyPDF's kit", "originalRequired": true, "position": 0 }
+  ],
+  "templates": [
+    {
+      "id": "tpl.bal.item-paragraphs",
+      "title": "Balance-due paragraph patterns",
+      "format": "statement",
+      "slots": [
+        { "slot": "amount_due", "from": "extraction:amount_due", "required": true },
+        { "slot": "exhibits", "from": "computed:eng.coverage-matrix.exhibitRefs", "required": false },
+        { "slot": "user_facts", "from": "user:balance.factsParagraphs", "required": false }
+      ],
+      "body": "[already_paid] The notice shows {{amount_due}} due. I made payment(s) that do not appear to be credited; records are enclosed as {{exhibits}}. Please apply the payment(s) and correct the account.\n[disagree] I disagree with the balance shown for the reasons below. {{user_facts}} Supporting records: {{exhibits}}.\n[hardship] I am unable to pay at this time because of the financial circumstances described below. {{user_facts}}\n[payment_arrangement] I would like to resolve this balance through a payment arrangement. {{user_facts}}",
+      "rules": ["Existing profile limits apply: never call the letter a 9465, CAP or CDP request; never claim it stops collection", "Free online options shown before the paid path"]
+    }
+  ],
+  "steps": [
+    { "id": "welcome", "label": "Welcome", "purpose": "Triage the notice; show free IRS options first (Direct Pay, Online Payment Agreement, phone); route LT11/CP90 to CDP and penalties to penalty relief.", "engines": ["eng.irs-notice-triage", "eng.escalation-gate"], "completeWhen": ["triage_confirmed", "free_options_shown"] },
+    { "id": "upload", "label": "Upload", "purpose": "Every page including the voucher.", "uses": ["secureUpload", "documentScanning", "extraction"], "requires": ["welcome"], "completeWhen": ["notice_clean"] },
+    { "id": "details", "label": "Details", "purpose": "Period, amount, return address, phone.", "engines": ["eng.destination-resolver"], "requires": ["upload"], "completeWhen": ["identifiers_confirmed"] },
+    { "id": "items", "label": "Your situation", "purpose": "Pick the response mode per the existing profile; cross-sell routes.", "engines": ["eng.request-itemizer"], "requires": ["details"], "completeWhen": ["mode_selected"] },
+    { "id": "records", "label": "Records", "purpose": "Payment proof, transcripts, hardship evidence.", "engines": ["eng.coverage-matrix"], "requires": ["items"], "completeWhen": ["records_attached_or_not_needed"] },
+    { "id": "timeline", "label": "Timing", "purpose": "Pay-by date and what follows (CP504 -> LT11 30-day hearing window).", "engines": ["eng.deadline-planner"], "requires": ["details"], "completeWhen": ["timing_reviewed"] },
+    { "id": "draft", "label": "Draft", "purpose": "Factual correspondence.", "uses": ["draft", "draftProvenance"], "requires": ["records"], "completeWhen": ["draft_saved", "no_unresolved_placeholders"] },
+    { "id": "review", "label": "Checks", "purpose": "Profile limits + IRS core checks.", "uses": ["validation"], "requires": ["draft", "timeline"], "completeWhen": ["no_error_findings"] },
+    { "id": "approve", "label": "Approve", "purpose": "Exact packet; kit if a check is enclosed.", "engines": ["eng.packet-assembler", "eng.wet-ink-signature-loop", "eng.fulfillment-router"], "requires": ["review"], "completeWhen": ["exact_packet_approved"] },
+    { "id": "mail", "label": "Pay & mail", "purpose": "Certified + ERR to the notice address; proof.", "uses": ["payment", "mailing", "tracking", "proofAudit"], "engines": ["eng.customer-kit"], "requires": ["approve"], "completeWhen": ["proof_recorded"] }
+  ],
+  "gates": [
+    { "id": "free-options-shown", "kind": "consent", "label": "User saw free IRS payment/plan options before paying MailMyPDF", "required": true },
+    { "id": "exact-packet-review", "kind": "human_review", "label": "Exact packet approved", "beforeCapability": "approval", "required": true }
+  ],
+  "validation": {
+    "requirement": [
+      { "id": "no_formal_request_claims", "description": "Letter never claims to be Form 9465, a CAP request or a CDP request, and never says collection stops.", "severity": "error", "factIds": ["fact.bal.cp504"] },
+      { "id": "payment_proof_for_already_paid", "description": "already_paid mode requires at least one payment record exhibit.", "severity": "error", "factIds": ["fact.bal.already-paid"] },
+      { "id": "no_check_via_vendor", "description": "Checks are never printed or mailed by a vendor; check payments only via customer kit.", "severity": "error" }
+    ]
+  },
+  "deadlineModel": {
+    "basis": "receipt",
+    "proofRequirement": "delivery-proof",
+    "controllingValue": "Printed pay-by date; not a filing deadline. Interest and penalties continue after it (fact.bal.cp14).",
+    "targetDeliveryBufferBusinessDays": 3
+  },
+  "pricing": {
+    "profileKey": "cp14-response",
+    "band": "ADVANCED",
+    "basePriceCents": 5999,
+    "proposal": "Reduce to STANDARD $34.99 for balance-due correspondence; bundle with penalty relief at $69.99. Needs conversion data.",
+    "status": "existing profile; change proposed"
+  },
+  "landing": {
+    "seoTitle": "IRS CP14, CP503 or CP504 Notice: What to Do Next",
+    "seoDescription": "Owe the IRS? See free payment and plan options first, then fix a wrong or unapplied balance with a documented, certified reply, or request penalty relief.",
+    "eyebrow": "Notice Respond · IRS balance due",
+    "heroTitle": "Got an IRS balance-due notice? Start with the free options, then fix what's wrong.",
+    "heroDescription": "Many balance-due notices can be handled by paying online or setting up a payment plan for free, and MailMyPDF will show you how. If the balance is wrong, a payment wasn't credited, or a penalty should come off, we help you send a documented reply with proof.",
+    "whatYouDo": [
+      "Identify your notice (CP14, CP501, CP503, CP504) and what comes next",
+      "See free IRS payment and plan options first",
+      "Dispute a wrong or unapplied balance with records",
+      "Route penalties to a relief request"
+    ],
+    "whatYouNeed": [
+      "Every page of your notice, including the payment voucher",
+      "Proof of any payments you've made",
+      "Your return or transcript if you think the balance is wrong",
+      "Your spouse's signature for joint balances"
+    ],
+    "outputs": [
+      "A clear plan for your notice",
+      "A documented reply if something is wrong",
+      "Certified delivery and a proof record"
+    ],
+    "workflowSteps": [
+      ["Upload your notice", "We identify it and the next step"],
+      ["See free options", "Pay or plan directly with the IRS"],
+      ["Fix what's wrong", "Payments, balances, hardship"],
+      ["Send with proof", "Certified to the notice address"]
+    ],
+    "readyItems": [
+      ["Your notice", "All pages and the voucher"],
+      ["Payment records", "Bank statements or confirmations"],
+      ["Your return", "If you dispute the balance"]
+    ],
+    "faqs": [
+      ["What should I do about a CP14?", "The IRS says to pay by the due date on the notice. If you can't pay in full, you can apply online for a payment plan. If you disagree, call the number on the notice and have your records ready, or send a documented reply."],
+      ["Is a CP504 serious?", "A CP504 is a Notice of Intent to Levy, and the IRS can take your state tax refund. It's not the final notice that gives you a Collection Due Process hearing (that's the LT11 or Letter 1058), but act now."],
+      ["Do I need MailMyPDF to set up a payment plan?", "Usually not. If you owe less than $50,000 and your filings are current, the IRS Online Payment Agreement is free. MailMyPDF helps when something needs to be documented and sent."],
+      ["Can I get the penalties removed?", "You can ask. First Time Abate and reasonable cause are the main IRS options. Our penalty relief workflow prepares the request; the IRS decides."]
+    ],
+    "indexable": true,
+    "contentStatus": "scaffold"
+  },
+  "seo": {
+    "primaryKeyword": "cp14",
+    "secondaryKeywords": ["irs cp14", "cp504", "irs cp504", "cp503", "cp501", "irs balance due notice", "irs letter", "irs notice"],
+    "entryToCreate": "Three authority entries: cp14-response, cp504-response, irs-balance-due-notice-response (sources: src.irs.cp14, src.irs.cp504, src.irs.lt11); fetch CP501/CP503 IRS pages before writing their copy (fact.bal.cp501-503 unverified)",
+    "internalLinks": ["notice-respond/irs-penalty-notice-response", "notice-respond/cp90-collection-notice-response", "notice-respond/cp2000-response"],
+    "contentAssets": ["'I got an IRS letter' triage page (front door for 3,700/mo generic searches)", "IRS notice sequence explainer (CP14 -> CP501 -> CP503 -> CP504 -> LT11)"]
+  },
+  "marketing": {
+    "positioning": "The honest first stop for an IRS bill: free options first, documented fixes when something's wrong.",
+    "audience": ["Anyone with a CP14-CP504", "People whose payments weren't credited"],
+    "channels": ["SEO on notice codes + triage page", "ChatGPT/Claude app ('I got an IRS letter')"],
+    "complianceRules": ["Free options shown first", "No 'stop collections' claims", "Not tax advice"]
+  },
+  "aiPrompts": {
+    "analysisInstructions": "Use the existing irsBalanceDueNoticeResponseProfile analysis instructions; capture every charge line verbatim into charges and requested_items_verbatim and the voucher presence.",
+    "draftInstructions": "Use the existing balance-due profile draft instructions. Keep correspondence short and factual, referencing enclosed payment records or returns by exhibit.",
+    "systemGuardrails": ["Never present the letter as a payment plan application, CAP or CDP request"]
+  },
+  "acceptance": {
+    "scenarios": [
+      { "id": "bal-unapplied-payment", "description": "CP14; user paid via Direct Pay but it isn't reflected.", "expect": { "mode": "already_paid", "exhibits": 1, "class": "certified_err" }, "required": true },
+      { "id": "bal-agree-free", "description": "User agrees and can pay.", "expect": { "paidProduct": "not offered", "freeOptionsShown": true }, "required": true },
+      { "id": "bal-cp504-to-lt11", "description": "User uploads LT11 into this workflow.", "expect": { "route": "cp90-collection-notice-response" }, "required": true },
+      { "id": "bal-penalty-crosssell", "description": "CP14 with a failure-to-pay penalty.", "expect": { "offered": "irs-penalty-notice-response" }, "required": true }
+    ]
+  },
+  "openQuestions": [
+    { "id": "OQ-BAL-01", "question": "Fetch IRS CP501 and CP503 pages and verify sequence/wording before publishing their pages.", "owner": "product", "blocking": "build" },
+    { "id": "OQ-BAL-02", "question": "Pricing: lower balance-due correspondence to $34.99 and bundle with penalty relief?", "owner": "finance", "blocking": "none" }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "$schema": "../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "workflow",
+  "extends": ["_shared/irs-notice-response-core"],
+  "identity": {
+    "id": "cp2000-response",
+    "canonicalId": "notice-respond/cp2000-response",
+    "title": "IRS CP2000 Response",
+    "vertical": "notice-respond",
+    "family": "irs-notice-response",
+    "registryStatus": "existing-canonical",
+    "status": "research-complete",
+    "maturityTarget": "executable",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-01-12",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12",
+    "pricingProfileKey": "cp2000-response",
+    "selectionRank": 1
+  },
+  "buildTargets": {
+    "profile": ["packages/workflows/src/domain-packs/notice-response/profiles.ts (cp2000NoticeResponseProfile exists; keep, extend evidenceKinds)"],
+    "domain": ["packages/workflows/src/domain-packs/notice-response/cp2000-analysis.ts (exists)", "packages/workflows/src/domain-packs/notice-response/cp2000-validation.ts (exists; add rules below)", "packages/workflows/src/domain-packs/notice-response/cp2000-strategy.ts (exists)"],
+    "steps": ["notice-respond/shared/step/ (family step shell, exists)", "notice-respond/workflows/cp2000-response/start/index.tsx (exists on legacy NoticeResponseWorkflow; move to the step shell with cp2000-logic.ts/step-extras.tsx, then remove from the legacy allowlist)"],
+    "landing": ["notice-respond/workflows/cp2000-response/config.ts (exists)", "notice-respond/workflows/cp2000-response/landing-content.ts (exists)"],
+    "seo": ["mailmypdf/src/lib/workflow-seo-entries/notice-cp2000-response.ts (exists; apply seo.updatesToExistingEntry)"],
+    "pricing": ["packages/pricing/src/index.ts (cp2000-response profile exists: $69.99 ADVANCED, certified_return_receipt class added 2026-10-11)"],
+    "registry": ["Consolidate notice-respond/irs-underreporter-notice-response as a reviewed alias of this workflow (same intent)"],
+    "acceptance": ["notice-respond/tests/acceptance/cp2000-response/"]
+  },
+  "selection": {
+    "rank": 1,
+    "why": "Largest single-notice search demand in the IRS family with high commercial intent, a deadline, money at stake, a mailable reply, and the most mature engines in the repo (analysis, discrepancies, validation, fulfillment decision).",
+    "demand": [
+      { "keyword": "cp2000", "usMonthlyVolume": 1900, "cpcUsd": 9.36, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "irs cp2000", "usMonthlyVolume": 720, "cpcUsd": 14.42, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "cp2501 (pre-CP2000 inquiry)", "usMonthlyVolume": 140, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "cp2000 response (exact)", "usMonthlyVolume": 10, "note": "Intent lives in the head term and long tail ('response letter template', 'where to mail cp2000 response')", "sourceId": "src.kw.dataforseo" }
+    ],
+    "conversionThesis": [
+      "CPC $9-14 shows paid competition from tax-resolution firms; DIY demand is high for simple mismatches (missed 1099, basis missing on a brokerage sale).",
+      "Reply is due by a printed date and proof of delivery matters; Certified + ERR is already the repo default.",
+      "Agree/disagree/partial per income item maps directly to the existing discrepancy engine."
+    ]
+  },
+  "sources": [],
+  "facts": [
+    { "id": "fact.cp2000.what", "statement": "CP2000-series notices (CP2000, CP2000A-E) propose changes when third-party income or payment information doesn't match the return; the change may increase, decrease or not change tax; it is not a bill and a response may be required.", "sourceIds": ["src.repo.cp2000-seo-brief", "src.irs.cp2000"], "verification": "verified-primary" },
+    { "id": "fact.cp2000.response-form", "statement": "If a response form is included, complete and sign it, indicate agreement or disagreement, and include supporting documents; if not, follow the notice's instructions.", "sourceIds": ["src.irs.cp2000"], "verification": "verified-primary" },
+    { "id": "fact.cp2000.channels", "statement": "Reply by the IRS Document Upload Tool (JPG/PNG/PDF with the access code on the IRS page/notice), by fax to the number for the office at the top left of the notice, or by mail to the address in the top left corner of page 1.", "sourceIds": ["src.irs.cp2000"], "verification": "verified-primary" },
+    { "id": "fact.cp2000.deadline", "statement": "Reply by the date listed on the notice; Tax Topic 652 states 30 days from the notice date (60 days if living outside the U.S.); the notice's own date controls. If you can't meet it, call the number on the notice to ask for more time.", "sourceIds": ["src.irs.cp2000", "src.irs.tc652", "src.irs.cp2000-video"], "verification": "verified-primary" },
+    { "id": "fact.cp2000.no-1040x-for-response", "statement": "Do not file an amended return for the notice year as the response; if the notice is correct and there are other items to report, complete Form 1040-X, write 'CP2000' on top, and submit it with the response form.", "sourceIds": ["src.irs.cp2000", "src.irs.cp2000-video", "src.irs.tc652"], "verification": "verified-primary" },
+    { "id": "fact.cp2000.followups", "statement": "If the explanation is accepted the IRS sends a letter; partial acceptance produces a revised CP2000; non-response or an unresolved disagreement leads to CP3219A, the statutory notice of deficiency with the right to petition the Tax Court.", "sourceIds": ["src.irs.cp2000-video", "src.tas.cp3219a"], "verification": "verified-primary", "productImpact": "Cross-link to cp3219a-response; proof of timely CP2000 reply matters." },
+    { "id": "fact.cp2000.accuracy-penalty", "statement": "The accuracy-related penalty is 20% of the underpayment attributable to negligence or a substantial understatement (individuals: greater of 10% of required tax or $5,000; 5% threshold when claiming the QBI deduction).", "sourceIds": ["src.irs.accuracy-penalty"], "verification": "verified-primary", "productImpact": "Penalty shown on CP2000 may be disputed with facts; FTA does not apply to accuracy-related penalties (penalty profile already states this)." },
+    { "id": "fact.cp2000.letter2531-distinct", "statement": "Letter 2531 is a separate third-party mismatch letter answered with Form 15114; it is not a CP2000.", "sourceIds": ["src.irs.letter2531"], "verification": "verified-primary" },
+    { "id": "fact.cp2000.pay", "statement": "Paying the proposed amount within 30 days stops additional interest and possibly penalties; payment plans or an offer in compromise are options if unable to pay in full.", "sourceIds": ["src.irs.tc652", "src.irs.cp2000"], "verification": "verified-primary" }
+  ],
+  "noticeModel": {
+    "documentTypes": ["IRS CP2000, CP2000A-E proposed-changes notices"],
+    "identificationSignals": ["'CP2000' notice code", "'Proposed changes to your <year> Form 1040'", "table of payer/information-return items with 'shown on return' vs 'reported to IRS'", "Response form page", "proposed tax, penalty and interest"],
+    "rejectSignals": ["CP2501 (inquiry, earlier stage: route to generic IRS notice with note)", "Letter 2531 (route to generic; Form 15114)", "CP3219A (route to cp3219a-response)", "Balance-due bill (CP14/CP501/CP503)"],
+    "extractionSchema": {
+      "id": "irs.cp2000.v1",
+      "version": 2,
+      "documentKinds": ["irs_notice"],
+      "strict": true,
+      "fields": [
+        { "id": "notice_code", "label": "Notice code", "type": "text", "description": "Code printed on the notice (CP2000, CP2000A-E).", "required": true, "sourceRequired": true },
+        { "id": "notice_date", "label": "Notice date", "type": "date", "description": "Date printed on the notice.", "required": true, "sourceRequired": true },
+        { "id": "response_due_date", "label": "Respond by", "type": "date", "description": "Printed response date.", "required": false, "sourceRequired": true },
+        { "id": "tax_years", "label": "Tax year", "type": "text", "description": "Tax year(s) the notice concerns.", "required": true, "sourceRequired": true },
+        { "id": "taxpayer_names", "label": "Taxpayer name(s)", "type": "text", "description": "Names as printed (both spouses for joint).", "required": true, "sourceRequired": true },
+        { "id": "taxpayer_id_last4", "label": "TIN last four", "type": "text", "description": "Last four digits only; full TIN is user-confirmed separately.", "required": false, "sourceRequired": true, "sensitivity": "T3", "validationPattern": "^[0-9]{4}$" },
+        { "id": "irs_office_address", "label": "Reply address", "type": "postal_address", "description": "Address in the top left of page 1.", "required": true, "sourceRequired": true },
+        { "id": "irs_fax_number", "label": "Reply fax", "type": "text", "description": "Fax number shown for the issuing office, if any.", "required": false, "sourceRequired": true },
+        { "id": "contact_phone", "label": "Notice phone number", "type": "text", "description": "Phone number printed on the notice.", "required": false, "sourceRequired": true },
+        { "id": "proposed_items", "label": "Proposed changes (verbatim)", "type": "text_list", "description": "Each payer/information-return item with amounts as printed.", "required": true, "sourceRequired": true },
+        { "id": "requested_items_verbatim", "label": "Items to address", "type": "text_list", "description": "Same as proposed items for itemizer compatibility.", "required": true, "sourceRequired": true },
+        { "id": "proposed_tax", "label": "Proposed tax change", "type": "money", "description": "As printed.", "required": false, "sourceRequired": true },
+        { "id": "proposed_penalty", "label": "Proposed penalty", "type": "money", "description": "As printed.", "required": false, "sourceRequired": true },
+        { "id": "proposed_interest", "label": "Interest shown", "type": "money", "description": "As printed.", "required": false, "sourceRequired": true },
+        { "id": "response_form_present", "label": "Response form included", "type": "boolean", "description": "Notice includes a response form page.", "required": true, "sourceRequired": false }
+      ]
+    }
+  },
+  "evidenceKinds": [
+    { "value": "basis_record", "label": "Cost-basis record (brokerage statement, purchase records)", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "corrected_information_return", "label": "Corrected W-2/1099 from the payer", "sensitivity": "T3", "dbConstraintMigrationNeeded": true },
+    { "value": "payer_statement", "label": "Payer letter confirming an error or nonpayment", "sensitivity": "T3", "dbConstraintMigrationNeeded": true }
+  ],
+  "requestTaxonomy": [
+    { "id": "cp2000.unreported-income-agree", "label": "Proposed income item the taxpayer agrees with", "detectionCues": ["reported to IRS", "not shown on return"], "evidenceKinds": ["information_return", "payment_record"], "userGuidance": "Mark 'agree'; no documents required for agreed items." },
+    { "id": "cp2000.already-reported", "label": "Income already reported elsewhere on the return", "detectionCues": ["shown on return", "reported on line", "Schedule C", "Schedule D"], "evidenceKinds": ["tax_return", "information_return"], "factIds": ["fact.cp2000.response-form"] },
+    { "id": "cp2000.wrong-payer-amount", "label": "Payer reported an incorrect amount", "detectionCues": ["1099", "W-2", "payer"], "evidenceKinds": ["corrected_information_return", "payer_statement", "bank_record"] },
+    { "id": "cp2000.missing-basis", "label": "Securities sale reported without cost basis", "detectionCues": ["1099-B", "proceeds", "basis", "sale of stock"], "evidenceKinds": ["basis_record", "information_return"], "userGuidance": "Provide purchase records or broker statements showing basis; the response computes nothing you haven't documented." },
+    { "id": "cp2000.not-taxpayers", "label": "Income isn't the taxpayer's (identity theft or nominee)", "detectionCues": ["not my", "identity", "nominee"], "evidenceKinds": ["identity_theft_affidavit", "payer_statement"], "escalationIds": ["esc.irs.identity-theft"], "factIds": ["fact.irs.identity-theft"] },
+    { "id": "cp2000.other-items", "label": "Other income, credits or expenses to report (1040-X with response)", "detectionCues": ["other items", "additional deductions", "credits"], "evidenceKinds": ["amended_return", "tax_return"], "factIds": ["fact.cp2000.no-1040x-for-response"] },
+    { "id": "cp2000.penalty", "label": "Accuracy-related penalty shown", "detectionCues": ["accuracy-related penalty", "6662", "substantial understatement"], "evidenceKinds": ["prior_correspondence", "other"], "factIds": ["fact.cp2000.accuracy-penalty"], "userGuidance": "State facts only; reasonable-cause arguments for 6662 need care, consider professional help." },
+    { "id": "cp2000.payment", "label": "Paying the agreed amount", "detectionCues": ["amount due", "pay"], "evidenceKinds": ["payment_record"], "factIds": ["fact.cp2000.pay"] }
+  ],
+  "responseModes": [
+    { "value": "agree", "label": "Agree with all proposed changes", "explanationRequired": false },
+    { "value": "partial-agreement", "label": "Agree with some items, dispute others", "explanationRequired": true },
+    { "value": "disagree", "label": "Disagree with the proposed changes", "explanationRequired": true }
+  ],
+  "officialForms": [
+    { "id": "form.cp2000-response", "agency": "IRS", "formNumber": "CP2000 response form", "title": "Notice response form (page of the CP2000)", "edition": "As printed on the user's notice", "editionRule": "Use the response page from the user's own notice; never a generic copy.", "sourceUrl": "https://www.irs.gov/individuals/understanding-your-cp2000-series-notice", "signatures": ["taxpayer (and spouse if joint, as the form calls for)"], "fillRules": ["Check agree/disagree as the user selected", "Signature in ink (default) pending OQ-IRS-04"], "factIds": ["fact.cp2000.response-form"] },
+    { "id": "form.1040x", "agency": "IRS", "formNumber": "1040-X", "title": "Amended U.S. Individual Income Tax Return", "edition": "[VERIFY current revision]", "editionRule": "Only when the notice is correct and other items must be reported; write 'CP2000' on top.", "sourceUrl": "https://www.irs.gov/forms-pubs/about-form-1040x", "signatures": ["taxpayer(s)"], "fillRules": ["Prepared by the user or their preparer; MailMyPDF only attaches it (OQ-IRS-01)"], "factIds": ["fact.cp2000.no-1040x-for-response"] },
+    { "id": "form.14039", "agency": "IRS", "formNumber": "14039", "title": "Identity Theft Affidavit", "edition": "[VERIFY current revision]", "editionRule": "Current edition only.", "sourceUrl": "https://www.irs.gov/forms-pubs/about-form-14039", "signatures": ["taxpayer"], "fillRules": ["Wet ink default"], "factIds": ["fact.irs.identity-theft"] }
+  ],
+  "requiredDocuments": [
+    { "id": "doc.response-form", "title": "Signed CP2000 response form", "origin": "agency-notice", "when": "notice includes a response form", "officialFormId": "form.cp2000-response", "signature": { "required": true, "signers": ["taxpayer", "spouse if joint"], "method": "wet-ink-scan" }, "position": 1 },
+    { "id": "doc.cover-letter", "title": "Response letter (item by item)", "origin": "generated", "when": "mode != agree or documents are enclosed", "templateId": "tpl.irs.response-cover-letter", "signature": { "required": true, "signers": ["taxpayer", "spouse if joint"], "method": "wet-ink-scan" }, "position": 2 },
+    { "id": "doc.notice-copy", "title": "Copy of the CP2000", "origin": "agency-notice", "when": "always", "position": 3 },
+    { "id": "doc.1040x", "title": "Form 1040-X marked CP2000 (user-prepared)", "origin": "user-supplied", "when": "request in cp2000.other-items", "officialFormId": "form.1040x", "position": 4 },
+    { "id": "doc.14039", "title": "Form 14039", "origin": "official-form", "when": "request in cp2000.not-taxpayers", "officialFormId": "form.14039", "signature": { "required": true, "signers": ["taxpayer"], "method": "wet-ink-scan" }, "position": 4 },
+    { "id": "doc.exhibit-index", "title": "Exhibit index", "origin": "generated", "when": "any exhibits", "templateId": "tpl.exhibit-index", "position": 5 }
+  ],
+  "templates": [
+    {
+      "id": "tpl.cp2000.item-paragraphs",
+      "title": "CP2000 item paragraph patterns (inserted into item_responses)",
+      "format": "statement",
+      "slots": [
+        { "slot": "ordinal", "from": "computed:eng.request-itemizer.ordinal", "required": true },
+        { "slot": "item_label", "from": "computed:eng.request-itemizer.shortLabel", "required": true },
+        { "slot": "exhibits", "from": "computed:eng.coverage-matrix.exhibitRefs", "required": false }
+      ],
+      "body": "Item {{ordinal}}: {{item_label}}.\n[agree] I agree with this proposed change.\n[already-reported] I disagree. This income was reported on my return as shown in {{exhibits}}.\n[wrong-payer-amount] I disagree. The payer reported an incorrect amount; the corrected form or payer statement is enclosed as {{exhibits}}.\n[missing-basis] I agree the sale was reported but the basis was omitted; records of my basis are enclosed as {{exhibits}}.\n[not-taxpayers] I disagree. This income is not mine; Form 14039 is enclosed.",
+      "rules": ["One paragraph per proposed item in notice order (validator: every proposed item addressed)", "Variables come from the itemizer and coverage outputs; no computed tax figures unless the user supplied them with documents", "Existing cp2000-validation.ts forbidden phrases apply"]
+    }
+  ],
+  "steps": [
+    { "id": "welcome", "label": "Welcome", "purpose": "Triage (eng.irs-notice-triage) confirms CP2000 and screens escalations.", "engines": ["eng.irs-notice-triage", "eng.escalation-gate"], "completeWhen": ["triage_confirmed"] },
+    { "id": "upload", "label": "Upload", "purpose": "Every page of the CP2000 including the response form.", "uses": ["secureUpload", "documentScanning", "extraction"], "requires": ["welcome"], "completeWhen": ["notice_clean", "notice_code starts CP2000"] },
+    { "id": "details", "label": "Details", "purpose": "Confirm tax year, names, TIN (full, masked in UI), reply address/fax, phone.", "engines": ["eng.destination-resolver"], "requires": ["upload"], "completeWhen": ["identifiers_confirmed", "channel_selected"] },
+    { "id": "items", "label": "Each item", "purpose": "One card per proposed item: agree, partly, disagree (existing ItemsStep).", "engines": ["eng.request-itemizer"], "requires": ["details"], "completeWhen": ["every_item_decided"] },
+    { "id": "records", "label": "Records", "purpose": "Attach records for disputed items; 1040-X / 14039 when applicable.", "engines": ["eng.coverage-matrix"], "requires": ["items"], "completeWhen": ["disputed_items_have_records_or_explanations"] },
+    { "id": "timeline", "label": "Deadline", "purpose": "Printed reply date, ship-by per class, 'call for more time' guidance when short.", "engines": ["eng.deadline-planner"], "requires": ["details"], "completeWhen": ["deadline_confirmed"] },
+    { "id": "draft", "label": "Draft", "purpose": "Item-by-item letter; response form marked.", "uses": ["draft", "draftProvenance"], "requires": ["records"], "completeWhen": ["draft_saved", "no_unresolved_placeholders"] },
+    { "id": "review", "label": "Checks", "purpose": "cp2000-validation two-pass checks + IRS core checks.", "uses": ["validation"], "requires": ["draft", "timeline"], "completeWhen": ["no_error_findings"] },
+    { "id": "approve", "label": "Approve", "purpose": "Exact packet, ink-signed pages, class, delivery estimate, price.", "engines": ["eng.packet-assembler", "eng.wet-ink-signature-loop", "eng.fulfillment-router"], "requires": ["review"], "completeWhen": ["signatures_verified", "exact_packet_approved"] },
+    { "id": "mail", "label": "Pay & mail", "purpose": "Certified + ERR default; upload-ready alternative; proof record.", "uses": ["payment", "mailing", "tracking", "proofAudit"], "requires": ["approve"], "completeWhen": ["submitted_via_channel", "proof_recorded"] }
+  ],
+  "gates": [
+    { "id": "triage", "kind": "policy", "label": "Confirmed CP2000 and no hard-stop escalation", "required": true, "enforcedBy": "eng.escalation-gate" },
+    { "id": "items-decided", "kind": "requirement", "label": "Every proposed item has a decision", "required": true },
+    { "id": "exact-packet-review", "kind": "human_review", "label": "Exact packet approved", "beforeCapability": "approval", "required": true }
+  ],
+  "validation": {
+    "requirement": [
+      { "id": "every_proposed_item_once", "description": "Each proposed item appears exactly once in the letter, in notice order.", "severity": "error" },
+      { "id": "no_1040x_as_response", "description": "Block when the user tries to send only a 1040-X for the notice year as the response.", "severity": "error", "factIds": ["fact.cp2000.no-1040x-for-response"] },
+      { "id": "1040x_marked", "description": "An enclosed 1040-X is marked 'CP2000' on top.", "severity": "warning", "factIds": ["fact.cp2000.no-1040x-for-response"] },
+      { "id": "not_letter_2531", "description": "Letter 2531 uploads are routed away.", "severity": "error", "factIds": ["fact.cp2000.letter2531-distinct"] }
+    ]
+  },
+  "deadlineModel": {
+    "basis": "receipt",
+    "proofRequirement": "delivery-proof",
+    "controllingValue": "Printed reply date (fact.cp2000.deadline)",
+    "targetDeliveryBufferBusinessDays": 3,
+    "whenShort": "Recommend calling the number on the notice to request more time, plus upload or fax if allowed (fact.cp2000.channels)."
+  },
+  "pricing": {
+    "profileKey": "cp2000-response",
+    "band": "ADVANCED",
+    "basePriceCents": 6999,
+    "includedPages": 8,
+    "mailOptions": "Standard included; certified +$14.95; certified + ERR +$19.95 (recommended) per src.repo.cp2000-fulfillment",
+    "status": "existing; large packets (> 47 sheets) route per platform router"
+  },
+  "landing": {
+    "seoTitle": "CP2000 Response: Reply Item by Item & Mail With Proof",
+    "seoDescription": "Got an IRS CP2000? Agree or dispute each proposed item, attach the right records, and mail a signed reply with tracked, certified delivery. Not tax advice.",
+    "eyebrow": "Notice Respond · IRS CP2000",
+    "heroTitle": "Answer your CP2000 one proposed change at a time.",
+    "heroDescription": "Upload the notice. MailMyPDF lists every income item the IRS says doesn't match, helps you agree, partly agree or dispute each one with records, prepares the signed response form and letter, and mails it by certified mail so you have proof it arrived.",
+    "whatYouDo": [
+      "See every proposed change on your CP2000, item by item",
+      "Agree, partly agree or dispute each one with your records",
+      "Prepare the signed response form and a clear letter",
+      "Mail it certified with return receipt, or get upload-ready files"
+    ],
+    "whatYouNeed": [
+      "Every page of your CP2000, including the response form",
+      "Your tax return for that year",
+      "W-2s, 1099s and records for any item you dispute",
+      "Your spouse's signature if you filed jointly"
+    ],
+    "outputs": [
+      "A signed response form and item-by-item letter",
+      "An organized exhibit packet",
+      "Certified delivery and a proof record"
+    ],
+    "workflowSteps": [
+      ["Upload your CP2000", "We read each proposed change"],
+      ["Decide each item", "Agree, partly agree or dispute"],
+      ["Attach records", "Only for items you dispute"],
+      ["Review and sign", "See the exact packet"],
+      ["Mail with proof", "Certified with return receipt"]
+    ],
+    "readyItems": [
+      ["The notice", "All pages, including the response form"],
+      ["Your return", "For the tax year on the notice"],
+      ["Records", "Forms and statements for disputed items"]
+    ],
+    "faqs": [
+      ["Is a CP2000 a bill?", "No. The IRS says a CP2000 proposes changes because income or payment information it received doesn't match your return. It isn't a bill, but you may need to respond."],
+      ["How long do I have to respond?", "Reply by the date printed on your notice. IRS guidance describes 30 days from the notice date, or 60 if you live outside the U.S. If you need more time, call the number on your notice."],
+      ["Should I file an amended return instead?", "No. Don't send a 1040-X for that year as your reply. If the notice is right and you have other items to report, the IRS says to send a 1040-X marked 'CP2000' with your response form."],
+      ["Where do I send my CP2000 response?", "To the address in the top left corner of page 1 of your notice. You can also fax the office or use the IRS Document Upload Tool. MailMyPDF uses only the address on your notice."],
+      ["Is this tax advice?", "No. MailMyPDF helps you organize and send your own response. For complex situations or penalties, consider a CPA, enrolled agent or tax attorney."]
+    ],
+    "indexable": true,
+    "contentStatus": "published"
+  },
+  "seo": {
+    "primaryKeyword": "CP2000 response",
+    "secondaryKeywords": ["irs cp2000", "how to respond to cp2000", "cp2000 response letter", "where to mail cp2000 response", "cp2000 agree or disagree", "cp2000 deadline", "cp2000 missing cost basis"],
+    "existingEntry": "mailmypdf/src/lib/workflow-seo-entries/notice-cp2000-response.ts + docs/workflows/cp2000/seo-brief.md",
+    "updatesToExistingEntry": ["Cite the CP2000 page's 2026-07-14 review date", "Add the upload/fax/mail channel trio and certified + ERR proof guidance", "Cross-link CP3219A as the next step if unresolved"],
+    "internalLinks": ["notice-respond/cp3219a-response", "notice-respond/irs-penalty-notice-response", "notice-respond/irs-balance-due-notice-response"],
+    "contentAssets": ["CP2000 item-by-item checklist", "Missing cost basis explainer", "CP2000 vs CP2501 vs Letter 2531 explainer"],
+    "duplicateConsolidation": "notice-respond/irs-underreporter-notice-response targets the same intent; alias it to this page."
+  },
+  "marketing": {
+    "positioning": "Reply to a CP2000 correctly, item by item, with proof the IRS received it, for less than the cost of an hour with a tax professional.",
+    "audience": ["Self-filers with a missed 1099", "Investors with a basis-less 1099-B", "Gig workers with 1099-K/NEC mismatches"],
+    "channels": ["SEO head term + long tail", "Search ads on 'irs cp2000' (CPC ~$14)", "ChatGPT/Claude app via the MCP connector"],
+    "complianceRules": ["Never imply penalties or tax will be removed", "'Not tax advice' near CTAs", "No fear copy about audits"]
+  },
+  "aiPrompts": {
+    "analysisInstructions": "Use the existing cp2000NoticeResponseProfile analysis instructions, plus: extract every proposed item verbatim into proposed_items and requested_items_verbatim in printed order; capture the reply address from the top left of page 1 and any fax number; record whether a response form page is present. Never compute tax, decide which figure is correct, or infer a deadline.",
+    "draftInstructions": "Use the existing cp2000NoticeResponseProfile draft instructions. Write one paragraph per proposed item reflecting the user's agree/partly/disagree decision and the exhibits that support it. Mention Form 1040-X only when the user is enclosing one for other items. Never compute or state new tax amounts, and never describe penalties as removed.",
+    "systemGuardrails": ["Frivolous-argument patterns are blocked by the IRS core", "Full TIN only in agency-bound documents"]
+  },
+  "acceptance": {
+    "scenarios": [
+      { "id": "cp2000-missing-basis", "description": "One 1099-B item disputed for basis; two items agreed.", "expect": { "itemsAddressed": 3, "exhibits": 1, "class": "certified_err" }, "required": true },
+      { "id": "cp2000-agree-all", "description": "User agrees with every item.", "expect": { "documents": ["response form", "notice copy"], "letter": "optional" }, "required": true },
+      { "id": "cp2000-1040x-only", "description": "User tries to send only a 1040-X.", "expect": { "finding": "no_1040x_as_response", "approval": "blocked" }, "required": true },
+      { "id": "cp2000-joint-signatures", "description": "Joint return; spouse signs via contributor portal.", "expect": { "signaturesVerified": 2 }, "required": true }
+    ]
+  },
+  "openQuestions": [
+    { "id": "OQ-CP2000-01", "question": "Do CP2000 response forms require both spouses' signatures for joint returns? Confirm from current notice samples.", "owner": "product", "blocking": "build" }
+  ]
+}

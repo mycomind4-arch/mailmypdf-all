@@ -1,0 +1,251 @@
+{
+  "$schema": "../schema/evidence-file.schema.json",
+  "evidenceFileVersion": "1.0.0",
+  "kind": "workflow",
+  "extends": ["_shared/irs-notice-response-core"],
+  "identity": {
+    "id": "cp3219a-response",
+    "canonicalId": "notice-respond/cp3219a-response",
+    "title": "Notice of Deficiency (CP3219A / Letter 3219): Prepare a U.S. Tax Court Petition",
+    "vertical": "notice-respond",
+    "family": "irs-notice-response",
+    "registryStatus": "existing-canonical",
+    "status": "research-complete",
+    "maturityTarget": "executable",
+    "reviewedAt": "2026-10-12",
+    "nextReviewDue": "2027-01-12",
+    "researchedBy": "Claude (Opus 5.5) session 2026-10-12",
+    "pricingProfileKey": "irs-tax-court-petition",
+    "selectionRank": 4
+  },
+  "buildTargets": {
+    "registry": ["packages/workflows/src/canonical-workflows.json (adopt catalog id; reviewed label 'Notice of Deficiency: Tax Court Petition')"],
+    "profile": ["packages/workflows/src/domain-packs/notice-response/ (reviewer-authored noticeProfile; factory adoption path)"],
+    "officialForms": ["packages/forms/src/registry.ts (U.S. Tax Court Forms 2, 4, 5 and fee-waiver application; retain official PDFs with sha256)"],
+    "steps": ["notice-respond/shared/step/ (family shell + optional 'forms' step)", "notice-respond/workflows/cp3219a-response/start/"],
+    "landing": ["notice-respond/workflows/cp3219a-response/config.ts (exists; replace copy)"],
+    "seo": ["mailmypdf/src/lib/workflow-seo-entries/cp3219a-response.ts (new)"],
+    "pricing": ["packages/pricing/src/index.ts (new profile 'irs-tax-court-petition')"],
+    "acceptance": ["notice-respond/tests/acceptance/cp3219a-response/"]
+  },
+  "selection": {
+    "rank": 4,
+    "why": "A notice of deficiency is the last chance to contest a tax bill before paying; the 90-day petition deadline cannot be extended and proof of timely filing decides everything. That is MailMyPDF's core value (on-time delivery with proof), and the Tax Court's simplified petition is designed for self-represented taxpayers.",
+    "demand": [
+      { "keyword": "notice of deficiency", "usMonthlyVolume": 1000, "cpcUsd": 15.8, "sourceId": "src.kw.dataforseo" },
+      { "keyword": "cp3219a", "usMonthlyVolume": 320, "sourceId": "src.kw.dataforseo" }
+    ],
+    "conversionThesis": [
+      "High CPC ($15.80) and high stakes (assessment follows a missed deadline).",
+      "Natural continuation of unresolved CP2000 cases (fact.cp2000-style flow: CP2000 -> CP3219A).",
+      "Many petitioners only need a correctly filed, timely petition to keep their right to a hearing and settlement talks; the forms are short."
+    ],
+    "riskNote": "Court filing: strongest referral posture in the family; arguments stay in the taxpayer's own words."
+  },
+  "sources": [],
+  "facts": [
+    { "id": "fact.def.what", "statement": "CP3219A is the statutory notice of deficiency issued after an unresolved CP2000; it explains the right to challenge the proposed deficiency in the U.S. Tax Court.", "sourceIds": ["src.tas.cp3219a", "src.irs.cp2000-video"], "verification": "verified-primary" },
+    { "id": "fact.def.deadline", "statement": "The petition must be filed with the Tax Court (not the IRS) by the 90th day after the notice date (150th if addressed outside the U.S.); neither the IRS nor the Court can extend it, and responding to the IRS does not extend it; the last day is 11:59 p.m. Eastern, moving to the next business day for a weekend or D.C. holiday.", "sourceIds": ["src.tas.cp3219a", "src.taxcourt.start"], "verification": "verified-primary" },
+    { "id": "fact.def.agree", "statement": "Form 5564 (Notice of Deficiency-Waiver) is the form to sign to agree with the notice of deficiency, sent to the address on that letter; it is not the CP2000 response form.", "sourceIds": ["src.tas.cp3219a", "src.repo.cp2000-seo-brief"], "verification": "verified-primary" },
+    { "id": "fact.def.petition-forms", "statement": "Start a case with the Tax Court's Petition (Simplified Form), T.C. Form 2, or DAWSON's petition generator; attach a copy of the IRS notice with SSNs/TINs redacted; file Form 4 (Statement of Taxpayer Identification Number, kept out of the public record) and Form 5 (Request for Place of Trial); do not attach other documents such as returns or receipts.", "sourceIds": ["src.taxcourt.start"], "verification": "verified-primary" },
+    { "id": "fact.def.filing-methods", "statement": "File electronically through DAWSON (must be received by 11:59 p.m. ET on the last day) or on paper by mail to 400 Second Street, N.W., Washington, D.C. 20217-0002 or hand delivery (8:00 a.m.-4:30 p.m. ET); the Court does not accept fax or email.", "sourceIds": ["src.taxcourt.start"], "verification": "verified-primary" },
+    { "id": "fact.def.fee", "statement": "The filing fee is $60 by check, money order or Pay.gov; the Court may waive it for inability to pay via an Application for Waiver of Filing Fee signed under penalty of perjury.", "sourceIds": ["src.taxcourt.start"], "verification": "verified-primary" },
+    { "id": "fact.def.timely-mailing", "statement": "A mailed petition is treated as timely if received in an envelope with a legible, timely USPS postmark; certified or registered mail or a designated private delivery service gives stronger evidence; a private meter stamp or online-postage 'postmark' will not prove timely mailing.", "sourceIds": ["src.taxcourt.start", "src.cfr.7502"], "verification": "verified-primary", "productImpact": "Default channels: DAWSON e-file (user submits our PDFs) or customer-kit counter certified mail. Vendor mail only with delivery confirmed well before day 90." },
+    { "id": "fact.def.s-case", "statement": "Small tax case procedure is available when the deficiency in dispute (including additions to tax and penalties) is $50,000 or less for any one year; it is less formal and the decision cannot be appealed; the taxpayer may choose regular procedure instead.", "sourceIds": ["src.taxcourt.procedure"], "verification": "verified-primary" },
+    { "id": "fact.def.determination-variant", "statement": "For collection cases, a petition must be filed within 30 days of the mailing of the notice of determination.", "sourceIds": ["src.taxcourt.start"], "verification": "verified-primary" }
+  ],
+  "noticeModel": {
+    "documentTypes": ["CP3219A (AUR statutory notice of deficiency)", "Letter 3219 / other statutory notices of deficiency (exam)", "Variant: CDP Notice of Determination (30-day petition)"],
+    "identificationSignals": ["'Notice of Deficiency'", "'You have 90 days' / last day to petition printed", "'United States Tax Court'", "deficiency amounts per year with penalties"],
+    "rejectSignals": ["CP2000 (route to cp2000-response)", "Final decision documents from the Court", "Notice of Determination: handled only as the 30-day variant with escalation"],
+    "extractionSchema": {
+      "id": "irs.notice-of-deficiency.v1",
+      "version": 1,
+      "documentKinds": ["irs_notice"],
+      "strict": true,
+      "fields": [
+        { "id": "notice_code", "label": "Notice code", "type": "text", "description": "CP3219A, Letter 3219, or the notice title as printed.", "required": true, "sourceRequired": true },
+        { "id": "notice_date", "label": "Notice date", "type": "date", "description": "Date of the notice (mailing date).", "required": true, "sourceRequired": true },
+        { "id": "last_day_to_petition", "label": "Last day to petition", "type": "date", "description": "Last day printed on the notice.", "required": false, "sourceRequired": true },
+        { "id": "tax_years", "label": "Tax years", "type": "text", "description": "Years with a deficiency.", "required": true, "sourceRequired": true },
+        { "id": "deficiency_lines", "label": "Deficiency per year (verbatim)", "type": "text_list", "description": "Deficiency, additions and penalties per year as printed.", "required": true, "sourceRequired": true },
+        { "id": "requested_items_verbatim", "label": "Adjustments listed", "type": "text_list", "description": "Each adjustment in the notice's explanation, verbatim.", "required": true, "sourceRequired": true },
+        { "id": "taxpayer_names", "label": "Taxpayer name(s)", "type": "text", "description": "Names as printed.", "required": true, "sourceRequired": true },
+        { "id": "irs_office_address", "label": "IRS office on notice", "type": "postal_address", "description": "Issuing office (for Form 5564 if the user agrees; petitions go to the Court).", "required": false, "sourceRequired": true },
+        { "id": "addressed_outside_us", "label": "Addressed outside the U.S.", "type": "boolean", "description": "Notice mailed to an address outside the United States.", "required": true, "sourceRequired": true }
+      ]
+    }
+  },
+  "evidenceKinds": [
+    { "value": "redacted_notice_copy", "label": "Copy of the notice with SSN/TIN redacted", "sensitivity": "T2", "dbConstraintMigrationNeeded": true },
+    { "value": "fee_waiver_support", "label": "Financial information for a fee waiver", "sensitivity": "T3", "dbConstraintMigrationNeeded": true }
+  ],
+  "requestTaxonomy": [
+    { "id": "def.adjustment-dispute", "label": "Adjustment the taxpayer disagrees with", "detectionCues": ["adjustment", "increase", "disallowed", "unreported"], "evidenceKinds": ["other"], "userGuidance": "In the petition, state briefly in your own words why you disagree. Don't attach documents to the petition; keep them for later." },
+    { "id": "def.penalty-dispute", "label": "Penalty or addition to tax disputed", "detectionCues": ["penalty", "addition to tax", "6662", "6651"], "evidenceKinds": ["other"] },
+    { "id": "def.agree", "label": "Taxpayer agrees (Form 5564 path)", "detectionCues": ["agree", "5564"], "evidenceKinds": ["other"], "escalationIds": ["esc.def.agree"], "factIds": ["fact.def.agree"] },
+    { "id": "def.past-deadline", "label": "90 days have passed", "detectionCues": ["computed: eng.deadline-planner urgency = impossible"], "evidenceKinds": ["other"], "escalationIds": ["esc.def.late"] }
+  ],
+  "escalation": [
+    { "id": "esc.def.court-filing", "trigger": "Every matter in this workflow.", "detectionCues": ["Notice of Deficiency"], "severity": "strong-referral", "userMessage": "This is a court filing with a deadline that can't be extended. Low Income Taxpayer Clinics and the Tax Court's pro bono programs help many people for free or at low cost, and we recommend contacting one. MailMyPDF can prepare the Tax Court's own simplified forms from your answers and help you file on time with proof.", "allowedActions": ["prepare-forms-after-acknowledgement", "view-clinic-resources"] },
+    { "id": "esc.def.agree", "trigger": "User agrees with the deficiency.", "detectionCues": ["agree"], "severity": "warn", "userMessage": "If you agree, you don't file a petition. The notice explains how to sign Form 5564 and send it to the IRS address on the letter. MailMyPDF can send that for you instead.", "allowedActions": ["form-5564-path"], "factIds": ["fact.def.agree"] },
+    { "id": "esc.def.late", "trigger": "Day 90 (or 150) has passed.", "detectionCues": [], "severity": "hard-stop", "userMessage": "The deadline to petition the Tax Court appears to have passed, and it can't be extended. Please speak with a tax professional or a Low Income Taxpayer Clinic about your remaining options right away.", "allowedActions": ["view-clinic-resources"], "factIds": ["fact.def.deadline"] },
+    { "id": "esc.def.large", "trigger": "Deficiency over $50,000 for a year (regular case only).", "detectionCues": [], "severity": "strong-referral", "userMessage": "Amounts above $50,000 a year can't use the small tax case procedure. We strongly recommend a tax attorney.", "allowedActions": ["prepare-forms-after-acknowledgement"], "factIds": ["fact.def.s-case"] }
+  ],
+  "officialForms": [
+    { "id": "form.tc2", "agency": "U.S. Tax Court", "formNumber": "T.C. Form 2", "title": "Petition (Simplified Form)", "edition": "[VERIFY current revision]", "editionRule": "Current Court version only.", "sourceUrl": "https://www.ustaxcourt.gov/petitioners_start.html", "signatures": ["each petitioner"], "fillRules": ["Notice type and year(s) exactly as printed", "Small case election per user choice (fact.def.s-case)", "Disagreement statements in the petitioner's words", "No SSN on the petition"], "factIds": ["fact.def.petition-forms"] },
+    { "id": "form.tc4", "agency": "U.S. Tax Court", "formNumber": "T.C. Form 4", "title": "Statement of Taxpayer Identification Number", "edition": "[VERIFY]", "editionRule": "Current version only.", "sourceUrl": "https://www.ustaxcourt.gov/petitioners_start.html", "signatures": ["per form"], "fillRules": ["Full TIN only here; not part of the public record"], "factIds": ["fact.def.petition-forms"] },
+    { "id": "form.tc5", "agency": "U.S. Tax Court", "formNumber": "T.C. Form 5", "title": "Request for Place of Trial", "edition": "[VERIFY]", "editionRule": "Current version only.", "sourceUrl": "https://www.ustaxcourt.gov/petitioners_start.html", "signatures": ["per form"], "fillRules": ["City from the Court's list per user choice"], "factIds": ["fact.def.petition-forms"] }
+  ],
+  "requiredDocuments": [
+    { "id": "doc.petition", "title": "Petition (T.C. Form 2)", "origin": "official-form", "when": "always (unless agree path)", "officialFormId": "form.tc2", "signature": { "required": true, "signers": ["each petitioner"], "method": "wet-ink-scan" }, "position": 1 },
+    { "id": "doc.redacted-notice", "title": "Copy of the notice with SSN/TIN redacted", "origin": "agency-notice", "when": "always", "position": 2, "factIds": ["fact.def.petition-forms"] },
+    { "id": "doc.tc4", "title": "Statement of Taxpayer Identification Number (Form 4)", "origin": "official-form", "when": "always", "officialFormId": "form.tc4", "position": 3 },
+    { "id": "doc.tc5", "title": "Request for Place of Trial (Form 5)", "origin": "official-form", "when": "always", "officialFormId": "form.tc5", "position": 4 },
+    { "id": "doc.fee", "title": "$60 filing fee (check/money order in kit, or Pay.gov) or fee-waiver application", "origin": "user-supplied", "when": "always", "originalRequired": true, "position": 5, "factIds": ["fact.def.fee"] }
+  ],
+  "templates": [
+    {
+      "id": "tpl.def.disagreement-statements",
+      "title": "Petition disagreement statements (for T.C. Form 2)",
+      "format": "statement",
+      "slots": [
+        { "slot": "tax_years", "from": "extraction:tax_years", "required": true },
+        { "slot": "statements", "from": "user:petition.disagreements", "required": true },
+        { "slot": "facts", "from": "user:petition.facts", "required": true }
+      ],
+      "body": "Tax year(s): {{tax_years}}\n\nI disagree with the IRS because:\n{{statements}}\n\nFacts supporting my case:\n{{facts}}",
+      "rules": ["Text is the petitioner's own; the model may only shorten, number and clarify with the petitioner's approval", "No legal citations generated by the model", "No SSN or other TIN in the petition text (Form 4 only)", "Organize-only mode applies if any escalation sets it"],
+      "factIds": ["fact.def.petition-forms"]
+    }
+  ],
+  "steps": [
+    { "id": "welcome", "label": "Welcome", "purpose": "Explain the 90-day court deadline, the clinic option and the agree (Form 5564) path; acknowledgement.", "engines": ["eng.irs-notice-triage", "eng.escalation-gate"], "completeWhen": ["court_filing_acknowledged"] },
+    { "id": "upload", "label": "Upload", "purpose": "Every page of the notice of deficiency.", "uses": ["secureUpload", "documentScanning", "extraction"], "requires": ["welcome"], "completeWhen": ["notice_clean"] },
+    { "id": "details", "label": "Details", "purpose": "Names, years, deficiency per year, printed last day, addressed-abroad flag.", "requires": ["upload"], "completeWhen": ["identifiers_confirmed"] },
+    { "id": "timeline", "label": "Deadline", "purpose": "Day 90/150 with weekend/holiday rule; channel recommendation (e-file, counter mail, vendor only with large buffer).", "engines": ["eng.deadline-planner"], "requires": ["details"], "completeWhen": ["deadline_confirmed", "channel_selected"] },
+    { "id": "items", "label": "What you dispute", "purpose": "Per adjustment and penalty: disagree statements in the user's words; S-case choice.", "engines": ["eng.request-itemizer"], "requires": ["details"], "completeWhen": ["disagreements_written", "case_type_chosen"] },
+    { "id": "records", "label": "Keep your records", "purpose": "Checklist only: records are kept for later, not attached (fact.def.petition-forms); fee or fee waiver.", "requires": ["items"], "completeWhen": ["fee_path_chosen"] },
+    { "id": "forms", "label": "Court forms", "purpose": "Fill Forms 2, 4, 5 (and fee waiver); ink signatures; redact the notice copy.", "engines": ["eng.official-form-fill", "eng.wet-ink-signature-loop"], "requires": ["records", "timeline"], "completeWhen": ["forms_signed", "notice_redacted"] },
+    { "id": "draft", "label": "Draft", "purpose": "Final disagreement text inside Form 2.", "uses": ["draft", "draftProvenance"], "requires": ["forms"], "completeWhen": ["draft_saved", "no_unresolved_placeholders"] },
+    { "id": "review", "label": "Checks", "purpose": "No TIN in public documents, signatures, years match, channel meets deadline.", "uses": ["validation"], "requires": ["draft"], "completeWhen": ["no_error_findings"] },
+    { "id": "approve", "label": "Approve", "purpose": "Exact filing set and channel.", "engines": ["eng.packet-assembler", "eng.fulfillment-router"], "requires": ["review"], "completeWhen": ["exact_packet_approved"] },
+    { "id": "mail", "label": "File", "purpose": "DAWSON upload-ready files, counter-mail kit with check placeholder, or vendor mail with large buffer; record proof.", "uses": ["payment", "mailing", "tracking", "proofAudit"], "engines": ["eng.customer-kit"], "requires": ["approve"], "completeWhen": ["filed_via_channel", "proof_recorded"] }
+  ],
+  "gates": [
+    { "id": "court-ack", "kind": "consent", "label": "User acknowledged the court-filing advisory", "required": true, "enforcedBy": "eng.escalation-gate (server)" },
+    { "id": "no-tin-public", "kind": "requirement", "label": "No SSN/TIN in petition or notice copy", "required": true },
+    { "id": "timely-channel", "kind": "requirement", "label": "Channel proves timeliness before day 90/150", "required": true, "enforcedBy": "eng.fulfillment-router" },
+    { "id": "exact-packet-review", "kind": "human_review", "label": "Exact filing approved", "beforeCapability": "approval", "required": true }
+  ],
+  "validation": {
+    "requirement": [
+      { "id": "tin_only_in_form4", "description": "SSN/TIN appears only on Form 4; petition and notice copy are redacted.", "severity": "error", "factIds": ["fact.def.petition-forms"] },
+      { "id": "no_extra_attachments", "description": "No returns, receipts or other documents attached to the petition.", "severity": "error", "factIds": ["fact.def.petition-forms"] },
+      { "id": "addressed_to_court", "description": "Destination is the Tax Court address, never the IRS.", "severity": "error", "factIds": ["fact.def.filing-methods", "fact.def.deadline"] },
+      { "id": "fee_path_present", "description": "Fee check/money order placeholder, Pay.gov plan, or fee-waiver application included.", "severity": "error", "factIds": ["fact.def.fee"] },
+      { "id": "s_case_eligible", "description": "Small case election only when each year is $50,000 or less.", "severity": "error", "factIds": ["fact.def.s-case"] }
+    ],
+    "forbiddenPhrases": ["the IRS has no case", "you will win", "the court will"]
+  },
+  "deadlineModel": {
+    "basis": "mailbox",
+    "proofRequirement": "usps-postmark-proof",
+    "controllingValue": "Last day printed on the notice; otherwise notice date + 90 (150 if addressed outside the U.S.); weekend/D.C. holiday -> next business day (fact.def.deadline)",
+    "targetDeliveryBufferBusinessDays": 10,
+    "channelsInOrder": ["e_file (DAWSON; user submits our PDFs)", "customer_kit (USPS counter certified mail with postmarked receipt; fee check enclosed)", "mail (vendor certified + ERR only when delivery precedes the deadline by the buffer and OQ-P04 is resolved)"]
+  },
+  "packetAssembly": {
+    "sided": 1,
+    "sidedNote": "Court paper filings default to simplex pending verification of Tax Court Rule 23 formatting [VERIFY].",
+    "order": ["T.C. Form 2 petition (signed)", "copy of the notice with SSN/TIN redacted", "T.C. Form 4", "T.C. Form 5", "fee check/money order placeholder or fee-waiver application"],
+    "footerStamp": "none (court forms carry their own layout)",
+    "originals": "The fee check is an original only the customer holds (customer kit)"
+  },
+  "pricing": {
+    "profileKey": "irs-tax-court-petition",
+    "band": "HIGH_STAKES",
+    "basePriceCents": 7999,
+    "includedPages": 15,
+    "mailOptions": "DAWSON upload-ready files and counter-mail kit included; vendor certified + ERR optional when buffer allows",
+    "note": "Court's $60 filing fee is separate and paid by the petitioner.",
+    "status": "proposal"
+  },
+  "landing": {
+    "seoTitle": "Notice of Deficiency: File Your Tax Court Petition on Time",
+    "seoDescription": "Got a CP3219A or notice of deficiency? Prepare the Tax Court's simplified petition forms and file within 90 days by e-file or proven mailing. Not legal advice.",
+    "eyebrow": "Notice Respond · Notice of deficiency",
+    "heroTitle": "You have 90 days to petition the Tax Court. Don't lose that right.",
+    "heroDescription": "A notice of deficiency (CP3219A or Letter 3219) is your chance to contest an IRS tax change before paying it. MailMyPDF helps you fill the Tax Court's own simplified forms from your answers and file on time by e-file or by certified mail with a postmarked receipt.",
+    "whatYouDo": [
+      "See your exact last day to petition, including weekend rules",
+      "Write why you disagree in your own words",
+      "Prepare Tax Court Forms 2, 4 and 5 and redact your notice copy",
+      "File on time by e-file or with a postmarked mailing receipt"
+    ],
+    "whatYouNeed": [
+      "Every page of your notice of deficiency",
+      "A short explanation of what you disagree with",
+      "The $60 filing fee, or a fee-waiver application",
+      "Your spouse's signature if you filed jointly"
+    ],
+    "outputs": [
+      "Completed Tax Court petition forms",
+      "A redacted copy of your notice",
+      "Proof of timely filing"
+    ],
+    "workflowSteps": [
+      ["Upload the notice", "We find your last day to petition"],
+      ["Explain your disagreement", "In your own words"],
+      ["Prepare court forms", "Forms 2, 4 and 5"],
+      ["Sign and check", "No SSN in public documents"],
+      ["File on time", "E-file or certified mail with a postmark"]
+    ],
+    "readyItems": [
+      ["The notice", "CP3219A, Letter 3219 or other notice of deficiency"],
+      ["Your reasons", "What you think the IRS got wrong"],
+      ["Filing fee", "$60, or a waiver if you can't pay"]
+    ],
+    "faqs": [
+      ["How long do I have to file a Tax Court petition?", "90 days from the date of the notice of deficiency (150 if it was addressed to you outside the U.S.). The IRS and the Tax Court can't extend this, and writing to the IRS doesn't extend it."],
+      ["Do I send the petition to the IRS?", "No. File it with the U.S. Tax Court, electronically through DAWSON or on paper to 400 Second Street, N.W., Washington, D.C. 20217-0002. The Court doesn't accept fax or email."],
+      ["How do I prove I mailed it on time?", "The Court treats a petition as timely if the envelope has a legible, timely U.S. Postal Service postmark. Certified or registered mail gives stronger evidence. A private meter or online-postage mark won't prove timely mailing, so MailMyPDF gives you a kit to mail at a post office counter when time is short."],
+      ["What if I agree with the IRS?", "Then you don't petition. The notice explains signing Form 5564 and sending it to the IRS address on the letter."],
+      ["Do I need a lawyer?", "MailMyPDF isn't a law firm, and this is not legal advice. Many people represent themselves using the Court's simplified forms. Low Income Taxpayer Clinics and pro bono programs can help, and we recommend contacting one."]
+    ],
+    "indexable": true,
+    "contentStatus": "scaffold"
+  },
+  "seo": {
+    "primaryKeyword": "notice of deficiency",
+    "secondaryKeywords": ["cp3219a", "tax court petition", "how to petition tax court", "90 day letter irs", "tax court petition deadline", "form 5564"],
+    "entryToCreate": "mailmypdf/src/lib/workflow-seo-entries/cp3219a-response.ts (sources: src.tas.cp3219a, src.taxcourt.start, src.taxcourt.procedure, src.cfr.7502)",
+    "internalLinks": ["notice-respond/cp2000-response", "notice-respond/cp90-collection-notice-response"],
+    "contentAssets": ["Tax Court deadline calculator (notice date -> last day, weekend/holiday)", "Proving timely mailing explainer (7502; private postage pitfall)"]
+  },
+  "marketing": {
+    "positioning": "Keep your right to contest an IRS tax change: correct Tax Court forms, filed on time with proof.",
+    "audience": ["Unresolved CP2000 recipients", "Self-represented taxpayers with small cases"],
+    "channels": ["SEO + deadline calculator", "Lifecycle: CP2000 customers when a CP3219A arrives", "Partnerships with Low Income Taxpayer Clinics (referral both ways) [legal review]"],
+    "complianceRules": ["Lead with the clinic/attorney recommendation", "No outcome or settlement claims", "'Not a law firm' near CTAs"]
+  },
+  "aiPrompts": {
+    "analysisInstructions": "Confirm the document is a statutory notice of deficiency (CP3219A, Letter 3219 or similar) and extract the notice date, any printed last day to petition, each year's deficiency/penalty lines and each listed adjustment verbatim, names, and whether it was addressed outside the U.S. Do not compute the last day (the planner does).",
+    "draftInstructions": "Help the petitioner express, in their own words, which adjustments and penalties they dispute and the key facts, briefly, for T.C. Form 2. Do not add legal arguments, citations, or predictions. Never include an SSN or TIN in petition text.",
+    "systemGuardrails": ["Court filing: strong-referral acknowledgement required", "No petitioner TIN outside Form 4"]
+  },
+  "acceptance": {
+    "scenarios": [
+      { "id": "def-cp3219a-day-30", "description": "CP3219A dated 30 days ago; S case; e-file chosen.", "expect": { "channel": "e_file", "forms": ["TC2", "TC4", "TC5"], "redacted": true }, "required": true },
+      { "id": "def-day-85-paper", "description": "Day 85; paper filing chosen.", "expect": { "channel": "customer_kit", "mailingMethod": "USPS counter certified mail with postmarked receipt" }, "required": true },
+      { "id": "def-day-95", "description": "Day 95.", "expect": { "escalation": "esc.def.late", "workflow": "stopped" }, "required": true },
+      { "id": "def-tin-leak", "description": "SSN appears in the disagreement text.", "expect": { "finding": "tin_only_in_form4", "approval": "blocked" }, "required": true },
+      { "id": "def-agree", "description": "User agrees.", "expect": { "path": "form-5564", "petition": "not prepared" }, "required": true }
+    ]
+  },
+  "openQuestions": [
+    { "id": "OQ-DEF-01", "question": "UPL: is preparing Tax Court forms from a self-represented petitioner's answers for a fee permissible (state UPL rules, Tax Court practice rules)? Limit to scrivener-style form fill if needed.", "owner": "legal", "blocking": "launch" },
+    { "id": "OQ-DEF-02", "question": "Tax Court paper-format rules (Rule 23: paper size, one-sided) and whether Pay.gov can pay the fee after a mailed paper petition.", "owner": "engineering", "blocking": "build" },
+    { "id": "OQ-DEF-03", "question": "Current revisions of T.C. Forms 2, 4, 5 and the fee-waiver application.", "owner": "engineering", "blocking": "build" }
+  ]
+}
