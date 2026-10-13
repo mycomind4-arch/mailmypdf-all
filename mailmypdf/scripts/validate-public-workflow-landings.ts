@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,6 +52,54 @@ function literalBoolean(node: ts.Expression): boolean | undefined {
   return node.kind === ts.SyntaxKind.TrueKeyword ? true : node.kind === ts.SyntaxKind.FalseKeyword ? false : undefined;
 }
 
+function unwrapExpression(node: ts.Expression): ts.Expression {
+  let current = node;
+  while (ts.isAsExpression(current) || ts.isSatisfiesExpression(current) || ts.isParenthesizedExpression(current)) {
+    current = current.expression;
+  }
+  return current;
+}
+
+function findArrayDeclaration(file: ts.SourceFile, name: string): ts.ArrayLiteralExpression | undefined {
+  for (const statement of file.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(declaration.name) || declaration.name.text !== name || !declaration.initializer) continue;
+      const initializer = unwrapExpression(declaration.initializer);
+      if (ts.isArrayLiteralExpression(initializer)) return initializer;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Counts an array-valued config field whose value is an identifier: a const in
+ * the same file, or a named import from a sibling module (for example
+ * long-form landing content kept in landing-content.ts).
+ */
+function countIdentifierArray(file: ts.SourceFile, sourcePath: string, name: string): number {
+  const local = findArrayDeclaration(file, name);
+  if (local) return local.elements.length;
+  for (const statement of file.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    const specifier = statement.moduleSpecifier.text;
+    if (!specifier.startsWith(".")) continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    const element = bindings.elements.find((item) => item.name.text === name);
+    if (!element) continue;
+    const exportedName = element.propertyName?.text ?? element.name.text;
+    const base = path.resolve(path.dirname(sourcePath), specifier.replace(/\.(js|ts)$/, ""));
+    for (const candidate of [`${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")]) {
+      if (!existsSync(candidate)) continue;
+      const imported = ts.createSourceFile(candidate, readFileSync(candidate, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+      const array = findArrayDeclaration(imported, exportedName);
+      return array ? array.elements.length : 0;
+    }
+  }
+  return 0;
+}
+
 function parseConfig(sourcePath: string, source: string): ParsedConfig {
   const file = ts.createSourceFile(sourcePath, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   let object: ts.ObjectLiteralExpression | undefined;
@@ -75,9 +124,12 @@ function parseConfig(sourcePath: string, source: string): ParsedConfig {
     if (!name) continue;
 
     if (countedFields.has(name)) {
-      result.counts[name] = ts.isArrayLiteralExpression(property.initializer)
-        ? property.initializer.elements.length
-        : 0;
+      const value = unwrapExpression(property.initializer);
+      result.counts[name] = ts.isArrayLiteralExpression(value)
+        ? value.elements.length
+        : ts.isIdentifier(value)
+          ? countIdentifierArray(file, sourcePath, value.text)
+          : 0;
       continue;
     }
 
