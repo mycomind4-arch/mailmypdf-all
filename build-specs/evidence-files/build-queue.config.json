@@ -324,6 +324,14 @@
       ]
     }
   },
+  "rebuildBeforeGates": {
+    "comment": "Build items rebuild workspace packages after the agent's changes (work job) or the patch (verify job), so gates that import dist/ test the patched code. Compile only.",
+    "command": "pnpm --filter ./mailmypdf run prebuild && if [ -f {vertical}/package.json ]; then pnpm --filter \"$(node -p \"require('./{vertical}/package.json').name\")^...\" --workspace-concurrency=2 run build; fi",
+    "kinds": [
+      "build"
+    ],
+    "timeoutSeconds": 1200
+  },
   "gates": [
     {
       "id": "evidence-files",

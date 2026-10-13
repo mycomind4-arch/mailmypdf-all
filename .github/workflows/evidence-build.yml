@@ -284,13 +284,14 @@ jobs:
           name: factory-work-${{ github.run_id }}
           path: ${{ runner.temp }}/work
 
-      # Gates run patched code. They run as a separate user that cannot write
-      # the verdict directory or this runner's step files, and all of its
-      # processes are killed after each gate.
+      # Gates run patched code. Each gate runs as a separate user that owns the
+      # working tree only while it runs (never .git or node_modules), cannot
+      # write the verdict directory or this runner's step files, and has all of
+      # its processes killed afterwards; the judge then checks with git that the
+      # gate changed no tracked or unignored files (scripts/evidence-build.mjs).
       - name: Prepare an unprivileged user for gates
         run: |
           sudo useradd --create-home --shell /bin/bash factory-gate
-          chmod -R a+rwX "$GITHUB_WORKSPACE"
           mkdir -p "$RUNNER_TEMP/verdict"
           chmod 700 "$RUNNER_TEMP/verdict"
 

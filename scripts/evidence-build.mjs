@@ -52,7 +52,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { tmpdir, userInfo } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -677,20 +677,61 @@ function gateEnv() {
 }
 
 /**
- * In the verify job, gates run patched code. EVIDENCE_BUILD_GATE_USER runs
- * them as a separate OS user that cannot write the judge's output or the
- * runner's step files, and every process of that user is killed after each
- * gate, so patched code cannot forge the verdict.
+ * In the verify job, gates run patched code. With EVIDENCE_BUILD_GATE_USER set,
+ * each gate runs as that separate OS user, which:
+ *   - owns the working tree only while its gate runs (so builds can write
+ *     outputs), never .git or node_modules, which stay read-only to it;
+ *   - cannot write the judge's verdict directory or the runner's step files;
+ *   - has every process killed when its gate ends.
+ * After each gate the tree is handed back and `git status` (with git's
+ * code-running features disabled, on a .git the gate could not touch) must
+ * match the post-patch state, so one gate cannot rewrite scripts, package
+ * files or tests to fake another gate's result.
  */
 const GATE_USER = process.env.EVIDENCE_BUILD_GATE_USER || null;
+
+function sudo(args, options = {}) {
+  return spawnSync("sudo", ["-n", ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024, ...options });
+}
+
+function chownTree(owner) {
+  // Everything except .git and node_modules directories (and what is inside them).
+  return sudo(["find", ROOT, "(", "-name", ".git", "-o", "-name", "node_modules", ")", "-prune", "-o", "-exec", "chown", "-h", owner, "{}", "+"]);
+}
+
+let gateCachesReady = false;
+function prepareGateCaches() {
+  if (gateCachesReady) return;
+  gateCachesReady = true;
+  // Build tools write caches inside node_modules; give the gate user only those directories.
+  const dirs = sudo(["find", ROOT, "-name", ".git", "-prune", "-o", "-type", "d", "-name", "node_modules", "-print", "-prune"]).stdout.split("\n").filter(Boolean);
+  for (const dir of dirs) {
+    sudo(["install", "-d", "-o", GATE_USER, join(dir, ".vite"), join(dir, ".vite", "vitest"), join(dir, ".cache"), join(dir, ".vitest")]);
+  }
+}
+
+function treeState() {
+  return git(["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"], { allowFailure: true })
+    .split("\0").filter((entry) => entry && !entry.slice(3).startsWith(`${config.workDir}/`)).sort().join("\n");
+}
 
 function spawnGate(command, timeoutSeconds) {
   const options = { cwd: ROOT, encoding: "utf8", timeout: timeoutSeconds * 1000, maxBuffer: 256 * 1024 * 1024 };
   if (!GATE_USER) return spawnSync(command, { ...options, shell: true, env: gateEnv() });
+  prepareGateCaches();
+  const runner = userInfo().username;
+  const before = treeState();
+  const handOff = chownTree(GATE_USER);
+  if (handOff.status !== 0) return { status: 1, stdout: "", stderr: `could not hand the tree to the gate user: ${handOff.stderr}` };
   const env = gateEnv();
   const keep = ["PATH", "CI", "FORCE_COLOR", "LANG", "TZ", "PNPM_HOME"].filter((key) => env[key] !== undefined).map((key) => `${key}=${env[key]}`);
-  const result = spawnSync("sudo", ["-n", "-u", GATE_USER, "-H", "env", "-i", ...keep, `HOME=/home/${GATE_USER}`, "bash", "-c", command], options);
-  spawnSync("sudo", ["-n", "pkill", "-KILL", "-u", GATE_USER], { stdio: "ignore" });
+  const result = sudo(["-u", GATE_USER, "-H", "env", "-i", ...keep, `HOME=/home/${GATE_USER}`, "bash", "-c", command], options);
+  sudo(["pkill", "-KILL", "-u", GATE_USER], { stdio: "ignore" });
+  chownTree(runner);
+  const after = treeState();
+  if (after !== before) {
+    return { ...result, status: 1, stderr: `${result.stderr ?? ""}\nThe gate modified tracked or unignored files; its result is not trusted.` };
+  }
   return result;
 }
 
@@ -895,6 +936,19 @@ function runGates(item, baseline = null, { only = null, log = () => {}, context 
     log(`    ${verdict.ok ? "ok" : "FAIL"} (${Math.round(result.durationMs / 1000)}s) ${verdict.note}`);
   }
   return { ok: results.every((result) => result.ok), results };
+}
+
+/**
+ * Gates that import workspace packages from dist/ must see the patched code,
+ * so build items rebuild first (compile only; package scripts are forbidden
+ * paths, so they are the base versions).
+ */
+function rebuildBeforeGates(item, log) {
+  const rebuild = config.rebuildBeforeGates;
+  if (!rebuild?.command || !(rebuild.kinds ?? ["build"]).includes(item.kind)) return null;
+  const command = substitute(rebuild.command, item);
+  log(`  rebuild: ${command}`);
+  return spawnGate(command, rebuild.timeoutSeconds ?? 900);
 }
 
 function summarizeGates(gates) {
@@ -1396,6 +1450,7 @@ function run(queue, requested, agents, log, { stage = "any", rank = false } = {}
       continue;
     }
     log("Gates:");
+    rebuildBeforeGates(item, log);
     gates = runGates(item, baseline, { log, context });
     if (!gates.ok) {
       feedback = [scope && !scope.ok ? feedbackFrom(scope, null) : null, feedbackFrom(null, gates)].filter(Boolean).join("\n");
@@ -1535,7 +1590,10 @@ function verify(queue, options, log) {
   if (applyError) return done({ ok: false, outcome: "failed", reason: `the patch does not apply: ${applyError}` });
   const scope = checkScope(item, result.base);
   log("Gates (patched):");
+  const rebuild = rebuildBeforeGates(item, log);
   const gates = runGates(item, baseline, { log, context });
+  if (rebuild && rebuild.status !== 0) gates.results.unshift({ id: "rebuild", label: "Rebuild packages from the patch", command: config.rebuildBeforeGates?.command, mode: "required", exitCode: rebuild.status, ok: false, note: `exit ${rebuild.status}`, durationMs: 0, tail: `${rebuild.stdout ?? ""}${rebuild.stderr ?? ""}`.slice(-TAIL_CHARS) });
+  gates.ok = gates.results.every((entry) => entry.ok);
   const reviewOk = !needsReview(item) || result.review?.verdict === "accept";
   const missing = missingTargets(item);
   const ok = scope.ok && scope.files.length > 0 && gates.ok && reviewOk;
