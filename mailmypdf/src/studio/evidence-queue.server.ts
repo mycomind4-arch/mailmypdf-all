@@ -94,8 +94,13 @@ async function readRemoteFile(path: string): Promise<{ text: string; sha: string
   const response = await github(`/repos/${repository()}/contents/${path}?ref=${encodeURIComponent(branch())}`);
   if (response.status === 404) return null;
   if (!response.ok) throw new EvidenceQueueError(`GitHub returned ${response.status} reading ${path}.`, 502);
-  const body = (await response.json()) as { content?: string; sha: string };
-  return { text: decodeBase64Utf8(body.content ?? ""), sha: body.sha };
+  const body = (await response.json()) as { content?: string; encoding?: string; sha: string };
+  if (body.content && body.encoding !== "none") return { text: decodeBase64Utf8(body.content), sha: body.sha };
+  // Files over 1 MB come back without content; the blob API serves them up to 100 MB.
+  const blob = await github(`/repos/${repository()}/git/blobs/${body.sha}`);
+  if (!blob.ok) throw new EvidenceQueueError(`GitHub returned ${blob.status} reading ${path}.`, 502);
+  const blobBody = (await blob.json()) as { content?: string };
+  return { text: decodeBase64Utf8(blobBody.content ?? ""), sha: body.sha };
 }
 
 async function localRoot(): Promise<string> {
