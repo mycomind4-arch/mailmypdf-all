@@ -10,6 +10,7 @@ import {
   CircleHelp,
   FileClock,
   FolderOpen,
+  Hammer,
   Home,
   KeyRound,
   LogOut,
@@ -56,6 +57,7 @@ export const primaryItems: SidebarItem[] = [
 export const adminItems: SidebarItem[] = [
   { label: "Studio", href: "/studio", icon: Sparkles, exact: true },
   { label: "Workflow Builder", href: "/studio/builder", icon: Workflow },
+  { label: "Build Queue", href: "/studio/build-queue", icon: Hammer },
   { label: "Engine Workbench", href: "/studio/engines", icon: Boxes },
   { label: "Super Agent Chat", href: "/studio/super-agent", icon: BrainCircuit },
   { label: "Operations", href: "/admin", icon: Home, exact: true },

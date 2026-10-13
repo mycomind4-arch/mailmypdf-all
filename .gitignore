@@ -24,3 +24,6 @@ coverage
 
 # Supabase CLI local link state
 supabase/.temp/
+
+# Evidence build queue scratch space (prompts, gate baselines, agent reports, patches)
+.evidence-build/

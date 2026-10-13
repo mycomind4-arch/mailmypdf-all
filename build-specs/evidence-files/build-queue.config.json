@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "description": "Configuration for the cloud evidence build queue (scripts/evidence-build.mjs, .github/workflows/evidence-build.yml). The queue state lives in build-queue.json next to this file.",
+  "evidenceRoot": "build-specs/evidence-files",
+  "queueFile": "build-specs/evidence-files/build-queue.json",
+  "workDir": ".evidence-build",
+  "verticalOrder": [
+    "notice-respond",
+    "immigration-mail"
+  ],
+  "maxAttemptsPerRun": 3,
+  "maxRunsPerItem": 4,
+  "budget": {
+    "comment": "Agent spend caps in USD, taken from the Claude CLI cost report. With a Claude subscription token the figure is notional but still caps usage. Runs stop when the month total reaches monthlyUsd.",
+    "monthlyUsd": 300,
+    "perRunUsd": 40
+  },
+  "agent": {
+    "model": "claude-opus-5-5",
+    "maxTurns": 150,
+    "allowedTools": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "TodoWrite",
+      "Bash(pnpm:*)",
+      "Bash(node:*)",
+      "Bash(npx tsc:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(ls:*)",
+      "Bash(find:*)",
+      "Bash(wc:*)"
+    ],
+    "disallowedTools": [
+      "Bash(git push:*)",
+      "Bash(git commit:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git branch:*)",
+      "Bash(git worktree:*)",
+      "Bash(git reset:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm remove:*)",
+      "Bash(pnpm dlx:*)",
+      "WebFetch",
+      "WebSearch"
+    ]
+  },
+  "scope": {
+    "comment": "A changed file passes when it matches a buildTargets path of the item or its extends chain, or one of allowedPaths, and matches none of forbiddenPaths. {vertical} and {id} are substituted per item.",
+    "allowedPaths": [
+      "{vertical}/workflows/{id}/**",
+      "{vertical}/tests/acceptance/{id}/**",
+      "{vertical}/tests/{id}*.test.ts",
+      "packages/workflows/src/**/*.test.ts",
+      "packages/workflows/src/generated/**",
+      "mailmypdf/WORKFLOW_INVENTORY.json",
+      "mailmypdf/src/routeTree.gen.ts",
+      "mailmypdf/src/lib/workflow-seo-entries/index.ts",
+      "docs/migrations/legacy-workflow-inventory.json"
+    ],
+    "forbiddenPaths": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      "**/AGENTS.md",
+      "**/CLAUDE.md",
+      "context/**",
+      "build-specs/**",
+      "scripts/check-evidence-files.mjs",
+      "scripts/evidence-build.mjs",
+      ".github/**",
+      ".claude/**",
+      "package.json",
+      "**/package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "turbo.json",
+      "**/tsconfig*.json",
+      "**/vitest*.config.*",
+      "**/supabase/migrations/**",
+      "supabase/**",
+      "**/.env*",
+      "credentials.rtfd/**",
+      "mailmypdf/src/lib/secure-core/**",
+      "packages/payment-fulfillment/**",
+      "packages/security/**",
+      "packages/mailing-client/**",
+      "mailmypdf/src/lib/*stripe*",
+      "mailmypdf/src/lib/*payment*",
+      "mailmypdf/src/routes/api*webhook*",
+      "mailmypdf/src/studio/**",
+      "mailmypdf/src/routes/api.studio*",
+      "mailmypdf/src/routes/_authenticated/studio/**"
+    ],
+    "deletionOnlyPaths": {
+      "comment": "Files the builder may only shrink. Removing a workflow from the step-workflow legacy allowlist after migrating it is tightening; adding to it is the failure mode the HARD RULE in AGENTS.md exists to stop.",
+      "paths": [
+        "scripts/check-step-workflow-execution.mjs"
+      ]
+    },
+    "ignoredPaths": [
+      ".evidence-build/**"
+    ]
+  },
+  "gates": [
+    {
+      "id": "evidence-files",
+      "label": "Evidence files (strict)",
+      "command": "node scripts/check-evidence-files.mjs --strict",
+      "mode": "required",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "step-workflow",
+      "label": "Execution UI uses @mailmypdf/step-workflow",
+      "command": "node scripts/check-step-workflow-execution.mjs",
+      "mode": "required",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "pricing-guard",
+      "label": "Existing prices unchanged; new price profiles not live",
+      "command": "cd mailmypdf && pnpm --silent exec tsx -e \"import('../packages/pricing/src/index.ts').then(m=>console.log(JSON.stringify({catalog:m.WORKFLOW_PRICING_CATALOG,fulfillment:m.FULFILLMENT_COSTS,mailClassPrices:m.MAIL_CLASS_PRICES,prices:m.PRICES})))\"",
+      "mode": "invariant",
+      "invariant": "pricing",
+      "timeoutSeconds": 120
+    },
+    {
+      "id": "registry",
+      "label": "Canonical workflow registry",
+      "command": "pnpm registry:check",
+      "mode": "required",
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "materialize",
+      "label": "Reviewed specs materialize without drift",
+      "command": "pnpm workflow:materialize:check",
+      "mode": "required",
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "seo-authority",
+      "label": "SEO Authority Gate",
+      "command": "pnpm --filter ./mailmypdf seo:authority:validate",
+      "mode": "required",
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "seo-landing",
+      "label": "Public workflow landing gate",
+      "command": "pnpm --filter ./mailmypdf seo:landing:validate",
+      "mode": "required",
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "secure-fulfillment",
+      "label": "Secure workflow payment-to-mailing invariants",
+      "command": "node --test mailmypdf/tests/secure-workflow-fulfillment.test.mjs",
+      "mode": "no-regression",
+      "countPattern": "# fail (\\d+)",
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "fulfillment-test",
+      "label": "@mailmypdf/fulfillment tests",
+      "command": "pnpm --filter @mailmypdf/fulfillment test",
+      "mode": "no-regression",
+      "countPattern": "# fail (\\d+)",
+      "timeoutSeconds": 900
+    },
+    {
+      "id": "workflows-test",
+      "label": "@mailmypdf/workflows tests",
+      "command": "pnpm --filter @mailmypdf/workflows test",
+      "mode": "no-regression",
+      "timeoutSeconds": 1200,
+      "countPattern": "# fail (\\d+)"
+    },
+    {
+      "id": "vertical-test",
+      "label": "{vertical} unit tests",
+      "command": "pnpm --filter ./{vertical} test",
+      "mode": "no-regression",
+      "when": {
+        "verticalScript": "test"
+      },
+      "timeoutSeconds": 1200,
+      "countPattern": "Tests\\s+(\\d+) failed"
+    },
+    {
+      "id": "vertical-acceptance",
+      "label": "{vertical} acceptance tests",
+      "command": "pnpm --filter ./{vertical} test:acceptance",
+      "mode": "no-regression",
+      "when": {
+        "verticalScript": "test:acceptance"
+      },
+      "timeoutSeconds": 1200,
+      "countPattern": "Tests\\s+(\\d+) failed"
+    },
+    {
+      "id": "vertical-typecheck",
+      "label": "{vertical} typecheck (error count must not grow)",
+      "command": "pnpm --filter ./{vertical} typecheck",
+      "mode": "no-regression",
+      "countPattern": "error TS\\d+",
+      "when": {
+        "verticalScript": "typecheck"
+      },
+      "timeoutSeconds": 1200
+    }
+  ]
+}

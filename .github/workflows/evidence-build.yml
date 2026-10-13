@@ -1,0 +1,218 @@
+name: Evidence build queue
+
+# Builds one workflow from its evidence file per run, in queue order
+# (build-specs/evidence-files/build-queue.json). Runs are serial. The agent
+# has no push credentials; scripts/evidence-build.mjs judges its work (scope,
+# price guard, gates against a pre-run baseline) from a copy outside the
+# checkout, and only then does the landing step push to main.
+#
+# Pushes made with the workflow token do not trigger other workflows, so a
+# landed build never auto-deploys. This workflow dispatches Workspace UI
+# verification on main afterwards; deploy-mailmypdf.yml deploys only after a
+# human push (workflow_run event == push) or a manual dispatch.
+#
+# Setup (owner): add repository secret ANTHROPIC_API_KEY, or
+# CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`. Without one, runs exit
+# early with a notice. Pause/resume, retry and skip live in Studio > Build
+# Queue, or `node scripts/evidence-build.mjs pause|resume|record`.
+
+run-name: "Evidence build: ${{ inputs.item || 'next queued workflow' }}"
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      item:
+        description: "Queue item id (<vertical>/<workflow-id>). Empty = next queued item. Explicit items run even while the queue is paused."
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: evidence-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build one workflow from its evidence file
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - name: Check builder credentials
+        id: creds
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Evidence builder not set up::Add the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN repository secret to enable cloud builds."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Copy the judge outside the checkout
+        if: steps.creds.outputs.ready == 'true'
+        run: |
+          judge="$RUNNER_TEMP/evidence-build"
+          mkdir -p "$judge"
+          cp scripts/evidence-build.mjs .github/scripts/evidence-build-land.sh build-specs/evidence-files/build-queue.config.json "$judge/"
+          {
+            echo "EVIDENCE_BUILD_ROOT=$GITHUB_WORKSPACE"
+            echo "EVIDENCE_BUILD_CONFIG=$judge/build-queue.config.json"
+            echo "EB=node $judge/evidence-build.mjs"
+            echo "LAND=$judge/evidence-build-land.sh"
+          } >> "$GITHUB_ENV"
+
+      - name: Pick the item
+        id: pick
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          REQUESTED: ${{ inputs.item }}
+        run: |
+          if [ -n "$REQUESTED" ]; then
+            if ! printf '%s' "$REQUESTED" | grep -Eq '^[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*$'; then
+              echo "::error::Invalid item id: expected <vertical>/<workflow-id>."
+              exit 1
+            fi
+            item="$REQUESTED"
+          else
+            item=$($EB next --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).id??""))')
+          fi
+          echo "item=$item" >> "$GITHUB_OUTPUT"
+          if [ -z "$item" ]; then
+            echo "::notice title=Nothing to build::The queue is empty or paused."
+            $EB status >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: pnpm/action-setup@v4
+        if: steps.pick.outputs.item != ''
+        with:
+          version: 9.10.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        if: steps.pick.outputs.item != ''
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install workspace
+        if: steps.pick.outputs.item != ''
+        run: pnpm install --frozen-lockfile
+
+      # mailmypdf imports @mailmypdf/workflows and friends from dist/. A stale
+      # dist produced a false "authority review metadata drift" on 2026-10-12.
+      - name: Build workspace packages
+        if: steps.pick.outputs.item != ''
+        env:
+          ITEM: ${{ steps.pick.outputs.item }}
+        run: |
+          pnpm --filter ./mailmypdf run prebuild
+          vertical="${ITEM%%/*}"
+          if [ -f "$vertical/package.json" ]; then
+            package_name=$(node -p "require('./${vertical}/package.json').name")
+            pnpm --filter "${package_name}^..." --workspace-concurrency=2 run build
+          fi
+
+      - name: Install Claude Code
+        if: steps.pick.outputs.item != ''
+        run: npm install -g @anthropic-ai/claude-code@2.1.270
+
+      - name: Build with Claude (baseline gates, agent, scope, gates; up to 3 attempts)
+        id: run
+        if: steps.pick.outputs.item != ''
+        env:
+          ITEM: ${{ steps.pick.outputs.item }}
+          KEY_A: ${{ secrets.ANTHROPIC_API_KEY }}
+          KEY_O: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "$KEY_A" ]; then export ANTHROPIC_API_KEY="$KEY_A"; fi
+          if [ -n "$KEY_O" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$KEY_O"; fi
+          unset KEY_A KEY_O
+          line=$($EB run "$ITEM" --agent claude | tail -n 1)
+          echo "$line"
+          outcome=$(printf '%s' "$line" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>process.stdout.write(JSON.parse(s).outcome))')
+          echo "outcome=$outcome" >> "$GITHUB_OUTPUT"
+
+      - name: Land on main and record the outcome
+        id: land
+        if: steps.run.outputs.outcome == 'built' || steps.run.outputs.outcome == 'partial' || steps.run.outputs.outcome == 'failed'
+        env:
+          ITEM: ${{ steps.pick.outputs.item }}
+          OUTCOME: ${{ steps.run.outputs.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GITHUB_TOKEN: ${{ github.token }}
+          SCAN_A: ${{ secrets.ANTHROPIC_API_KEY }}
+          SCAN_O: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: bash "$LAND"
+
+      - name: Verify main with Workspace UI CI
+        if: steps.land.outputs.landed_outcome == 'built' || steps.land.outputs.landed_outcome == 'partial'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run workspace-ui-ci.yml --ref main --repo "$GITHUB_REPOSITORY"
+
+      - name: Summarize
+        if: always() && steps.pick.outputs.item != ''
+        run: |
+          result="$GITHUB_WORKSPACE/.evidence-build/result.json"
+          if [ -f "$result" ]; then
+            node -e '
+              const r = require(process.argv[1]);
+              const out = [
+                `## ${r.id}: ${r.outcome}`,
+                r.reason ? `**Why:** ${r.reason}` : "",
+                r.report?.summary ?? "",
+                "",
+                `Attempts: ${r.attempts} · Agent cost: $${r.costUsd} · Files: ${r.files?.length ?? 0}`,
+                "",
+                "| Gate | Result | Note |", "|---|---|---|",
+                ...(r.gateSummary ?? []).map((g) => `| ${g.id} | ${g.ok ? "ok" : "FAIL"} | ${String(g.note).replace(/\|/g, "/")} |`),
+                ...(r.scopeViolations?.length ? ["", "Scope violations:", ...r.scopeViolations.map((v) => `- ${v.file}: ${v.reason}`)] : []),
+                ...(r.report?.followUps?.length ? ["", "Needs a human:", ...r.report.followUps.map((x) => `- ${x}`)] : []),
+              ];
+              console.log(out.join("\n"));
+            ' "$result" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Agent transcripts can echo anything the agent saw. Strip credential
+      # values before the scratch directory becomes a downloadable artifact.
+      - name: Redact credentials from run files
+        if: always() && steps.pick.outputs.item != ''
+        env:
+          SCAN_A: ${{ secrets.ANTHROPIC_API_KEY }}
+          SCAN_O: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          [ -d .evidence-build ] || exit 0
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const secrets = [process.env.SCAN_A, process.env.SCAN_O].filter(Boolean);
+            const walk = (d) => fs.readdirSync(d).flatMap((n) => { const p = path.join(d, n); return fs.statSync(p).isDirectory() ? walk(p) : [p]; });
+            for (const file of walk(".evidence-build")) {
+              let text = fs.readFileSync(file, "utf8");
+              let changed = false;
+              for (const s of secrets) if (text.includes(s)) { text = text.split(s).join("[REDACTED]"); changed = true; }
+              if (changed) fs.writeFileSync(file, text);
+            }
+          '
+
+      - name: Upload run files (prompts, gate results, report, patch)
+        if: always() && steps.pick.outputs.item != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-build-${{ github.run_id }}
+          path: .evidence-build/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14
