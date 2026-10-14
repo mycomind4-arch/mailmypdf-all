@@ -6,7 +6,7 @@
  * HMAC-signed "experiment.variant" pairs so a client can only report exposure
  * for a variant it was actually served.
  */
-import { parseAssignmentCookie, pickVariant, type ExperimentSlot, type ExperimentVariant, type ServedVariant } from "@/lib/experiments/engine";
+import { parseAssignmentTokens, pickVariant, type ExperimentSlot, type ExperimentVariant, type ServedVariant } from "@/lib/experiments/engine";
 
 export type { ServedVariant } from "@/lib/experiments/engine";
 
@@ -116,8 +116,8 @@ export async function recordExposure(token: string, consented: boolean): Promise
 }
 
 /**
- * Experiment assignments from the current request's first-party cookie, for
- * case attribution. The cookie exists only for visitors who accepted
+ * Verified experiment assignments from the current request's first-party
+ * cookie (signed tokens only), for case attribution. The cookie exists only for visitors who accepted
  * analytics. Returns {} outside a request or when experiments are off.
  */
 export async function assignmentsFromRequest(): Promise<Record<string, string>> {
@@ -126,7 +126,13 @@ export async function assignmentsFromRequest(): Promise<Record<string, string>> 
     const { getRequest } = await import("@tanstack/react-start/server");
     const cookie = getRequest()?.headers.get("cookie") ?? "";
     const raw = cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${ASSIGNMENT_COOKIE}=`));
-    return raw ? parseAssignmentCookie(decodeURIComponent(raw.slice(ASSIGNMENT_COOKIE.length + 1))) : {};
+    if (!raw) return {};
+    const assignments: Record<string, string> = {};
+    for (const token of parseAssignmentTokens(decodeURIComponent(raw.slice(ASSIGNMENT_COOKIE.length + 1)))) {
+      const verified = await verifyAssignment(token);
+      if (verified) assignments[verified.experimentId] = verified.variantId;
+    }
+    return assignments;
   } catch {
     return {};
   }

@@ -6,10 +6,10 @@ import {
   FORBIDDEN_COPY_PATTERNS,
   lintVariant,
   optimizeAllocation,
-  parseAssignmentCookie,
+  mergeAssignmentTokens,
+  parseAssignmentTokens,
   pickVariant,
   seededRandom,
-  serializeAssignmentCookie,
   servingWeights,
   type ExperimentVariant,
 } from "../src/lib/experiments/engine";
@@ -63,9 +63,12 @@ test("Thompson sampling favors the variant with more profit per consented view, 
   assert.equal(concludedWinner([{ ...stats[0], paid: 20 }, { ...stats[1], paid: 21 }], even.probabilityBest, 400), null, "a near tie does not conclude");
 });
 
-test("assignment cookie keeps only well-formed experiment.variant pairs", () => {
+test("assignment cookie keeps only well-formed signed tokens, one per experiment", () => {
   const id = "11111111-2222-4333-8444-555555555555";
-  assert.deepEqual(parseAssignmentCookie(`${id}.b, junk, ${id.slice(0, 35)}.c, <script>.x`), { [id]: "b" });
-  assert.equal(serializeAssignmentCookie({ [id]: "b" }), `${id}.b`);
-  assert.deepEqual(parseAssignmentCookie(undefined), {});
+  const other = "66666666-7777-4888-8999-000000000000";
+  const sig = "A".repeat(22);
+  const token = `${id}.b.${sig}`;
+  assert.deepEqual(parseAssignmentTokens(`${token}, junk, ${id}.c, <script>.x.${sig}`), [token], "unsigned or malformed entries are dropped");
+  assert.equal(mergeAssignmentTokens(token, [`${id}.c.${"B".repeat(22)}`, `${other}.control.${sig}`]), `${id}.c.${"B".repeat(22)},${other}.control.${sig}`, "a newer token for the same experiment replaces the older one");
+  assert.deepEqual(parseAssignmentTokens(undefined), []);
 });

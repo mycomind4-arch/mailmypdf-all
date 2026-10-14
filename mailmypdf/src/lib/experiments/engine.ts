@@ -188,16 +188,25 @@ export function pooledMarginPerPaid(stats: readonly VariantStats[], estimateMarg
   return Math.max(1, Math.round(estimateMargin(revenue, paid) / paid));
 }
 
-/** Parse the first-party assignment cookie: "expId.variantId" entries, comma separated. */
-export function parseAssignmentCookie(value: string | null | undefined): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const part of (value ?? "").split(",").slice(0, 8)) {
-    const match = /^([0-9a-f-]{36})\.([a-z0-9-]{1,32})$/.exec(part.trim());
-    if (match) out[match[1]] = match[2];
+const TOKEN = /^([0-9a-f-]{36})\.([a-z0-9-]{1,32})\.([A-Za-z0-9_-]{22})$/;
+
+/**
+ * The first-party assignment cookie holds the server-signed tokens a visitor
+ * was served ("experiment.variant.signature", comma separated, at most 8, one
+ * per experiment). The server verifies each signature before crediting a case,
+ * so a visitor cannot claim a variant they were never shown.
+ */
+export function parseAssignmentTokens(value: string | null | undefined): string[] {
+  const byExperiment = new Map<string, string>();
+  for (const part of (value ?? "").split(",").slice(0, 16)) {
+    const token = part.trim();
+    const match = TOKEN.exec(token);
+    if (match) byExperiment.set(match[1], token);
   }
-  return out;
+  return [...byExperiment.values()].slice(-8);
 }
 
-export function serializeAssignmentCookie(assignments: Readonly<Record<string, string>>): string {
-  return Object.entries(assignments).slice(-8).map(([experiment, variant]) => `${experiment}.${variant}`).join(",");
+/** Adds served tokens to the cookie value, replacing earlier tokens for the same experiment. */
+export function mergeAssignmentTokens(existing: string | null | undefined, tokens: readonly string[]): string {
+  return parseAssignmentTokens([...parseAssignmentTokens(existing), ...tokens].join(",")).join(",");
 }
