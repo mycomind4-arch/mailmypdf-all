@@ -1,5 +1,10 @@
 # MailMyPDF factory status
 
+## 2026-10-13 — Project agents and last review finding (implemented)
+
+- **Agents:** `.claude/agents/` now holds 11 agents. Eight are adapted from msitarzewski/agency-agents (MIT, commit `bd956db0`, every file read in full first): minimal-change-engineer, code-reviewer, privacy-engineer, payments-reviewer, ai-code-security-auditor, accessibility-auditor, seo-specialist, ai-citation-strategist. Each carries the MailMyPDF rules (step-workflow, main only, evidence facts, approval/payment boundaries, copy rules, honest status) above the original body; reviewers are read-only. Written for this repo: `reality-checker` (evidence discipline mapped to MailMyPDF's real checks and journeys), `mailmypdf-workflow-builder`, `mailmypdf-evidence-reviewer`. Rejected after review and why: `THIRD_PARTY_LICENSES.md`.
+- **Experiments:** the assignment cookie now carries server-signed tokens verified at case creation, and browsers report each variant once per session (`tests/experiments-signing.test.ts`).
+
 ## 2026-10-13 — Self-optimizing loop: ratings, performance, landing experiments, daily optimizer (implemented, locally verified, not deployed)
 
 - **Measure:** migration `20261013120000_workflow_ratings_and_performance.sql` (ratings, one per mailed order, private comments, testimonial only with consent and admin approval; `workflow_performance(since)` aggregate). Order page rating card (order-link authorized, no review gating). Studio `/studio/performance`: revenue, estimated profit (Stripe 2.9%+30¢, certified/standard postage, $5 AI), conversion, biggest drop-off, ratings, feedback with testimonial approval.
