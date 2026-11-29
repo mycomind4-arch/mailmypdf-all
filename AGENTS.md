@@ -1,5 +1,9 @@
 # MailMyPDF agent operating instructions
 
+## OWNER DIRECTIVE — 2026-11-29: free PDF-only product
+
+The owner has explicitly changed the product objective. This section supersedes all older instructions requiring checkout, postage, payment, physical mailing, fulfillment tracking or paid AI. Preserve the existing workflow inventory, authenticated case ownership, secure document intake, evidence provenance, exact-packet review and validation. The customer journey ends with an authenticated download of the reviewed PDF, at no charge. No new Stripe checkout, Lob submission, paid-model fallback or new paid infrastructure is permitted. Preserve historical paid-order records and any outstanding customer obligations; do not erase records or cancel/refund previous orders automatically. Retire all public paid/mailed-order entry points and MCP tools in coordination with the PDF replacement, and verify server-side denial of legacy mutations before declaring migration complete. Do not confuse an old published deployment with the target product. Use free-plan Cloudflare Workers AI only after the model, budget, privacy and document-extraction tests pass; no paid fallback. Keep verified email registration and privacy-minimized usage analytics. The implementation and deployment remain separate from this policy change. See `context/FREE_PDF_PRODUCT.md`.
+
 ## HARD RULE: workflow execution UI is @mailmypdf/step-workflow, no exceptions
 
 Before writing or touching ANY workflow's `start/` execution UI, run:
@@ -46,7 +50,7 @@ above is the source of truth and will fail loudly rather than silently drift.
 Build one dependable MailMyPDF application and a supervised workflow factory.
 Customers must be able to discover a workflow, authenticate without losing their
 destination, start or resume an owned matter, prepare evidence and documents,
-review and approve the exact output, pay, mail, track, and retain proof.
+review and approve the exact output, download the PDF for free, and retain the document and review history.
 Public visitors, authenticated users, and administrators require intentional,
 consistent shells and server-enforced access boundaries throughout the ecosystem.
 Studio coordinates Codex/Claude work and verifies real workflow/PDF outcomes.
@@ -99,7 +103,7 @@ past sessions kept drifting back to plain forms mid-build.
 - Distinguish: implemented, locally verified, environment-blocked, and production-verified.
 - A build, route file, agent success message, or simulated payment does not establish
   customer readiness. Missing tests are missing coverage, not successful acceptance.
-- Preserve human approval, ownership, source provenance, payment idempotency,
+- Preserve human approval, ownership, source provenance, historical payment records,
   and exact-document approval boundaries. Do not weaken them to make tests pass.
 - Use targeted file reads/tests; broaden only for a demonstrated dependency or failure.
 - Do not run paid model swarms, real mailing, live payment, or deployment as a test.
