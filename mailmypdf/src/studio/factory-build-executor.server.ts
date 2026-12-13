@@ -1,8 +1,4 @@
-import type {
-  FactoryBuildArtifact,
-  FactoryBuildCheck,
-  FactoryJob,
-} from "@mailmypdf/workflows";
+import type { FactoryBuildArtifact, FactoryBuildCheck, FactoryJob } from "@mailmypdf/workflows";
 import { findStudioProject, resolveProjectRoot } from "@/studio/domain/studio-project";
 import {
   failPersistentFactoryAcceptance,
@@ -14,12 +10,15 @@ import {
 import {
   type GeneratedNoticeResponseProfile,
   type GeneratedRecordsRequestProfile,
+  type GeneratedSsaReconsiderationProfile,
   noticeResponseProfileFromJob,
   profileRegistryPaths,
   recordsRequestProfileFromJob,
   renderFactoryLandingConfig,
   renderGeneratedNoticeResponseProfiles,
   renderGeneratedRecordsRequestProfiles,
+  renderGeneratedSsaReconsiderationProfiles,
+  ssaReconsiderationProfileFromJob,
 } from "@/studio/factory-proposal-plan";
 
 function normalizeOutput(value: string | undefined, max = 4_000): string {
@@ -30,10 +29,8 @@ function normalizeOutput(value: string | undefined, max = 4_000): string {
 function expectedChangedPath(job: FactoryJob, changedPath: string): boolean {
   if (!job.build) return false;
   const registry = profileRegistryPaths(job);
-  const specPath =
-    `${job.build.sectionId}/workflows/${job.build.slug}/workflow.spec.json`;
-  const configPath =
-    `${job.build.sectionId}/workflows/${job.build.slug}/config.ts`;
+  const specPath = `${job.build.sectionId}/workflows/${job.build.slug}/workflow.spec.json`;
+  const configPath = `${job.build.sectionId}/workflows/${job.build.slug}/config.ts`;
   return (
     job.build.filePaths.includes(changedPath) ||
     changedPath === specPath ||
@@ -76,9 +73,8 @@ async function runCommand(input: {
       command: commandText,
       ok: false,
       summary:
-        normalizeOutput(
-          [error.stdout, error.stderr, error.message].filter(Boolean).join("\n"),
-        ) || "Command failed.",
+        normalizeOutput([error.stdout, error.stderr, error.message].filter(Boolean).join("\n")) ||
+        "Command failed.",
     });
   }
 }
@@ -103,39 +99,35 @@ export async function executePersistentFactoryAcceptance(input: {
 }): Promise<FactoryJob> {
   const current = await loadPersistentFactoryJob(input.jobId);
   if (!current) throw new Error("Factory job was not found.");
-  if (
-    current.stage !== "acceptance" ||
-    current.status !== "queued" ||
-    !current.build
-  ) {
-    throw new Error(
-      "Factory job is not ready for supervised acceptance execution.",
-    );
+  if (current.stage !== "acceptance" || current.status !== "queued" || !current.build) {
+    throw new Error("Factory job is not ready for supervised acceptance execution.");
   }
   if (
     !current.build.request.adoptExisting &&
     current.build.request.startTemplate === "records-request" &&
     !current.build.slug.endsWith("-records-request")
   ) {
-    throw new Error(
-      "Generated Records Request workflow IDs must end in -records-request.",
-    );
+    throw new Error("Generated Records Request workflow IDs must end in -records-request.");
   }
   if (
     !current.build.request.adoptExisting &&
     current.build.request.startTemplate === "notice-response" &&
     !current.build.slug.endsWith("-response")
   ) {
-    throw new Error(
-      "Generated Notice Respond workflow IDs must end in -response.",
-    );
+    throw new Error("Generated Notice Respond workflow IDs must end in -response.");
   }
   if (
     current.build.request.startTemplate === "notice-response" &&
     !current.build.request.noticeProfile
   ) {
+    throw new Error("Notice Respond supervised builds require a reviewer-authored noticeProfile.");
+  }
+  if (
+    current.build.request.startTemplate === "ssa-reconsideration" &&
+    !current.build.request.ssaProfile
+  ) {
     throw new Error(
-      "Notice Respond supervised builds require a reviewer-authored noticeProfile.",
+      "SSA reconsideration supervised builds require a reviewer-authored ssaProfile.",
     );
   }
 
@@ -176,12 +168,7 @@ export async function executePersistentFactoryAcceptance(input: {
     if (localBranch.ok) {
       throw new Error(`Factory proposal branch already exists locally: ${branch}`);
     }
-    const remoteBranch = await git(rootDir, [
-      "ls-remote",
-      "--heads",
-      "origin",
-      branch,
-    ]);
+    const remoteBranch = await git(rootDir, ["ls-remote", "--heads", "origin", branch]);
     if (remoteBranch.stdout.trim()) {
       throw new Error(`Factory proposal branch already exists on origin: ${branch}`);
     }
@@ -200,12 +187,7 @@ export async function executePersistentFactoryAcceptance(input: {
     ]);
 
     const build = started.build!;
-    const workflowRoot = path.join(
-      worktree,
-      build.sectionId,
-      "workflows",
-      build.slug,
-    );
+    const workflowRoot = path.join(worktree, build.sectionId, "workflows", build.slug);
     const configPath = path.join(workflowRoot, "config.ts");
     const specPath = path.join(workflowRoot, "workflow.spec.json");
     const adopting = build.request.adoptExisting === true;
@@ -222,26 +204,18 @@ export async function executePersistentFactoryAcceptance(input: {
       authority?: { module?: string; reviewedAt?: string };
       legacyGoldId?: string;
     }>;
-    const existingCanonical = canonical.find(
-      (entry) => entry.id === build.canonicalId,
-    );
+    const existingCanonical = canonical.find((entry) => entry.id === build.canonicalId);
 
     let preservedConfig: string | null = null;
     if (adopting) {
       if (!existingCanonical) {
-        throw new Error(
-          `Catalog workflow ${build.canonicalId} disappeared from the build base.`,
-        );
+        throw new Error(`Catalog workflow ${build.canonicalId} disappeared from the build base.`);
       }
       if (existingCanonical.execution) {
-        throw new Error(
-          `Catalog workflow ${build.canonicalId} became executable before adoption.`,
-        );
+        throw new Error(`Catalog workflow ${build.canonicalId} became executable before adoption.`);
       }
       if (existingCanonical.label !== build.request.label) {
-        throw new Error(
-          `Catalog workflow ${build.canonicalId} label changed before adoption.`,
-        );
+        throw new Error(`Catalog workflow ${build.canonicalId} label changed before adoption.`);
       }
       if (!fsSync.existsSync(configPath)) {
         throw new Error(
@@ -261,29 +235,27 @@ export async function executePersistentFactoryAcceptance(input: {
         );
       }
       if (fsSync.existsSync(configPath) || fsSync.existsSync(specPath)) {
-        throw new Error(
-          `Workflow ${build.canonicalId} already exists on the build base.`,
-        );
+        throw new Error(`Workflow ${build.canonicalId} already exists on the build base.`);
       }
     }
 
     const profileRegistry = profileRegistryPaths(started);
     const profileSpecsPath = path.join(worktree, profileRegistry.specs);
-    const existingProfiles = JSON.parse(
-      await fs.readFile(profileSpecsPath, "utf8"),
-    ) as Array<{ workflowId: string }>;
-    if (
-      existingProfiles.some((profile) => profile.workflowId === build.slug)
-    ) {
+    const existingProfiles = JSON.parse(await fs.readFile(profileSpecsPath, "utf8")) as Array<{
+      workflowId: string;
+    }>;
+    if (existingProfiles.some((profile) => profile.workflowId === build.slug)) {
       throw new Error(`Generated profile ${build.slug} already exists.`);
     }
 
     const generatedProfile =
       build.request.startTemplate === "records-request"
         ? recordsRequestProfileFromJob(started)
-        : noticeResponseProfileFromJob(started);
-    const nextProfiles = [...existingProfiles, generatedProfile].sort(
-      (left, right) => left.workflowId.localeCompare(right.workflowId),
+        : build.request.startTemplate === "notice-response"
+          ? noticeResponseProfileFromJob(started)
+          : ssaReconsiderationProfileFromJob(started);
+    const nextProfiles = [...existingProfiles, generatedProfile].sort((left, right) =>
+      left.workflowId.localeCompare(right.workflowId),
     );
 
     await fs.mkdir(workflowRoot, { recursive: true });
@@ -292,37 +264,34 @@ export async function executePersistentFactoryAcceptance(input: {
     }
     await fs.writeFile(
       specPath,
-      JSON.stringify({
-        schemaVersion: "mailmypdf.workflow-materialization/v1",
-        id: build.canonicalId,
-        label: build.request.label,
-        execution: {
-          kind: "platform",
-          entry: "workspace-start",
-          policyFamily: build.request.startTemplate,
+      JSON.stringify(
+        {
+          schemaVersion: "mailmypdf.workflow-materialization/v1",
+          id: build.canonicalId,
+          label: build.request.label,
+          execution: {
+            kind: "platform",
+            entry: "workspace-start",
+            policyFamily: build.request.startTemplate,
+          },
+          ...(build.request.authority ? { authority: build.request.authority } : {}),
+          ...(build.request.legacyGoldId ? { legacyGoldId: build.request.legacyGoldId } : {}),
+          startTemplate: build.request.startTemplate,
         },
-        ...(build.request.authority
-          ? { authority: build.request.authority }
-          : {}),
-        ...(build.request.legacyGoldId
-          ? { legacyGoldId: build.request.legacyGoldId }
-          : {}),
-        startTemplate: build.request.startTemplate,
-      }, null, 2) + "\n",
+        null,
+        2,
+      ) + "\n",
     );
-    await fs.writeFile(
-      profileSpecsPath,
-      JSON.stringify(nextProfiles, null, 2) + "\n",
-    );
+    await fs.writeFile(profileSpecsPath, JSON.stringify(nextProfiles, null, 2) + "\n");
     await fs.writeFile(
       path.join(worktree, profileRegistry.generated),
       build.request.startTemplate === "records-request"
-        ? renderGeneratedRecordsRequestProfiles(
-            nextProfiles as GeneratedRecordsRequestProfile[],
-          )
-        : renderGeneratedNoticeResponseProfiles(
-            nextProfiles as GeneratedNoticeResponseProfile[],
-          ),
+        ? renderGeneratedRecordsRequestProfiles(nextProfiles as GeneratedRecordsRequestProfile[])
+        : build.request.startTemplate === "notice-response"
+          ? renderGeneratedNoticeResponseProfiles(nextProfiles as GeneratedNoticeResponseProfile[])
+          : renderGeneratedSsaReconsiderationProfiles(
+              nextProfiles as GeneratedSsaReconsiderationProfile[],
+            ),
     );
 
     const install = await runCommand({
@@ -335,8 +304,7 @@ export async function executePersistentFactoryAcceptance(input: {
       throw new Error(`Dependency install failed: ${install.summary}`);
     }
 
-    const specRelative =
-      `${build.sectionId}/workflows/${build.slug}/workflow.spec.json`;
+    const specRelative = `${build.sectionId}/workflows/${build.slug}/workflow.spec.json`;
     const materialize = await runCommand({
       cwd: worktree,
       command: "pnpm",
@@ -361,9 +329,7 @@ export async function executePersistentFactoryAcceptance(input: {
       preservedConfig !== null &&
       (await fs.readFile(configPath, "utf8")) !== preservedConfig
     ) {
-      throw new Error(
-        `Catalog adoption changed reviewed public config for ${build.canonicalId}.`,
-      );
+      throw new Error(`Catalog adoption changed reviewed public config for ${build.canonicalId}.`);
     }
 
     const { stdout: statusOut } = await git(worktree, ["status", "--porcelain"]);
@@ -374,13 +340,9 @@ export async function executePersistentFactoryAcceptance(input: {
     if (changedFiles.length === 0) {
       throw new Error("Factory build produced no changed files.");
     }
-    const unexpected = changedFiles.filter(
-      (changed) => !expectedChangedPath(started, changed),
-    );
+    const unexpected = changedFiles.filter((changed) => !expectedChangedPath(started, changed));
     if (unexpected.length > 0) {
-      throw new Error(
-        `Factory build produced unexpected paths: ${unexpected.join(", ")}`,
-      );
+      throw new Error(`Factory build produced unexpected paths: ${unexpected.join(", ")}`);
     }
 
     await git(worktree, ["add", "--", ...changedFiles]);
@@ -465,9 +427,7 @@ export async function executePersistentFactoryAcceptance(input: {
         ? "@mailmypdf/records-request"
         : "@mailmypdf/notice-respond";
     const familyCheckPrefix =
-      build.request.startTemplate === "records-request"
-        ? "records-request"
-        : "notice-response";
+      build.request.startTemplate === "records-request" ? "records-request" : "notice-response";
     checks.push(
       await runCommand({
         cwd: worktree,
@@ -499,8 +459,7 @@ export async function executePersistentFactoryAcceptance(input: {
       checks,
     });
   } catch (cause) {
-    const message =
-      cause instanceof Error ? cause.message : "Factory execution failed.";
+    const message = cause instanceof Error ? cause.message : "Factory execution failed.";
     const latest = await loadPersistentFactoryJob(started.id).catch(() => null);
     if (latest?.stage === "acceptance" && latest.status === "running") {
       await failPersistentFactoryAcceptance({
@@ -513,14 +472,10 @@ export async function executePersistentFactoryAcceptance(input: {
     throw new Error(message);
   } finally {
     if (worktree) {
-      await git(rootDir, ["worktree", "remove", "--force", worktree]).catch(
-        () => undefined,
-      );
+      await git(rootDir, ["worktree", "remove", "--force", worktree]).catch(() => undefined);
     }
     if (tempRoot) {
-      await fs.rm(tempRoot, { recursive: true, force: true }).catch(
-        () => undefined,
-      );
+      await fs.rm(tempRoot, { recursive: true, force: true }).catch(() => undefined);
     }
   }
 }
