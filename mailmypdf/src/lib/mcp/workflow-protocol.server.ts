@@ -1,7 +1,5 @@
 import {
-  chatExecutionBindingFor,
-  composeWorkflowForChat,
-  workflowProtocolDefinitionFromManifest,
+  getWorkflowControlPlaneRegistration,
   type WorkflowChatReadinessCertification,
   type WorkflowProtocolDefinition,
 } from "@mailmypdf/workflows";
@@ -23,24 +21,15 @@ export type McpWorkflowProtocolRegistration = Readonly<{
 export function getMcpWorkflowProtocolRegistration(
   workflowId: string,
 ): McpWorkflowProtocolRegistration | null {
-  const resolved = chatExecutionBindingFor(workflowId);
-  if (!resolved) return null;
-
-  const factory = composeWorkflowForChat({
-    manifest: resolved.manifest,
-    runtimePolicy: resolved.policy,
+  const registration = getWorkflowControlPlaneRegistration({
+    workflowId,
     availableTools: MAILMYPDF_MCP_TOOLS.map((tool) => tool.name),
   });
-  const certification = factory.chatReadiness;
+  if (!registration.execution || !registration.factory) return null;
 
   return Object.freeze({
-    certification,
-    definition: factory.chatExecutable && resolved.policy?.chatContract
-      ? workflowProtocolDefinitionFromManifest(
-          resolved.manifest,
-          resolved.policy.chatContract,
-        )
-      : null,
+    certification: registration.factory.chatReadiness,
+    definition: registration.definition,
   });
 }
 
