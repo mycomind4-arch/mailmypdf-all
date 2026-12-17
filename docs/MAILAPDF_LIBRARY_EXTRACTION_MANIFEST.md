@@ -218,3 +218,50 @@ Allowed statuses: `INVENTORIED`, `MAPPED`, `EXTRACTED_NOT_TESTED`, `PACKAGE_TEST
 ## First proposed extraction
 
 Start with the design-system consolidation audit, not a mass move. Compare the 46 generic `ui/*` files, `shared/design-system.tsx`, and all exports/consumers of `@mailmypdf/design-system`. Select exactly one small component with low coupling for the first extraction. Do not start the document or payment engines until the dependency map and baseline tests are available.
+
+
+## Additional local Standalone Engines library inventory
+
+A separate local catalog was found at `/Users/macdizzle/Projects/Standalone Engines`. Its README describes it as the central local library for independently testable engines and reusable components. This catalog is outside the MailMyPDF Git repository and must remain separately protected until its source-control and integration strategy is settled.
+
+### Existing original engines and workspaces
+- PDF Engine (`@mycomind/pdf-engine`, v0.1.0): browser-first PDF page operations, PDF.js viewer adapter, form filling, image-to-PDF, text extraction and optional Tesseract OCR.
+- Document Platform (`mycomind-document-platform`, v0.1.0): grouped workspace for core, documents, document-intelligence, packet-builder, intelligence, identity-capacity, agent-runtime, fulfillment and jurisdiction-rules. It is a separate extracted workspace; the corresponding `@mailmypdf/*` packages also exist in the app monorepo and must be reconciled rather than duplicated.
+- Workflow Engine (`@mycomind/workflow-engine`, v0.1.0): workflow manifests, capability registry/runtime, validation/certification, durable runner, connector lifecycle, approvals and domain-pack contracts.
+- Evidence Graph Engine (`@mycomind4/evidence-graph`, v0.1.0): source/finding/strategy/draft provenance graph.
+- Veritio Evidence Engine (`@mycomind4/veritio-evidence-engine`, v0.1.0): hash-chained audit records, evidence commits, provenance helpers and portable export bundles. Its README explicitly says durable tenant-scoped storage/D1 adapter is pending and Node crypto compatibility must be checked for Cloudflare Workers.
+- Platform Foundations: five independent workspaces—Backend Foundation, Universal Forms, Search & Knowledge, Notifications and Observability.
+- God's Eye View extraction collection: README reports eight independent packages; inspect exact contents and integration contracts before reuse.
+
+### Existing reusable libraries
+- MyComind Advanced UI Components (`@mycomind/ui-components`, v0.4.0): React primitives, forms, app shell/navigation, tables, workflow/timeline, interactions, AI/approval patterns and document workspace components.
+- MyComind Legal & Evidence Components (`@mycomind/legal-evidence-components`, v0.1.0): evidence cards, source/provenance citations, timelines, claim/evidence matrices, audit trails, comparisons and annotations. Presentation only; not an evidence verifier.
+- Marketplace Domain Engine: provider-neutral marketplace domain functions; README says private pending ownership/licensing review.
+- MyComind Newsletter Engine: reusable publishing/campaign components and adapter contracts.
+- Legal Intelligence Library: source registry, citation parsing/resolution, statutory retrieval, deadline arithmetic, jurisdiction packs, Social Security source pack and disability evidence-readiness engine.
+- Reusable Libraries also contains Component Foundry and Adaptive Workspace Research; inspect their contents before promoting them as runtime dependencies.
+
+### Existing adapters
+- Document Intelligence Adapter: provider-neutral local interface with optional Docling backend; model assets/runtime are not installed by the adapter itself.
+- Browser Agent Adapter: Browser Use adapter; runtime is optional and separate.
+- Web Ingestion Adapter: provider-neutral web ingestion adapter; live Firecrawl service is separate.
+
+### Third-party source candidates (not first-party engines)
+- Docling (MIT), Browser Use (MIT), OpenHands SDK (MIT), Firecrawl Local (AGPL-3.0), RAGFlow (Apache-2.0), GoRules ZEN (MIT), Veritio Evidence Protocol (Apache-2.0).
+- The local folder tree also contains Harper, doc-parse, Gotenberg, Foliate-JS, Browserable and OpenDataLoader PDF. These are cataloged candidates only until their source, version, license, runtime, and tests are audited.
+- Keep upstream source isolated. Do not copy or relicense it into first-party packages without a source/license review.
+
+### First component compatibility probe — Button
+The existing `@mycomind/ui-components` package was tested locally:
+- `npm test`: **29 tests passed across 6 test files**.
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- No MailaPDF host integration test has been run.
+
+The current MailMyPDF app's `mailmypdf/src/components/ui/button.tsx` is not a drop-in replacement for the library's Button. The app uses Radix Slot / `asChild`, class-variance-authority variants (`default`, `destructive`, `outline`, `secondary`, `ghost`, `link`) and the app's `cn` utility. The library uses its own CSS classes and variants (`primary`, `secondary`, `ghost`, `danger`, `outline`), and does not currently expose `asChild`. Directly swapping imports would break API/style compatibility. First unit is therefore **Button compatibility adapter**, not a blind replacement.
+
+### Repository/workspace protection finding
+The local MailMyPDF checkout is `~/Projects/mailmypdf-all-main`, branch `main`, at `416cdd5f`, 41 commits ahead of `origin/main`, with 253 modified/staged paths and 9 untracked paths at audit time. It contains extensive in-progress work. No checkout, reset, stash, branch switch, merge, or code edit was performed there. The local Standalone Engines directory is outside that repository and its source-control boundary has not yet been established; do not treat it as a clean Git repository based on a parent-directory Git result.
+
+### Updated next step
+Before any source movement, reconcile the 41 local-only commits and dirty worktree as a protected snapshot/worktree, then map the local standalone engines to the 38 monorepo packages by source hashes, exports, API contracts and tests. The first actual migration should be a single Button compatibility adapter in an isolated branch/worktree, followed by the MailaPDF app's existing button unit tests and full UI/build regression. Do not migrate the document, payment or mailing engines until this compatibility workflow is proven.
