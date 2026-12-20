@@ -47,7 +47,7 @@ function NotFoundComponent() {
             to="/"
             className="inline-flex items-center justify-center rounded-md bg-cobalt px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-cobalt/90"
           >
-            Back to MailMyPDF
+            Back to MailaPDF
           </Link>
         </div>
       </div>
@@ -93,14 +93,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MailMyPDF — Mail a PDF letter without a printer" },
+      { title: "MailaPDF — Mail a PDF letter without a printer" },
       { name: "description", content: "Mail a finished PDF online or use a guided document workflow to prepare, review, send, track, and preserve mailing evidence for important correspondence." },
-      { name: "author", content: "MailMyPDF" },
-      { property: "og:title", content: "MailMyPDF — Mail a PDF letter without a printer" },
+      { name: "author", content: "MailaPDF" },
+      { property: "og:title", content: "MailaPDF — Mail a PDF letter without a printer" },
       { property: "og:description", content: "Mail a finished PDF online or use a guided document workflow to prepare, review, send, track, and preserve mailing evidence for important correspondence." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "MailMyPDF — Mail a PDF letter without a printer" },
+      { name: "twitter:title", content: "MailaPDF — Mail a PDF letter without a printer" },
       { name: "twitter:description", content: "Mail a finished PDF online or use a guided document workflow to prepare, review, send, track, and preserve mailing evidence for important correspondence." },
       { property: "og:image", content: absoluteUrl("/pos-og-image.png") },
       { name: "twitter:image", content: absoluteUrl("/pos-og-image.png") },

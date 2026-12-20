@@ -318,7 +318,7 @@ export const createBulkCheckout = createServerFn({ method: "POST" })
       returnUrl.searchParams.set("token", data.token);
       returnUrl.searchParams.set("paid", "1");
 
-      const description = `MailMyPDF Bulk Mail — ${data.orderIds.length} letter${data.orderIds.length === 1 ? "" : "s"}`;
+      const description = `MailaPDF Bulk Mail — ${data.orderIds.length} letter${data.orderIds.length === 1 ? "" : "s"}`;
 
       const session = await stripe.checkout.sessions.create({
         line_items: [{

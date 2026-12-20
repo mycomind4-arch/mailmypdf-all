@@ -4,8 +4,8 @@ import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
     meta: [
-      { title: "How It Works — MailMyPDF" },
-      { name: "description", content: "How MailMyPDF works: upload your document, we prepare your letter, and mail it with tracking and proof of delivery." },
+      { title: "How It Works — MailaPDF" },
+      { name: "description", content: "How MailaPDF works: upload your document, we prepare your letter, and mail it with tracking and proof of delivery." },
     ],
   }),
   component: () => (
@@ -15,7 +15,7 @@ export const Route = createFileRoute("/how-it-works")({
         <div className="eyebrow">How It Works</div>
         <h1 className="mt-3 font-serif text-4xl sm:text-5xl">Three steps. Real mail. Full record.</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
-          MailMyPDF turns a supported PDF into physical mail without requiring a printer, envelope, or post-office trip. Available tracking and delivery records depend on the mail class you choose.
+          MailaPDF turns a supported PDF into physical mail without requiring a printer, envelope, or post-office trip. Available tracking and delivery records depend on the mail class you choose.
         </p>
         <div className="mt-12 space-y-8">
           {[
@@ -35,8 +35,8 @@ export const Route = createFileRoute("/how-it-works")({
           <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-cobalt">Use it from ChatGPT</div>
           <h2 className="mt-3 font-serif text-3xl">The same controlled mailing flow can start in a conversation.</h2>
           <p className="mt-4 max-w-3xl text-sm leading-6 text-muted-foreground">
-            After connecting your MailMyPDF account to ChatGPT, you can draft a letter there or use an existing PDF.
-            MailMyPDF still prepares the exact mailing, verifies addresses, shows the price, and keeps approval and payment
+            After connecting your MailaPDF account to ChatGPT, you can draft a letter there or use an existing PDF.
+            MailaPDF still prepares the exact mailing, verifies addresses, shows the price, and keeps approval and payment
             as separate steps.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">

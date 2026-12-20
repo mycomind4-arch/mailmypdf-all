@@ -1,5 +1,5 @@
 /**
- * Domain Models for MailMyPDF Document Operations Platform.
+ * Domain Models for MailaPDF Document Operations Platform.
  *
  * These types are the canonical language of the application. All
  * application services, controllers, and routes should reference these
@@ -56,7 +56,7 @@ export interface AddressCorrection {
 // ── Document ──────────────────────────────────────────────────────────────────
 
 /**
- * A document in the MailMyPDF system — uploaded PDF, generated letter,
+ * A document in the MailaPDF system — uploaded PDF, generated letter,
  * or template-rendered output.
  *
  * The SHA-256 hash is the cryptographic anchor for proof-of-service.
@@ -336,7 +336,7 @@ export type MailJobStatus =
 // ── Organization ──────────────────────────────────────────────────────────────
 
 /**
- * An organization in the MailMyPDF platform.
+ * An organization in the MailaPDF platform.
  *
  * Individual users are modeled as a solo organization (type: "individual").
  * Enterprise tenants (county governments, debt collectors, HOAs) are

@@ -602,7 +602,7 @@ function EcosystemWorkflowPreview({
       <div className="h-full overflow-auto bg-ivory p-6 md:p-10">
         <div className="mx-auto max-w-4xl">
           <div className="flex items-center justify-between border-b border-rule pb-4 text-sm font-semibold text-navy">
-            <span>MailMyPDF <span className="text-xs font-medium tracking-wider text-stone">{target.verticalTitle}</span></span>
+            <span>MailaPDF <span className="text-xs font-medium tracking-wider text-stone">{target.verticalTitle}</span></span>
             <span className="badge badge-stone">Studio draft</span>
           </div>
           <div className="py-14 text-center">
@@ -632,7 +632,7 @@ function EcosystemWorkflowPreview({
     <div className="h-full overflow-auto bg-ivory p-6 md:p-10">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between border-b border-rule pb-4 text-sm font-semibold text-navy">
-          <span>MailMyPDF <span className="text-xs font-medium tracking-wider text-stone">{target.verticalTitle}</span></span>
+          <span>MailaPDF <span className="text-xs font-medium tracking-wider text-stone">{target.verticalTitle}</span></span>
           <span className="text-xs text-stone">Phase {workflow.phases.findIndex((item) => item.id === phase.id) + 1} of {workflow.phases.length}</span>
         </div>
         <div className="mt-10 text-center">
@@ -799,13 +799,13 @@ function EcosystemVerticalLandingPreview({
     <div className="h-full overflow-auto bg-ivory p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
         <div className="flex items-center justify-between border-b border-rule pb-4 text-sm font-semibold text-navy">
-          <span>MailMyPDF <span className="text-xs font-medium tracking-wider text-stone">{vertical.title}</span></span>
+          <span>MailaPDF <span className="text-xs font-medium tracking-wider text-stone">{vertical.title}</span></span>
           <span className="badge badge-stone">Landing page</span>
         </div>
         <div className="py-12 text-center">
           <div className="section-kicker">{vertical.title}</div>
           <h2 className="mx-auto mt-4 max-w-3xl text-4xl leading-tight text-charcoal">A clear path from records to a prepared, reviewable response.</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-stone">Choose a workflow below to see each owner-facing page. This landing page is the front door for the {vertical.title} section of MailMyPDF.</p>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-stone">Choose a workflow below to see each owner-facing page. This landing page is the front door for the {vertical.title} section of MailaPDF.</p>
         </div>
         <section className="rounded-xl border border-rule bg-paper p-5">
           <div className="flex items-end justify-between gap-4">
@@ -1944,7 +1944,7 @@ export function StudioPage() {
               <div>
                 <Folder size={24} className="mx-auto text-brass" />
                 <div className="mt-3 text-sm font-medium">No project open</div>
-                <p className="mt-1 text-xs leading-relaxed text-white/50">Open MailMyPDF from Recent projects, or start a new project when you are ready.</p>
+                <p className="mt-1 text-xs leading-relaxed text-white/50">Open MailaPDF from Recent projects, or start a new project when you are ready.</p>
               </div>
             </div>
           ) : leftPanelView === "library" ? (

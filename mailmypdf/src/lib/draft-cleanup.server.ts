@@ -159,7 +159,7 @@ export async function cleanupExpiredDrafts(options: { dryRun?: boolean; now?: Da
   if (result.failed.length > 0) {
     logger.error("Draft cleanup completed with failures", { failed: result.failed.length, deleted: result.deleted });
   } else {
-    console.info("MailMyPDF draft cleanup completed", result);
+    console.info("MailaPDF draft cleanup completed", result);
   }
 
   return result;

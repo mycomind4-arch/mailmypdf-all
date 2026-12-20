@@ -645,7 +645,7 @@ function StartWindow({
           className="mt-1 h-4 w-4 accent-cobalt"
         />
         <span className="text-sm leading-6">
-          I consent to MailMyPDF processing the documents I choose to upload for this SSDI appeal
+          I consent to MailaPDF processing the documents I choose to upload for this SSDI appeal
           workflow. I understand uploaded files enter quarantine and cannot be used until security
           scanning clears them.
         </span>
@@ -1058,7 +1058,7 @@ function StrategyWindow({
     <div>
       <h2 className="font-serif text-3xl">Set the direction for the appeal.</h2>
       <Notice>
-        Choose only the review path stated in the denial notice or confirmed with SSA. MailMyPDF
+        Choose only the review path stated in the denial notice or confirmed with SSA. MailaPDF
         does not determine which administrative remedy is available.
       </Notice>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">

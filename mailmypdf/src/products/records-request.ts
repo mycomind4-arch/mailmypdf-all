@@ -3,7 +3,7 @@
  *
  * A workflow family for public-records and agency-record requests. The
  * vertical-specific intelligence lives in `records-request/workflows.ts`;
- * MailMyPDF owns identity, documents, payments, mailing, tracking, and proof.
+ * MailaPDF owns identity, documents, payments, mailing, tracking, and proof.
  */
 
 import { RECORDS_REQUEST_WORKFLOWS } from "./records-request/workflows";
@@ -12,7 +12,7 @@ export const recordsRequestProduct = {
   id: "records-request",
   name: "RecordsRequest",
   tagline: "The government has your records. Ask for them.",
-  description: "Prepare specific records requests, review the request before sending, and mail with proof through MailMyPDF.",
+  description: "Prepare specific records requests, review the request before sending, and mail with proof through MailaPDF.",
   requestTypes: RECORDS_REQUEST_WORKFLOWS.map((workflow) => workflow.requestType),
   workflowCount: RECORDS_REQUEST_WORKFLOWS.length,
   feeWaiverOptions: [

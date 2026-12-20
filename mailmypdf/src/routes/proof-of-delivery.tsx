@@ -4,9 +4,9 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 export const Route = createFileRoute("/proof-of-delivery")({
   head: () => ({
     meta: [
-      { title: "Proof of Delivery | Document Delivery Records | MailMyPDF" },
+      { title: "Proof of Delivery | Document Delivery Records | MailaPDF" },
       { name: "description", content: "Understand proof of delivery, delivery attempts, tracking records, and what they can and cannot establish for an important mailed document." },
-      { property: "og:title", content: "Proof of Delivery | MailMyPDF" },
+      { property: "og:title", content: "Proof of Delivery | MailaPDF" },
       { property: "og:description", content: "Learn how to preserve delivery information for important documents." },
     ],
     links: [{ rel: "canonical", href: "/proof-of-delivery" }],

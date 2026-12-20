@@ -8,8 +8,8 @@ export const Route = createFileRoute("/mail/$")({
   component: MailWorkflowPage,
   head: ({ params }) => ({
     meta: [
-      { title: `${params._splat ?? "Mail workflow"} — MailMyPDF` },
-      { name: "description", content: "A permanent MailMyPDF workflow authority hub and mailing workflow page." },
+      { title: `${params._splat ?? "Mail workflow"} — MailaPDF` },
+      { name: "description", content: "A permanent MailaPDF workflow authority hub and mailing workflow page." },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
@@ -21,5 +21,5 @@ function MailWorkflowPage() {
   const page = workflowAuthorityForPath(path);
   if (page?.authority) return <WorkflowAuthorityRichPage page={{ ...page, authority: page.authority }} />;
   if (page) return <WorkflowAuthorityPage page={page} />;
-  return <ProductPlaceholderPage product="MailMyPDF" title={_splat ?? "Mail workflow"} description="A permanent MailMyPDF workflow authority hub and mailing workflow page." path={path} />;
+  return <ProductPlaceholderPage product="MailaPDF" title={_splat ?? "Mail workflow"} description="A permanent MailaPDF workflow authority hub and mailing workflow page." path={path} />;
 }

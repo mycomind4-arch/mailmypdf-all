@@ -4,7 +4,7 @@ import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-cancellation-letter-online";
 const TITLE = "Send a Cancellation Letter Online | Print and Mail Your PDF";
-const DESC = "Need to mail a cancellation letter? Upload your PDF and MailMyPDF will print and mail it as a physical letter.";
+const DESC = "Need to mail a cancellation letter? Upload your PDF and MailaPDF will print and mail it as a physical letter.";
 
 export const Route = createFileRoute("/send-cancellation-letter-online")({
   head: () => ({
@@ -23,12 +23,12 @@ export const Route = createFileRoute("/send-cancellation-letter-online")({
     <SeoLandingPage
       eyebrow={"Cancellation letter"}
       h1={"Send a cancellation letter online"}
-      intro={"MailMyPDF helps you send a cancellation letter as physical mail from your browser. Upload your prepared PDF, enter the recipient address, and we'll print and mail it."}
+      intro={"MailaPDF helps you send a cancellation letter as physical mail from your browser. Upload your prepared PDF, enter the recipient address, and we'll print and mail it."}
       whatYouCanSend={{
         heading: "Cancellations people commonly mail",
         items: ["Subscription cancellation letters", "Membership cancellation letters", "Account closure letters", "Service cancellation notices", "Contract cancellation letters", "Recurring-billing cancellations"],
       }}
-      disclaimer="MailMyPDF does not provide legal advice or determine whether a cancellation letter satisfies any contract, account, or notice requirement."
+      disclaimer="MailaPDF does not provide legal advice or determine whether a cancellation letter satisfies any contract, account, or notice requirement."
       relatedLinks={relatedFor(PATH)}
     />
   ),

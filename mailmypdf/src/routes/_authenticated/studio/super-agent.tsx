@@ -329,6 +329,6 @@ function SuperAgentPage() {
 }
 
 export const Route = createFileRoute("/_authenticated/studio/super-agent")({
-  head: () => ({ meta: [{ title: "Super Agent Chat — MailMyPDF Studio" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Super Agent Chat — MailaPDF Studio" }, { name: "robots", content: "noindex" }] }),
   component: SuperAgentPage,
 });

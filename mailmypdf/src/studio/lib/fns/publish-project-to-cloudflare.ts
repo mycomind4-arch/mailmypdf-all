@@ -9,7 +9,7 @@ const inputSchema = z.object({
 });
 
 /**
- * Local-development deployment helper for the canonical MailMyPDF Worker.
+ * Local-development deployment helper for the canonical MailaPDF Worker.
  *
  * This deliberately reuses mailmypdf/deploy.sh rather than reproducing build,
  * preflight, cron, wrangler, deployment verification, and MCP launch-readiness
@@ -83,7 +83,7 @@ export const publishProjectToCloudflare = createServerFn({ method: "POST" })
       return {
         deployed: true,
         message:
-          `Deployed and verified the "${target.workerName}" Cloudflare Worker using the canonical MailMyPDF deploy script.`,
+          `Deployed and verified the "${target.workerName}" Cloudflare Worker using the canonical MailaPDF deploy script.`,
         output: [stdout, stderr].filter(Boolean).join("\n").slice(-20_000),
       };
     } catch (error) {

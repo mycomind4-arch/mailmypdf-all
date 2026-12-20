@@ -45,13 +45,13 @@ function redirectUrl(value: unknown): string | null {
 function scopeLabel(scope: string): string {
   switch (scope) {
     case "email":
-      return "See the email address on your MailMyPDF account";
+      return "See the email address on your MailaPDF account";
     case "profile":
-      return "See basic MailMyPDF profile information";
+      return "See basic MailaPDF profile information";
     case "openid":
-      return "Confirm your MailMyPDF identity";
+      return "Confirm your MailaPDF identity";
     case "phone":
-      return "See the phone number on your MailMyPDF account";
+      return "See the phone number on your MailaPDF account";
     default:
       return scope;
   }
@@ -64,7 +64,7 @@ export const Route = createFileRoute("/oauth/consent")({
   }),
   head: () => ({
     meta: [
-      { title: "Connect an AI assistant — MailMyPDF" },
+      { title: "Connect an AI assistant — MailaPDF" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
@@ -96,7 +96,7 @@ function OAuthConsentPage() {
       await ensureSupabase();
       const auth = supabase.auth;
       if (!auth) {
-        setError("MailMyPDF account services are not configured.");
+        setError("MailaPDF account services are not configured.");
         setLoading(false);
         return;
       }
@@ -110,7 +110,7 @@ function OAuthConsentPage() {
 
       const oauth = auth.oauth;
       if (!oauth) {
-        setError("This MailMyPDF deployment does not yet support OAuth account linking.");
+        setError("This MailaPDF deployment does not yet support OAuth account linking.");
         setLoading(false);
         return;
       }
@@ -132,7 +132,7 @@ function OAuthConsentPage() {
 
       const normalized = asConsentDetails(data);
       if (!normalized) {
-        setError("MailMyPDF could not read the authorization request.");
+        setError("MailaPDF could not read the authorization request.");
         setLoading(false);
         return;
       }
@@ -160,7 +160,7 @@ function OAuthConsentPage() {
     try {
       await ensureSupabase();
       const oauth = supabase.auth?.oauth;
-      if (!oauth) throw new Error("MailMyPDF OAuth account linking is not configured.");
+      if (!oauth) throw new Error("MailaPDF OAuth account linking is not configured.");
 
       const response =
         decision === "approve"
@@ -195,7 +195,7 @@ function OAuthConsentPage() {
             Account connection
           </div>
           <h1 className="mt-2 font-serif text-3xl text-foreground">
-            Connect {clientName} to MailMyPDF
+            Connect {clientName} to MailaPDF
           </h1>
 
           {loading ? (
@@ -207,9 +207,9 @@ function OAuthConsentPage() {
           ) : details ? (
             <>
               <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                This connection lets the assistant act through your MailMyPDF account only after
+                This connection lets the assistant act through your MailaPDF account only after
                 you approve the connection. Creating or mailing a document still follows
-                MailMyPDF&apos;s workflow, review, packet-approval, and checkout safeguards.
+                MailaPDF&apos;s workflow, review, packet-approval, and checkout safeguards.
               </p>
 
               <div className="mt-6 rounded-xl border border-rule bg-paper-deep/35 p-4">
@@ -227,7 +227,7 @@ function OAuthConsentPage() {
                   </ul>
                 ) : (
                   <p className="mt-3 text-sm text-muted-foreground">
-                    Basic MailMyPDF account access.
+                    Basic MailaPDF account access.
                   </p>
                 )}
               </div>
@@ -235,7 +235,7 @@ function OAuthConsentPage() {
               <div className="mt-5 rounded-xl border border-rule p-4 text-xs leading-5 text-muted-foreground">
                 <strong className="text-foreground">What this does not approve:</strong> connecting
                 an assistant does not approve a specific PDF, recipient, price, payment, or mailing.
-                Those consequential steps remain separately validated by MailMyPDF.
+                Those consequential steps remain separately validated by MailaPDF.
               </div>
 
               <div className="mt-5 rounded-xl border border-rule bg-card p-4">

@@ -132,7 +132,7 @@ export const getStudioCommandCenter = createServerFn({ method: "GET" })
         ? [{ severity: "warning" as const, code: "email", message: "Transactional email is not configured." }]
         : []),
       ...(!serviceStatus.deploymentTarget
-        ? [{ severity: "warning" as const, code: "deployment", message: "Studio does not have a Cloudflare deploy target wired for MailMyPDF." }]
+        ? [{ severity: "warning" as const, code: "deployment", message: "Studio does not have a Cloudflare deploy target wired for MailaPDF." }]
         : []),
       ...(chatCertified < executable
         ? [{ severity: "info" as const, code: "chat-certification", message: `${executable - chatCertified} executable workflow${executable - chatCertified === 1 ? "" : "s"} still lack certified chat execution.` }]
@@ -186,7 +186,7 @@ export const getStudioCommandCenter = createServerFn({ method: "GET" })
           : null,
       },
       deployment: {
-        project: project?.name ?? "MailMyPDF",
+        project: project?.name ?? "MailaPDF",
         repository: project?.repoUrl ?? "https://github.com/mycomind4-arch/mailmypdf-all",
         branch: project?.defaultBranch ?? "main",
         cloudflareTargetConfigured: Boolean(project?.cloudflare),

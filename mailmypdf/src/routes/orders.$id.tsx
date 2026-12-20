@@ -36,7 +36,7 @@ export const Route = createFileRoute("/orders/$id")({
     paid: search.paid === "1" || search.paid === 1 || search.paid === true,
   }),
   head: () => ({
-    meta: [{ title: "Your MailMyPDF order" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Your MailaPDF order" }, { name: "robots", content: "noindex" }],
   }),
   component: OrderPage,
 });

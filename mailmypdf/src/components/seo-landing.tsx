@@ -29,7 +29,7 @@ const DEFAULT_FAQ = [
   },
   {
     q: "Can I send international mail?",
-    a: "Not yet. MailMyPDF currently supports U.S. domestic mail only.",
+    a: "Not yet. MailaPDF currently supports U.S. domestic mail only.",
   },
   {
     q: "Do you read my document?",
@@ -37,7 +37,7 @@ const DEFAULT_FAQ = [
   },
   {
     q: "What if I enter the wrong address?",
-    a: "Users are responsible for reviewing the document and address before payment. MailMyPDF prints and mails using the information submitted.",
+    a: "Users are responsible for reviewing the document and address before payment. MailaPDF prints and mails using the information submitted.",
   },
 ];
 
@@ -120,7 +120,7 @@ export function SeoLandingPage(props: SeoPageProps) {
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="max-w-2xl">
             <div className="postmark w-fit">Process</div>
-            <h2 className="mt-4 text-3xl md:text-4xl">How MailMyPDF works</h2>
+            <h2 className="mt-4 text-3xl md:text-4xl">How MailaPDF works</h2>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-4">
             {STEPS.map((s) => (

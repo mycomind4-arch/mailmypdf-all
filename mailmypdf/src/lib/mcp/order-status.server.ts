@@ -87,7 +87,7 @@ function statusMessage(status: OrderStatus): string {
       return "Secure checkout has been created but payment is not yet recorded.";
     case "paid":
     case "paid_pending_manual_fulfillment":
-      return "Payment is recorded and MailMyPDF is preparing the mailing.";
+      return "Payment is recorded and MailaPDF is preparing the mailing.";
     case "manual_fulfillment_in_progress":
       return "The mailing is being prepared for provider submission.";
     case "submitted_to_provider":
@@ -115,7 +115,7 @@ function statusMessage(status: OrderStatus): string {
     case "cancelled":
       return "The order was cancelled.";
     default:
-      return "MailMyPDF has recorded the current order state.";
+      return "MailaPDF has recorded the current order state.";
   }
 }
 

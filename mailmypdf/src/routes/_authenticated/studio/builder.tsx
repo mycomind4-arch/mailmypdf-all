@@ -4,7 +4,7 @@ import { StudioPage } from "@/components/admin-studio";
 export const Route = createFileRoute("/_authenticated/studio/builder")({
   head: () => ({
     meta: [
-      { title: "Workflow Builder — MailMyPDF Studio" },
+      { title: "Workflow Builder — MailaPDF Studio" },
       { name: "robots", content: "noindex" },
     ],
   }),

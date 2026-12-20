@@ -192,7 +192,7 @@ export async function startRemoteFactoryAcceptance(input: {
   assertSupportedBuild(job);
 
   const project = findStudioProject("mailmypdf");
-  if (!project) throw new Error("MailMyPDF Studio project is not configured.");
+  if (!project) throw new Error("MailaPDF Studio project is not configured.");
   const repository = repositoryFromUrl(project.repoUrl);
   const provider = githubProvider();
   const repositoryInfo = await provider.validateRepository(repository);
@@ -376,7 +376,7 @@ export async function syncRemoteFactoryAcceptance(input: {
   }
 
   const project = findStudioProject("mailmypdf");
-  if (!project) throw new Error("MailMyPDF Studio project is not configured.");
+  if (!project) throw new Error("MailaPDF Studio project is not configured.");
   const provider = githubProvider();
   const repository = repositoryFromUrl(project.repoUrl);
   if (job.buildArtifact.remote.repository !== repository) {
@@ -451,7 +451,7 @@ export async function approveRemoteFactoryPublication(input: {
   }
 
   const project = findStudioProject("mailmypdf");
-  if (!project) throw new Error("MailMyPDF Studio project is not configured.");
+  if (!project) throw new Error("MailaPDF Studio project is not configured.");
   const provider = githubProvider();
   const repository = job.buildArtifact.remote.repository;
 

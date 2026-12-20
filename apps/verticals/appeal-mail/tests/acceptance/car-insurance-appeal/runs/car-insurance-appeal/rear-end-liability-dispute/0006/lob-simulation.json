@@ -1,0 +1,32 @@
+{
+  "provider": "lob_mock",
+  "recipient": {
+    "name": "Meridian Auto Insurance Co. - Appeals Department",
+    "address_line1": "500 Harborview Plaza, Suite 900",
+    "address_line2": null,
+    "city": "Columbus",
+    "state": "OH",
+    "postal_code": "43215",
+    "country": "US"
+  },
+  "mailType": "certified",
+  "pdfPath": "/Users/macdizzle/dev/mailmypdf-all-main/apps/verticals/appeal-mail/tests/acceptance/car-insurance-appeal/runs/car-insurance-appeal/rear-end-liability-dispute/0006/packet/mail-ready-packet.pdf",
+  "pageCount": 3,
+  "metadata": {
+    "workflow_id": "car-insurance-appeal",
+    "source": "appeal-mail",
+    "stripe_session_id": "cs_test_acceptance_1",
+    "owner_user_id": "studio-test-user",
+    "approval_id": "a8db077b-9de2-414e-a4f5-806264760e27",
+    "approved_draft_hash": "ed9756ec95cf86d2c40a2a89a14dc693ac8d9181959718c6419d1bdcc182caa1",
+    "approved_evidence_hash": "f7474f49ec2602bcdfe752585669879d6cae9ebd3ac679a9f125eac669a406c3",
+    "evidence_count": 1,
+    "fulfillment_source": "stripe-webhook",
+    "matter_reference": "MAI-2026-0417-CA",
+    "matter_type": "car-insurance-appeal"
+  },
+  "idempotencyKey": "stripe:cs_test_acceptance_1",
+  "workflowId": "car-insurance-appeal",
+  "runId": "0006",
+  "createCommunicationCalls": 1
+}

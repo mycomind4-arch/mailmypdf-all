@@ -7,6 +7,6 @@ export const Route = createFileRoute("/_authenticated/studio/factory")({
     const { isAdmin } = await isCurrentUserAdmin();
     if (!isAdmin) throw redirect({ to: "/dashboard" });
   },
-  head: () => ({ meta: [{ title: "Workflow Factory — MailMyPDF Studio" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Workflow Factory — MailaPDF Studio" }, { name: "robots", content: "noindex" }] }),
   component: WorkflowFactoryPage,
 });

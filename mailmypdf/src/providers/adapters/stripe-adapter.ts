@@ -81,7 +81,7 @@ export class StripeAdapter implements PaymentProvider {
             {
               price_data: {
                 currency: req.currency,
-                product_data: { name: "MailMyPDF — Print & Mail" },
+                product_data: { name: "MailaPDF — Print & Mail" },
                 unit_amount: req.amountCents,
               },
               quantity: 1,

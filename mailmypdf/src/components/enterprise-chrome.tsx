@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 /*
  * Enterprise chrome for the Proof-of-Service product surface.
- * Completely separate from MailMyPDF's consumer "warm postal" design.
+ * Completely separate from MailaPDF's consumer "warm postal" design.
  * Institutional: deep navy, clean sans-serif, data-forward.
  * No postmark badges, no envelope cards, no stamp accents.
  */
@@ -68,7 +68,7 @@ export function EnterpriseFooter() {
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">Ecosystem</div>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link to="/ecosystem" className="text-slate-600 hover:text-slate-900 transition-colors">Overview</Link></li>
-              <li><Link to="/" className="text-slate-600 hover:text-slate-900 transition-colors">MailMyPDF</Link></li>
+              <li><Link to="/" className="text-slate-600 hover:text-slate-900 transition-colors">MailaPDF</Link></li>
               <li><Link to="/verify" className="text-slate-600 hover:text-slate-900 transition-colors">Verification Portal</Link></li>
             </ul>
           </div>

@@ -269,6 +269,6 @@ function BuildQueuePage() {
 }
 
 export const Route = createFileRoute("/_authenticated/studio/build-queue")({
-  head: () => ({ meta: [{ title: "Build Queue — MailMyPDF Studio" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Build Queue — MailaPDF Studio" }, { name: "robots", content: "noindex" }] }),
   component: BuildQueuePage,
 });

@@ -161,7 +161,7 @@ export function validateRemoteDocumentUrl(
     !allowedHostPatterns.some((pattern) => hostnameMatchesPattern(hostname, pattern))
   ) {
     throw new AssistantFileIngressError(
-      "This assistant file host is not allowed by the MailMyPDF deployment.",
+      "This assistant file host is not allowed by the MailaPDF deployment.",
       "UNSAFE_FILE_URL",
     );
   }
@@ -173,7 +173,7 @@ async function readBytesWithLimit(response: Response, maxBytes: number): Promise
   const declaredLength = Number(response.headers.get("content-length"));
   if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
     throw new AssistantFileIngressError(
-      "The attached file is larger than MailMyPDF allows for this document type.",
+      "The attached file is larger than MailaPDF allows for this document type.",
       "REMOTE_FILE_TOO_LARGE",
     );
   }
@@ -182,7 +182,7 @@ async function readBytesWithLimit(response: Response, maxBytes: number): Promise
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.byteLength > maxBytes) {
       throw new AssistantFileIngressError(
-        "The attached file is larger than MailMyPDF allows for this document type.",
+        "The attached file is larger than MailaPDF allows for this document type.",
         "REMOTE_FILE_TOO_LARGE",
       );
     }
@@ -200,9 +200,9 @@ async function readBytesWithLimit(response: Response, maxBytes: number): Promise
       if (!value) continue;
       total += value.byteLength;
       if (total > maxBytes) {
-        await reader.cancel("MailMyPDF file size limit exceeded").catch(() => undefined);
+        await reader.cancel("MailaPDF file size limit exceeded").catch(() => undefined);
         throw new AssistantFileIngressError(
-          "The attached file is larger than MailMyPDF allows for this document type.",
+          "The attached file is larger than MailaPDF allows for this document type.",
           "REMOTE_FILE_TOO_LARGE",
         );
       }
@@ -263,13 +263,13 @@ function resolveMimeType(input: {
 
   if (hinted && hinted !== "text/plain") {
     throw new AssistantFileIngressError(
-      "MailMyPDF could not verify the attached binary file type from its signature.",
+      "MailaPDF could not verify the attached binary file type from its signature.",
       "REMOTE_FILE_TYPE_MISMATCH",
     );
   }
   if (responseMime && responseMime !== "text/plain") {
     throw new AssistantFileIngressError(
-      "MailMyPDF could not verify the downloaded binary file type from its signature.",
+      "MailaPDF could not verify the downloaded binary file type from its signature.",
       "REMOTE_FILE_TYPE_MISMATCH",
     );
   }
@@ -277,7 +277,7 @@ function resolveMimeType(input: {
   if (hinted === "text/plain" || responseMime === "text/plain") return "text/plain";
 
   throw new AssistantFileIngressError(
-    `MailMyPDF accepts only: ${ALLOWED_MIME_TYPES.join(", ")}.`,
+    `MailaPDF accepts only: ${ALLOWED_MIME_TYPES.join(", ")}.`,
     "UNSUPPORTED_FILE_TYPE",
   );
 }
@@ -398,7 +398,7 @@ export async function downloadAssistantFile(
 
   if (!filename) {
     throw new AssistantFileIngressError(
-      "MailMyPDF could not create a safe filename for the attached file.",
+      "MailaPDF could not create a safe filename for the attached file.",
       "INVALID_FILE_REFERENCE",
     );
   }

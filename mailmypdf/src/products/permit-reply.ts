@@ -4,7 +4,7 @@
  * Respond to permit-related notices from government agencies:
  * permit denials, conditions, revocations, inspection findings,
  * variance requests, and code enforcement notices. AI drafts
- * a formal response, they review, and MailMyPDF mails it certified.
+ * a formal response, they review, and MailaPDF mails it certified.
  */
 
 export const permitReplyProduct = {

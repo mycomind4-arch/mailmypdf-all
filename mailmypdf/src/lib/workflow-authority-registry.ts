@@ -258,7 +258,7 @@ export function workflowAuthorityForPath(path: string): WorkflowAuthorityPageDat
     productHref: product.href,
     pipeline: product.pipeline,
     title,
-    seoTitle: authority?.seoTitle ?? `${fallbackTitle} | ${product.product} | MailMyPDF`,
+    seoTitle: authority?.seoTitle ?? `${fallbackTitle} | ${product.product} | MailaPDF`,
     description: authority?.metaDescription ?? overview,
     overview,
     whenToUse: [...(authority?.whenToUse ?? gold?.whenToUse ?? [

@@ -10,7 +10,7 @@ const workflows = section?.workflows ?? []
 export const Route = createFileRoute("/secured-transactions/workflows/")({
   head: () => {
     const canonical = absoluteUrl("/secured-transactions/workflows")
-    const title = "Secured Transactions Workflows | MailMyPDF"
+    const title = "Secured Transactions Workflows | MailaPDF"
     const description = "Browse evidence-first workflows for identity, capacity, obligations, collateral, governing law, filing, perfection, priority, and secured-transaction lifecycle review."
     return {
       meta: [

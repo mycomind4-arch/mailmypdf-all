@@ -156,14 +156,14 @@ export async function executeResolveAction(actionId: string, request: Request, c
     const order = asObject(asObject(result).order);
     const providerReference = typeof order.orderId === "string" ? order.orderId : null;
     await context.supabase.from("resolve_actions").update({ status: "prepared", provider_reference: providerReference, executed_at: new Date().toISOString() }).eq("id", action.id).eq("owner_id", context.user.id);
-    await context.supabase.from("resolve_outcomes").insert({ matter_id: action.matter_id, owner_id: context.user.id, action_id: action.id, status: "prepared", summary: "MailMyPDF prepared the exact Resolve mailing for final review and send.", provider_reference: providerReference, metadata: { provider: "mailmypdf", result } });
+    await context.supabase.from("resolve_outcomes").insert({ matter_id: action.matter_id, owner_id: context.user.id, action_id: action.id, status: "prepared", summary: "MailaPDF prepared the exact Resolve mailing for final review and send.", provider_reference: providerReference, metadata: { provider: "mailmypdf", result } });
     const dueAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
     await context.supabase.from("resolve_deadlines").insert({ matter_id: action.matter_id, owner_id: context.user.id, action_id: action.id, kind: "provider_follow_up", due_at: dueAt, description: "Review the recipient response or follow up on the prepared mailing." });
     await context.supabase.from("resolve_matter_state").update({ state: "in_flight" }).eq("matter_id", action.matter_id).eq("owner_id", context.user.id);
     return { actionId: action.id, provider: "mailmypdf", execution: "prepared_for_final_send", providerReference, result, nextAction: "Review the prepared mailing, then use the existing explicit payment/send flow." };
   } catch (error) {
     await context.supabase.from("resolve_actions").update({ status: "failed", error: { message: error instanceof Error ? error.message : "Provider failed" } }).eq("id", action.id).eq("owner_id", context.user.id);
-    throw new ResolveError(502, "MailMyPDF could not prepare the action");
+    throw new ResolveError(502, "MailaPDF could not prepare the action");
   }
 }
 

@@ -125,6 +125,18 @@ test("certified factory families are registered only after chat-readiness certif
 test("public workflow discovery reports certified chat execution separately", async () => {
   const request = new Request("https://mailmypdf.ai/api/mcp");
 
+  const matches = await executeMcpTool(request, "find_workflow", {
+    query: "building inspection records request",
+    limit: 8,
+  }) as {
+    workflows: Array<{ workflowId: string; chatExecution: { protocol: string; certified: boolean } }>;
+  };
+  assert.equal(matches.workflows.find((workflow) => workflow.workflowId === "inspection-records-request")?.chatExecution.certified, false);
+  assert.deepEqual(matches.workflows.find((workflow) => workflow.workflowId === "agency-records-request")?.chatExecution, {
+    protocol: "mailmypdf.workflow/v1",
+    certified: true,
+  });
+
   const cp14 = await executeMcpTool(request, "get_workflow", {
     workflow_id: "cp14-response",
   }) as {
@@ -252,7 +264,12 @@ test("saved-payment readiness is read-only and never authorizes charging", () =>
   assert.equal(tool.annotations.readOnlyHint, true);
   assert.equal(tool.annotations.destructiveHint, false);
   assert.equal(tool.annotations.idempotentHint, true);
-  assert.ok(tool.capabilityRequirements.some((item) => item.id === "savedPayment"));
+  assert.ok(tool.capabilityRequirements.some((item) => item.id === "identity"));
+  assert.ok(!tool.capabilityRequirements.some((item) => item.id === "savedPayment"));
+  assert.equal(assessMcpToolReadiness("get_payment_readiness", {
+    actor: "authenticated", ownership: "not-applicable",
+    bindingHealth: { savedPayment: "unavailable", payment: "unavailable" },
+  }).ready, true);
   const schema = tool.outputSchema as {
     properties?: Record<string, unknown>;
   };
@@ -260,6 +277,28 @@ test("saved-payment readiness is read-only and never authorizes charging", () =>
   assert.ok(schema.properties?.paymentRevision);
   assert.equal("stripe_customer_id" in (schema.properties ?? {}), false);
   assert.equal("default_payment_method_id" in (schema.properties ?? {}), false);
+});
+
+test("read-only status tools do not require approval or a working scanner or mail provider", () => {
+  const context = {
+    actor: "authenticated" as const,
+    ownership: "verified" as const,
+    bindingHealth: {
+      documentScanning: "unavailable" as const,
+      mailing: "unavailable" as const,
+      documentStorage: "healthy" as const,
+      matterState: "healthy" as const,
+      proofAudit: "healthy" as const,
+    },
+  };
+  for (const name of ["get_order_status", "get_document_status"]) {
+    const result = assessMcpToolReadiness(name, context);
+    assert.equal(result.ready, true, `${name}: ${JSON.stringify(result.diagnostics)}`);
+  }
+  assert.ok(assessMcpToolReadiness("ingest_document", context).diagnostics.some((item) =>
+    item.capability === "documentScanning" && item.code === "BINDING_UNAVAILABLE"));
+  assert.ok(assessMcpToolReadiness("prepare_checkout", context).diagnostics.some((item) =>
+    item.code === "APPROVAL_REQUIRED"));
 });
 
 test("profile tool declares the current OpenAI account-recognition contract", () => {
@@ -1075,7 +1114,7 @@ test("modern server/discover advertises the stateless 2026 protocol", async () =
   assert.ok(payload.result.supportedVersions.includes("2026-07-28"));
   assert.equal(
     payload.result._meta["io.modelcontextprotocol/serverInfo"].name,
-    "MailMyPDF",
+    "MailaPDF",
   );
   assert.equal(
     payload.result._meta["mailmypdf/connectorContract"].schemaVersion,

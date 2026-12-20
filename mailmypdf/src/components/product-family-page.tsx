@@ -10,7 +10,7 @@ export function ProductFamilyPage({ product, route, description }: Props) {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
-        <div className="postmark w-fit">MailMyPDF / {product}</div>
+        <div className="postmark w-fit">MailaPDF / {product}</div>
         <p className="mt-5 text-xs uppercase tracking-[0.2em] text-muted-foreground">{route}</p>
         <h1 className="mt-4 max-w-4xl font-serif text-4xl sm:text-6xl">{product}</h1>
         <p className="mt-5 max-w-3xl text-lg leading-8 text-muted-foreground">{description}</p>

@@ -1,0 +1,18 @@
+{
+  "packetId": "2dfb876a-1c28-4d79-8f26-45806ba805d7",
+  "items": [
+    {
+      "type": "generated",
+      "name": "response-letter.pdf",
+      "pages": 1
+    },
+    {
+      "type": "user_upload",
+      "uploadId": "upl_claim_denial",
+      "name": "claim-denial-letter.pdf",
+      "pages": 3,
+      "includeInMail": true,
+      "sha256": "109c4a02357809dc9d0fce47c59134660170c970a7d75d39395317df2c11eb32"
+    }
+  ]
+}

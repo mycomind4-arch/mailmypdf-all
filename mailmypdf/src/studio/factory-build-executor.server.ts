@@ -137,7 +137,7 @@ export async function executePersistentFactoryAcceptance(input: {
   });
 
   const project = findStudioProject("mailmypdf");
-  if (!project) throw new Error("MailMyPDF Studio project is not configured.");
+  if (!project) throw new Error("MailaPDF Studio project is not configured.");
 
   const fs = await import("node:fs/promises");
   const fsSync = await import("node:fs");
@@ -348,7 +348,7 @@ export async function executePersistentFactoryAcceptance(input: {
     await git(worktree, ["add", "--", ...changedFiles]);
     await git(worktree, [
       "-c",
-      "user.name=MailMyPDF Factory",
+      "user.name=MailaPDF Factory",
       "-c",
       "user.email=factory@localhost",
       "commit",

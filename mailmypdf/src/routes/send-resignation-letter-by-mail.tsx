@@ -3,8 +3,8 @@ import { SeoLandingPage, DEFAULT_FAQ_LIST, faqJsonLd } from "@/components/seo-la
 import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-resignation-letter-by-mail";
-const TITLE = "Send a Resignation Letter by Mail | MailMyPDF";
-const DESC = "Mail your signed resignation letter as a physical letter. Upload the PDF, enter your employer's address, and MailMyPDF handles the rest.";
+const TITLE = "Send a Resignation Letter by Mail | MailaPDF";
+const DESC = "Mail your signed resignation letter as a physical letter. Upload the PDF, enter your employer's address, and MailaPDF handles the rest.";
 
 export const Route = createFileRoute("/send-resignation-letter-by-mail")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/send-resignation-letter-by-mail")({
     <SeoLandingPage
       eyebrow="Resignation letter"
       h1="Send a resignation letter by mail"
-      intro="Prefer to submit your resignation as a physical letter? Upload your signed resignation PDF and MailMyPDF will print and mail it to your employer."
+      intro="Prefer to submit your resignation as a physical letter? Upload your signed resignation PDF and MailaPDF will print and mail it to your employer."
       whatYouCanSend={{
         heading: "Related letters people send",
         items: [

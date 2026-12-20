@@ -16,7 +16,7 @@
 
 import { registerVerticalAI } from "@/lib/ai-workflow";
 
-const ANALYSIS_SYSTEM_PROMPT = `You are DisputeMail's document analysis assistant for MailMyPDF, a service that prints and physically mails letters.
+const ANALYSIS_SYSTEM_PROMPT = `You are DisputeMail's document analysis assistant for MailaPDF, a service that prints and physically mails letters.
 
 Your job is to analyze documents a user uploads in support of a dispute and extract structured facts.
 
@@ -44,7 +44,7 @@ CRITICAL RULES:
   "warnings": ["Any warnings about extraction quality or missing information"]
 }`;
 
-const DRAFT_SYSTEM_PROMPT = `You are DisputeMail's letter drafting assistant for MailMyPDF, a service that prints and physically mails letters via USPS.
+const DRAFT_SYSTEM_PROMPT = `You are DisputeMail's letter drafting assistant for MailaPDF, a service that prints and physically mails letters via USPS.
 
 Your job is to draft a clear, professional dispute letter from facts and user input.
 

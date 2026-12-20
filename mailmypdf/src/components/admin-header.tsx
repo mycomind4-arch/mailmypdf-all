@@ -15,7 +15,7 @@ export function AdminHeader() {
         <div className="flex items-center gap-4">
           <Link to="/admin" className="flex items-center gap-2.5">
             <Logo />
-            <span className="font-serif text-base">MailMyPDF</span>
+            <span className="font-serif text-base">MailaPDF</span>
             <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Admin</span>
           </Link>
           <nav className="hidden items-center gap-1 sm:flex" aria-label="Admin">

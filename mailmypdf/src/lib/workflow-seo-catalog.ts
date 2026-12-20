@@ -51,7 +51,7 @@ export type WorkflowAuthorityGlossaryItem = {
 };
 
 /**
- * Substantive content contract for an indexable MailMyPDF workflow authority page.
+ * Substantive content contract for an indexable MailaPDF workflow authority page.
  *
  * Shared layout belongs in components. The information below must remain specific
  * to the workflow. A page may not become SEO_READY merely because a route exists.

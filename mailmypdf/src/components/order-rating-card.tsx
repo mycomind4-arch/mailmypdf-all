@@ -124,7 +124,7 @@ export function OrderRatingCard({ id, token }: { id: string; token: string }) {
       />
       <label className="mt-3 flex items-start gap-2 text-sm">
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-1" />
-        <span>MailMyPDF may quote my comment on its website without my name. Leave unchecked to keep it private.</span>
+        <span>MailaPDF may quote my comment on its website without my name. Leave unchecked to keep it private.</span>
       </label>
 
       {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}

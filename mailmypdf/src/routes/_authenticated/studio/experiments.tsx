@@ -142,6 +142,6 @@ function ExperimentsPage() {
 }
 
 export const Route = createFileRoute("/_authenticated/studio/experiments")({
-  head: () => ({ meta: [{ title: "Experiments — MailMyPDF Studio" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Experiments — MailaPDF Studio" }, { name: "robots", content: "noindex" }] }),
   component: ExperimentsPage,
 });

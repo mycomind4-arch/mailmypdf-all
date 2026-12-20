@@ -1,5 +1,5 @@
 /**
- * MailMyPDF (main site) — Ecosystem Shell Config
+ * MailaPDF (main site) — Ecosystem Shell Config
  *
  * The main site is the canonical home for "Mail a PDF".
  * mailPdfUrl is internal (/mail-a-pdf), not external.
@@ -57,7 +57,7 @@ export function useShellConfig(): EcosystemShellConfig {
   };
 
   return {
-    brand: "MailMyPDF",
+    brand: "MailaPDF",
     brandTagline: "Important documents. Delivered further.",
     mailPdfUrl: "/mail-a-pdf",
     workflowsUrl: "/ecosystem",

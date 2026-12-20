@@ -4,9 +4,9 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 export const Route = createFileRoute("/proof-of-mailing")({
   head: () => ({
     meta: [
-      { title: "Proof of Mailing | How to Document That You Sent a Letter | MailMyPDF" },
+      { title: "Proof of Mailing | How to Document That You Sent a Letter | MailaPDF" },
       { name: "description", content: "Learn how proof of mailing works, what records to keep, and when certified mail may be useful for important documents." },
-      { property: "og:title", content: "Proof of Mailing | MailMyPDF" },
+      { property: "og:title", content: "Proof of Mailing | MailaPDF" },
       { property: "og:description", content: "Understand the records that can help document an important mailing." },
     ],
     links: [{ rel: "canonical", href: "/proof-of-mailing" }],

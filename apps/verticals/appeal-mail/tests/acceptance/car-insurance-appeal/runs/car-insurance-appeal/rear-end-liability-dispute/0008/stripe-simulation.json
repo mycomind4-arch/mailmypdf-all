@@ -1,0 +1,20 @@
+{
+  "checkoutSessionId": "cs_test_acceptance_1",
+  "amountCents": 5533,
+  "currency": "usd",
+  "metadata": {
+    "appeal_id": "d27943f3-c656-4dba-860c-5e52349a31ce",
+    "packet_id": "2dfb876a-1c28-4d79-8f26-45806ba805d7",
+    "approved_draft_hash": "e9da2a7f0aa8c4d3466af5fb9a896218d828ebb66797e9747124fb70fa2f165a",
+    "approved_recipient_hash": "2e246d986e0c5eba50cfd98343e2fb2e64526d1ad20cea363af90e4088a06d0f",
+    "workflow_id": "car-insurance-appeal",
+    "mailing_method": "certified",
+    "response_pages": "4",
+    "supporting_pages": "0",
+    "owner_user_id": "studio-test-user",
+    "pricing_source": "canonical",
+    "quote_total_cents": "5533"
+  },
+  "webhookDeliveries": 3,
+  "fulfillmentInvocations": 1
+}

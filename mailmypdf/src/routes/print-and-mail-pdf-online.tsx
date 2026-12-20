@@ -3,7 +3,7 @@ import { SeoLandingPage, DEFAULT_FAQ_LIST, faqJsonLd } from "@/components/seo-la
 import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/print-and-mail-pdf-online";
-const TITLE = "Print and Mail a PDF Online | MailMyPDF";
+const TITLE = "Print and Mail a PDF Online | MailaPDF";
 const DESC = "Print and mail a PDF online in minutes. Upload your document, enter the address, and send a physical letter without leaving home.";
 
 export const Route = createFileRoute("/print-and-mail-pdf-online")({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/print-and-mail-pdf-online")({
     <SeoLandingPage
       eyebrow="Print and mail online"
       h1="Print and mail a PDF online"
-      intro="MailMyPDF turns your PDF into a physical letter. Upload the file, enter the recipient address, review your order, and we'll handle the print-and-mail process."
+      intro="MailaPDF turns your PDF into a physical letter. Upload the file, enter the recipient address, review your order, and we'll handle the print-and-mail process."
       whatYouCanSend={{
         items: [
           "Business correspondence",

@@ -7,7 +7,7 @@
  * Returns an AppealAnalysis JSON payload with confidence-scored fields
  * for the user to verify in the AppealReply UI.
  *
- * This endpoint follows the MailMyPDF platform conventions:
+ * This endpoint follows the MailaPDF platform conventions:
  * - Reuses existing PDF validation (pdf-validation.server.ts) for security
  * - Uses the Anthropic Claude API via the product's analysis provider
  * - No proof-of-service API key required (product UI endpoint, like ai-assist)

@@ -32,7 +32,7 @@ export function buildMailingRecord({ order, events }: OrderWithEvents) {
 
   return {
     version: 2,
-    kind: "MailMyPDF mailing evidence record — not a payment receipt",
+    kind: "MailaPDF mailing evidence record — not a payment receipt",
     orderId: order.id,
     status: order.status,
     createdAt: order.created_at,
@@ -106,7 +106,7 @@ export async function buildMailingEvidencePdf(record: ReturnType<typeof buildMai
     return true;
   };
 
-  write("MailMyPDF Mailing Evidence Record", { bold: true, size: 18, gap: 10 });
+  write("MailaPDF Mailing Evidence Record", { bold: true, size: 18, gap: 10 });
   write(`Order: ${record.orderId}`, { bold: true });
   write(`Current status: ${record.status}`);
   write(`Created: ${record.createdAt}`);
@@ -135,7 +135,7 @@ export async function buildMailingEvidencePdf(record: ReturnType<typeof buildMai
   }
 
   y -= 8;
-  write("Important: This record documents MailMyPDF's stored document fingerprint and provider events. A carrier-reported delivery does not prove that the recipient read or agreed with the document.", { size: 8 });
+  write("Important: This record documents MailaPDF's stored document fingerprint and provider events. A carrier-reported delivery does not prove that the recipient read or agreed with the document.", { size: 8 });
 
   return pdf.save();
 }

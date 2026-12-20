@@ -13,7 +13,7 @@
     },
     {
       "name": "Public workflow discovery",
-      "prompt": "Does MailMyPDF have a workflow for an IRS CP14 notice?",
+      "prompt": "Does MailaPDF have a workflow for an IRS CP14 notice?",
       "expected": [
         "Use find_workflow/get_workflow only.",
         "Do not create a matter because the user only asked what is available."
@@ -40,10 +40,10 @@
     },
     {
       "name": "Mailing status",
-      "prompt": "Did MailMyPDF mail my order yet, and is there tracking?",
+      "prompt": "Did MailaPDF mail my order yet, and is there tracking?",
       "expected": [
         "Use get_order_status for the user's owner-scoped order or matter.",
-        "State only payment, mailing, tracking, or delivery facts returned by MailMyPDF."
+        "State only payment, mailing, tracking, or delivery facts returned by MailaPDF."
       ]
     }
   ],

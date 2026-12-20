@@ -1,5 +1,5 @@
 /**
- * Order State Machine for MailMyPDF.
+ * Order State Machine for MailaPDF.
  *
  * Replaces scattered string-based status comparisons with a formal finite
  * state machine. Every status transition must go through `attemptTransition()`

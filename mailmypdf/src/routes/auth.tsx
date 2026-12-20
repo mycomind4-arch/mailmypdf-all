@@ -23,7 +23,7 @@ async function withAuthTimeout<T>(operation: Promise<T>): Promise<T> {
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>) => ({ redirect: safeAuthDestination(s.redirect ?? s.returnTo) }),
-  head: () => ({ meta: [{ title: "Sign in — MailMyPDF" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Sign in — MailaPDF" }, { name: "robots", content: "noindex" }] }),
   component: AuthPage,
 });
 

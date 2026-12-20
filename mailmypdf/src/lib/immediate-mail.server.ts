@@ -255,7 +255,7 @@ async function createOrResumePaymentIntent(args: {
         approvalSha256: args.state.packetSha256,
         paymentRevision: String(args.authorizedPaymentRevision),
       },
-      description: `MailMyPDF approved mailing ${args.state.orderId}`,
+      description: `MailaPDF approved mailing ${args.state.orderId}`,
     },
     { idempotencyKey: `immediate_pi_create_${args.executionKey}` },
   );

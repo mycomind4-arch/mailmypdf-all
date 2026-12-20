@@ -191,7 +191,7 @@ export const workflowConfig = {
   path: "/${sectionId}/workflows/${job.build.slug}",
   startPath: "/${sectionId}/workflows/${job.build.slug}/start",
   title: "${label}",
-  seoTitle: "${label} | ${sectionName} | MailMyPDF",
+  seoTitle: "${label} | ${sectionName} | MailaPDF",
   seoDescription: "${description}",
   eyebrow: "${eyebrow}",
   heroTitle: "${label}",

@@ -95,7 +95,7 @@ export class LobAdapter implements MailProvider {
 
     // ── Build form data ────────────────────────────────────────────────────
     const form = new URLSearchParams();
-    form.set("description", req.description || `MailMyPDF order ${req.orderId.slice(0, 8)}`);
+    form.set("description", req.description || `MailaPDF order ${req.orderId.slice(0, 8)}`);
     form.set("file", req.pdfUrl);
     form.set("color", req.color ? "true" : "false");
     form.set("double_sided", "false");

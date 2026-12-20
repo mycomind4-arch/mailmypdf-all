@@ -1,7 +1,7 @@
 /**
- * MailMyPDF Ecosystem Shell — Canonical Navigation Component
+ * MailaPDF Ecosystem Shell — Canonical Navigation Component
  *
- * This is the SINGLE shared navigation architecture for all MailMyPDF verticals.
+ * This is the SINGLE shared navigation architecture for all MailaPDF verticals.
  * Each vertical imports this component and passes its config.
  *
  * Public header:    [BRAND] Products ▾ | Workflows | How It Works | Security | About | Search | Sign In | Start a Matter | Mail a PDF
@@ -43,7 +43,7 @@ export interface EcosystemProduct {
 }
 
 export const ECOSYSTEM_PRODUCTS: EcosystemProduct[] = [
-  { name: "MailMyPDF", slug: "mailmypdf", href: "/", description: "Core document and letter mailing workflows", category: "Core", status: "live" },
+  { name: "MailaPDF", slug: "mailmypdf", href: "/", description: "Core document and letter mailing workflows", category: "Core", status: "live" },
   ...SECTION_REGISTRY.map((section) => ({
     name: section.name,
     slug: section.id,
@@ -134,9 +134,9 @@ function EcosystemHeader({ config }: { config: EcosystemShellConfig }) {
         {/* Brand */}
         <Link to="/" className={`flex items-center gap-2.5 group ${isAuth ? "lg:hidden" : ""}`}>
           <ShellLogo theme={config.theme} />
-          {config.brand === "MailMyPDF" ? (
+          {config.brand === "MailaPDF" ? (
             <span className="font-sans text-[22px] font-bold leading-none tracking-[-0.03em] text-navy">
-              mailmy<span className="text-brand">pdf</span>
+              maila<span className="text-brand">pdf</span>
             </span>
           ) : (
             <span className="flex flex-col leading-none">
@@ -289,7 +289,7 @@ function ProductsDropdown({ config }: { config: EcosystemShellConfig }) {
           <div className="overflow-hidden rounded-2xl border border-rule bg-card shadow-premium">
             <div className="flex items-end justify-between gap-6 border-b border-rule/60 px-5 py-4">
               <div>
-                <div className="font-serif text-lg">Choose a MailMyPDF product</div>
+                <div className="font-serif text-lg">Choose a MailaPDF product</div>
                 <p className="mt-1 text-xs text-muted-foreground">Start with the kind of document problem you need to solve.</p>
               </div>
               <NavLink
@@ -559,7 +559,7 @@ function MobileNav({ config, onClose }: { config: EcosystemShellConfig; onClose:
           className="flex items-center gap-2 rounded-md border border-cobalt/15 bg-cobalt/5 px-3 py-2.5 text-sm font-semibold text-cobalt hover:bg-cobalt/10"
         >
           <MessageSquare size={15} />
-          Use MailMyPDF in ChatGPT
+          Use MailaPDF in ChatGPT
         </NavLink>
         <NavLink to={config.howItWorksUrl} onClick={onClose} className="rounded-md px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-muted/50">
           How It Works

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/respond-to-a-government-notice")({ head: () => ({ meta: [
-  { title: "Respond to a Government Notice | MailMyPDF" },
+  { title: "Respond to a Government Notice | MailaPDF" },
   { name: "description", content: "Received a government notice? Organize the notice, understand the requested action and deadline, prepare a response, and create a documented mailing." },
 ], links: [{ rel: "canonical", href: "/respond-to-a-government-notice" }] }), component: Page });
 

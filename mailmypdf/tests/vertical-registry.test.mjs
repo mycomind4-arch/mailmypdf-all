@@ -11,7 +11,7 @@ const typesSource = fs.readFileSync(path.join(root, "src/verticals/types.ts"), "
 const sectionIds = [...sectionSource.matchAll(/^\s{4}id: "([^"]+)",$/gm)].map((match) => match[1]);
 
 describe("Canonical Section Registry", () => {
-  it("contains the 15 root-level MailMyPDF sections", () => {
+  it("contains the 15 root-level MailaPDF sections", () => {
     assert.deepEqual(sectionIds.sort(), [
       "appeal-mail",
       "benefits-appeal",

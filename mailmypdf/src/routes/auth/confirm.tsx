@@ -27,7 +27,7 @@ export const Route = createFileRoute("/auth/confirm")({
     error: typeof s.error === "string" ? s.error : undefined,
     errorDescription: typeof s.error_description === "string" ? s.error_description : undefined,
   }),
-  head: () => ({ meta: [{ title: "Confirm your email — MailMyPDF" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Confirm your email — MailaPDF" }, { name: "robots", content: "noindex" }] }),
   component: ConfirmEmailPage,
 });
 
@@ -66,7 +66,7 @@ function ConfirmEmailPage() {
         if (!active) return;
 
         setStatus("success");
-        setMessage("Your email is confirmed. Taking you to your MailMyPDF workspace…");
+        setMessage("Your email is confirmed. Taking you to your MailaPDF workspace…");
         window.setTimeout(() => {
           if (active) void navigate({ to: redirect as "/dashboard" });
         }, 600);

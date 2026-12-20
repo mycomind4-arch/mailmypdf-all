@@ -4,7 +4,7 @@ import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-documents-by-mail-online";
 const TITLE = "Send Documents by Mail Online | Upload, Pay, and Mail";
-const DESC = "Send documents by physical mail from your browser. Upload a PDF and MailMyPDF will print and mail it for you.";
+const DESC = "Send documents by physical mail from your browser. Upload a PDF and MailaPDF will print and mail it for you.";
 
 export const Route = createFileRoute("/send-documents-by-mail-online")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/send-documents-by-mail-online")({
     <SeoLandingPage
       eyebrow="Documents by mail"
       h1="Send documents by mail online"
-      intro="When a document needs to be sent by physical mail, MailMyPDF helps you do it online without a printer, envelope, or trip to the post office."
+      intro="When a document needs to be sent by physical mail, MailaPDF helps you do it online without a printer, envelope, or trip to the post office."
       whatYouCanSend={{
         heading: "Common documents people send",
         items: [

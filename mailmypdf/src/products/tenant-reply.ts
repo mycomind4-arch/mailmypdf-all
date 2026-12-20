@@ -4,7 +4,7 @@
  * Tenants respond to notices from landlords: eviction notices,
  * rent increases, lease violations, repair requests, security deposit
  * disputes, and more. AI drafts a formal response letter, they
- * review, and MailMyPDF mails it certified with proof of delivery.
+ * review, and MailaPDF mails it certified with proof of delivery.
  */
 
 export const tenantReplyProduct = {

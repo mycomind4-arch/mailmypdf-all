@@ -2,13 +2,13 @@
  * POST /api/v1/appeal-reply/mail-appeal
  *
  * Takes the finalized appeal letter + addresses + email + mail class
- * and creates a MailMyPDF letter order via MailService.createOrderFromLetter().
+ * and creates a MailaPDF letter order via MailService.createOrderFromLetter().
  *
  * Returns the order ID, token, page count, price, and a checkout URL
  * the user can navigate to in order to pay and have the letter mailed.
  *
  * This endpoint reuses the existing MailService — no duplicate mailing logic.
- * After order creation, the user follows the standard MailMyPDF checkout flow.
+ * After order creation, the user follows the standard MailaPDF checkout flow.
  *
  * Idempotency: The endpoint accepts an optional idempotencyKey. When present,
  * it hashes the key + email + letter text to detect duplicate submissions.

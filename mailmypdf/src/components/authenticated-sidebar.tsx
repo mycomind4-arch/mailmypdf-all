@@ -311,13 +311,13 @@ function SidebarContents({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className={`border-b border-white/10 p-4 ${collapsed ? "px-2" : ""}`}>
-        <Link to="/" onClick={onNavigate} className={`flex items-center ${collapsed ? "justify-center" : "gap-2.5"}`} title={collapsed ? "MailMyPDF" : undefined}>
+        <Link to="/" onClick={onNavigate} className={`flex items-center ${collapsed ? "justify-center" : "gap-2.5"}`} title={collapsed ? "MailaPDF" : undefined}>
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-white/12 bg-white/5">
             <Mail className="h-4 w-4 text-[#d1ad72]" strokeWidth={1.7} />
           </span>
           {!collapsed && (
             <span className="min-w-0">
-              <span className="block font-serif text-[20px] leading-none text-white">MailMyPDF</span>
+              <span className="block font-serif text-[20px] leading-none text-white">MailaPDF</span>
               <span className="mt-1 block text-[8px] font-semibold uppercase tracking-[0.24em] text-white/38">{isAdmin ? "Studio / Admin" : "Workspace"}</span>
             </span>
           )}
@@ -405,7 +405,7 @@ export function AuthenticatedSidebar({
           <button type="button" onClick={() => setMobileOpen(true)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-rule bg-card text-foreground" aria-label="Open navigation">
             <Menu className="h-4 w-4" />
           </button>
-          <Link to="/" className="font-serif text-lg">MailMyPDF</Link>
+          <Link to="/" className="font-serif text-lg">MailaPDF</Link>
           <Link to="/dashboard/workflows" className="rounded-full bg-cobalt px-3 py-1.5 text-xs font-semibold text-white">Workflows</Link>
         </div>
       )}

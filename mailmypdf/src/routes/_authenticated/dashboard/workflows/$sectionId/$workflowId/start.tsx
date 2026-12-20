@@ -15,7 +15,7 @@ export const Route = createFileRoute(
 )({
   head: () => ({
     meta: [
-      { title: "Start workflow — MailMyPDF" },
+      { title: "Start workflow — MailaPDF" },
       { name: "robots", content: "noindex" },
     ],
   }),

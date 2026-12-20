@@ -45,13 +45,13 @@ function homepageProductTitle(slug: string, fallback: string): string {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Mail a PDF or Letter Online | MailMyPDF" },
+      { title: "Mail a PDF or Letter Online | MailaPDF" },
       {
         name: "description",
         content:
-          "Mail a PDF or write a letter online without a printer—or use MailMyPDF from ChatGPT. Review the exact document, mailing details, and full price before payment.",
+          "Mail a PDF or write a letter online without a printer—or use MailaPDF from ChatGPT. Review the exact document, mailing details, and full price before payment.",
       },
-      { property: "og:title", content: "Mail a PDF or Letter Online | MailMyPDF" },
+      { property: "og:title", content: "Mail a PDF or Letter Online | MailaPDF" },
       {
         property: "og:description",
         content:
@@ -59,16 +59,16 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: absoluteUrl("/") },
-      { property: "og:site_name", content: "MailMyPDF" },
+      { property: "og:site_name", content: "MailaPDF" },
       { property: "og:image", content: absoluteUrl("/homepage/hero-social-v2.jpg") },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "900" },
-      { property: "og:image:alt", content: "MailMyPDF letter and envelope on the coast at sunset" },
+      { property: "og:image:alt", content: "MailaPDF letter and envelope on the coast at sunset" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Mail a PDF or Letter Online | MailMyPDF" },
+      { name: "twitter:title", content: "Mail a PDF or Letter Online | MailaPDF" },
       { name: "twitter:description", content: "Prepare, review, and mail important correspondence without a printer." },
       { name: "twitter:image", content: absoluteUrl("/homepage/hero-social-v2.jpg") },
-      { name: "twitter:image:alt", content: "MailMyPDF letter and envelope on the coast at sunset" },
+      { name: "twitter:image:alt", content: "MailaPDF letter and envelope on the coast at sunset" },
     ],
     links: [{ rel: "canonical", href: absoluteUrl("/") }],
     scripts: [
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Service",
-          name: "MailMyPDF",
+          name: "MailaPDF",
           description:
             "Online print-and-mail service for important documents with specialized workflows for notices, appeals, immigration correspondence, disputes, records requests, business correspondence, and other document problems.",
           areaServed: "US",
@@ -91,7 +91,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "MailMyPDF specialized workflow products",
+          name: "MailaPDF specialized workflow products",
           itemListElement: HOMEPAGE_PATHS.map((vertical, index) => ({
             "@type": "ListItem",
             position: index + 1,
@@ -139,7 +139,7 @@ function HomepageHero() {
             Turn Your Documents Into Action.
           </h1>
           <p className="mt-4 max-w-[380px] text-[15px] leading-[1.45] text-white/90">
-            MailMyPDF helps you create, complete, and mail the right letters for government agencies,
+            MailaPDF helps you create, complete, and mail the right letters for government agencies,
             businesses, and more — on the web or from ChatGPT, with review, approval, and proof built in.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -147,7 +147,7 @@ function HomepageHero() {
               Start a Matter <ArrowRight className="h-4 w-4" />
             </Link>
             <Link to="/chatgpt" className="inline-flex h-11 items-center justify-center rounded-full border border-white/80 px-6 text-sm font-semibold text-white transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-white hover:bg-white/10 active:translate-y-0">
-              Use MailMyPDF in ChatGPT
+              Use MailaPDF in ChatGPT
             </Link>
           </div>
           <div className="mt-8 grid max-w-[480px] grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">
@@ -176,14 +176,14 @@ function ChatGptConnectorSpotlight() {
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-cobalt/20 bg-cobalt/5 px-3 py-1.5 text-[11px] font-semibold text-cobalt">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            New: use MailMyPDF from ChatGPT
+            New: use MailaPDF from ChatGPT
           </div>
           <h2 className="mt-4 max-w-xl font-serif text-3xl leading-tight text-foreground sm:text-[2.3rem]">
             Write it in chat. Review it. Mail it for real.
           </h2>
           <p className="mt-4 max-w-xl text-sm leading-6 text-muted-foreground">
-            Connect your MailMyPDF account to ChatGPT to draft a letter conversationally or use an
-            existing PDF. MailMyPDF creates the exact mailing, verifies the addresses, shows the price,
+            Connect your MailaPDF account to ChatGPT to draft a letter conversationally or use an
+            existing PDF. MailaPDF creates the exact mailing, verifies the addresses, shows the price,
             and keeps payment and final sending behind explicit confirmation.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -206,11 +206,11 @@ function ChatGptConnectorSpotlight() {
               search={{ return_to: "/chatgpt", setup: "", session_id: "" }}
               className="inline-flex h-10 items-center justify-center px-2 text-sm font-semibold text-cobalt transition hover:text-cobalt/80"
             >
-              Set up MailMyPDF
+              Set up MailaPDF
             </Link>
           </div>
           <p className="mt-3 max-w-xl text-xs leading-5 text-muted-foreground">
-            MailMyPDF is rolling out through ChatGPT&apos;s plugin/app surfaces. If it is not listed for your account yet,
+            MailaPDF is rolling out through ChatGPT&apos;s plugin/app surfaces. If it is not listed for your account yet,
             the setup page includes the current MCP endpoint for eligible developer-mode access.
           </p>
         </div>
@@ -403,7 +403,7 @@ function ChooseYourPath() {
           </div>
           <div className="flex items-start justify-between gap-6 lg:pt-3">
             <p className="max-w-[380px] text-[13px] leading-[1.45] text-ink-soft">
-              From government notices to private estate matters, MailMyPDF gives you a focused way to
+              From government notices to private estate matters, MailaPDF gives you a focused way to
               respond, request, appeal, and create a record.
             </p>
             <Link to="/ecosystem" className="hidden shrink-0 items-center gap-1.5 text-[13px] font-medium text-brand hover:text-brand-hover sm:inline-flex">
@@ -482,7 +482,7 @@ function HomepagePromise() {
             “Take a stressful government notice and turn it into a clear, professional response —
             reviewed by you before it’s mailed.”
           </blockquote>
-          <figcaption className="mt-3 text-[10px] font-medium uppercase tracking-[0.24em] text-white/85">— The MailMyPDF process</figcaption>
+          <figcaption className="mt-3 text-[10px] font-medium uppercase tracking-[0.24em] text-white/85">— The MailaPDF process</figcaption>
         </figure>
         <ul className="grid shrink-0 gap-2.5 text-[13px] text-white md:mr-10">
           {["Saves time", "Easy to use", "Professional results", "Peace of mind"].map((item) => (
@@ -502,7 +502,7 @@ function HomepageFinalCta() {
           <div className="text-[10px] font-medium uppercase tracking-[0.24em] text-ink-soft">A more fair process</div>
           <h2 className="mt-1 text-[2.1rem] leading-none tracking-[-0.02em] text-navy">Documents Should Work for You.</h2>
           <p className="mt-3 max-w-[470px] text-[13px] leading-[1.45] text-ink-soft">
-            MailMyPDF combines AI drafting, secure document handling, and careful review to help you get your
+            MailaPDF combines AI drafting, secure document handling, and careful review to help you get your
             letters in the right hands — and move forward with confidence.
           </p>
         </div>
@@ -658,11 +658,11 @@ function ActionFlow() {
   );
 }
 
-function WaysToUseMailMyPDF() {
+function WaysToUseMailaPDF() {
   const paths = [
     {
       icon: Mail,
-      eyebrow: "MailMyPDF Core",
+      eyebrow: "MailaPDF Core",
       title: "Mail a finished document",
       text: "Already have the PDF? Upload it, confirm the address and mailing service, approve the order, and we handle the physical mail.",
       href: "/mail-a-pdf",
@@ -692,7 +692,7 @@ function WaysToUseMailMyPDF() {
         <SectionHeader
           eyebrow="One platform, three ways to move forward"
           title="Start with the document you have — or the problem behind it."
-          subtitle="Simple mailing stays simple. More complicated document problems open into purpose-built workflows without leaving the MailMyPDF ecosystem."
+          subtitle="Simple mailing stays simple. More complicated document problems open into purpose-built workflows without leaving the MailaPDF ecosystem."
         />
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
           {paths.map(({ icon: Icon, eyebrow, title, text, href, cta }) => (
@@ -720,7 +720,7 @@ function CoreMailingSection() {
   const steps = [
     [Upload, "Upload your PDF", "Start with a finished document."],
     [Eye, "Review & approve", "Confirm the file, recipient, service, and price."],
-    [Mail, "We print & address", "MailMyPDF prepares the physical piece."],
+    [Mail, "We print & address", "MailaPDF prepares the physical piece."],
     [Send, "We mail it", "The order keeps the mailing record together."],
   ] as const;
 
@@ -729,7 +729,7 @@ function CoreMailingSection() {
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-cobalt">MailMyPDF Core</div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-cobalt">MailaPDF Core</div>
             <h2 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">Mail a document from $4.99.</h2>
             <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
               The simple way to print and mail a PDF online without a printer. Choose the mailing service you need and approve the exact order before it is sent.
@@ -769,7 +769,7 @@ function WorkflowDiscovery() {
           <SectionHeader
             eyebrow="Specialized workflows"
             title="Purpose-built help for real document problems."
-            subtitle="Each product uses the same MailMyPDF account, document, approval, mailing, tracking, and proof foundation while specializing the workflow for the situation."
+            subtitle="Each product uses the same MailaPDF account, document, approval, mailing, tracking, and proof foundation while specializing the workflow for the situation."
           />
           <Link
             to="/ecosystem"
@@ -844,9 +844,9 @@ function ProblemClusterSection() {
     <section className="border-b border-rule/60 bg-paper-deep/20">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
         <SectionHeader
-          eyebrow="What can MailMyPDF help you do?"
+          eyebrow="What can MailaPDF help you do?"
           title="Find the path that matches the document in front of you."
-          subtitle="MailMyPDF connects simple online mailing with specialized workflows for the situations where the document itself is only the beginning."
+          subtitle="MailaPDF connects simple online mailing with specialized workflows for the situations where the document itself is only the beginning."
         />
         <div className="mt-10 grid gap-x-8 gap-y-2 md:grid-cols-2">
           {clusters.map((cluster) => (
@@ -895,7 +895,7 @@ function HowItWorks() {
     {
       number: "05",
       title: "Mail & track",
-      text: "MailMyPDF prints and mails the approved packet. Tracking is kept with the order when the selected service supports it.",
+      text: "MailaPDF prints and mails the approved packet. Tracking is kept with the order when the selected service supports it.",
     },
     {
       number: "06",
@@ -908,7 +908,7 @@ function HowItWorks() {
     <section className="border-b border-rule/60">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
         <SectionHeader
-          eyebrow="How MailMyPDF works"
+          eyebrow="How MailaPDF works"
           title="From document to action, with you in control."
           subtitle="The exact workflow changes with the situation. The review, approval, mailing, tracking, and proof principles stay consistent across the ecosystem."
         />
@@ -950,7 +950,7 @@ function SecuritySection() {
               Your documents deserve real protection.
             </h2>
             <p className="mt-5 max-w-xl text-base leading-7" style={{ color: "oklch(0.72 0.015 85)" }}>
-              MailMyPDF uses explicit document, access, scanning, disclosure, approval, and fulfillment boundaries for protected workflows instead of vague security promises.
+              MailaPDF uses explicit document, access, scanning, disclosure, approval, and fulfillment boundaries for protected workflows instead of vague security promises.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
@@ -1049,7 +1049,7 @@ function ProofSection() {
         <SectionHeader
           eyebrow="Tracking & proof"
           title="Know what was sent, where it went, and what happened next."
-          subtitle="MailMyPDF is designed to keep the document and its mailing record connected, with tracking and delivery information preserved when the selected service provides it."
+          subtitle="MailaPDF is designed to keep the document and its mailing record connected, with tracking and delivery information preserved when the selected service provides it."
         />
         <div className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
           {items.map(([Icon, title, text]) => (

@@ -112,6 +112,6 @@ function EngineWorkbench() {
 }
 
 export const Route = createFileRoute("/_authenticated/studio/engines")({
-  head: () => ({ meta: [{ title: "Engine Workbench — MailMyPDF Studio" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Engine Workbench — MailaPDF Studio" }, { name: "robots", content: "noindex" }] }),
   component: EngineWorkbench,
 });

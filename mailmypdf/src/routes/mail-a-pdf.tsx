@@ -3,7 +3,7 @@ import { SeoLandingPage, DEFAULT_FAQ_LIST, faqJsonLd } from "@/components/seo-la
 import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/mail-a-pdf";
-const TITLE = "Mail a PDF Online Without a Printer | MailMyPDF";
+const TITLE = "Mail a PDF Online Without a Printer | MailaPDF";
 const DESC = "Upload a PDF, enter a mailing address, and send it as a real physical letter. No printer, envelope, stamp, or post office needed.";
 
 export const Route = createFileRoute("/mail-a-pdf")({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/mail-a-pdf")({
     <SeoLandingPage
       eyebrow="Mail a PDF"
       h1="Mail a PDF online without a printer"
-      intro="Need to mail a PDF but don't have a printer, envelope, or stamp? MailMyPDF lets you upload your document, enter the recipient's address, pay online, and have it printed and mailed for you."
+      intro="Need to mail a PDF but don't have a printer, envelope, or stamp? MailaPDF lets you upload your document, enter the recipient's address, pay online, and have it printed and mailed for you."
       whatYouCanSend={{
         items: [
           "Cover letters and job applications",

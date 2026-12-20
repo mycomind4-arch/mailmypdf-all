@@ -13,7 +13,7 @@ import {
 } from "@/lib/admin-dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
-  head: () => ({ meta: [{ title: "Admin — MailMyPDF" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Admin — MailaPDF" }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 
@@ -28,7 +28,7 @@ function AdminPage() {
       <main className="mx-auto max-w-6xl px-6 py-10">
         <div>
           <div className="postmark w-fit">Studio / Admin</div>
-          <h1 className="mt-3 font-serif text-4xl">MailMyPDF Studio</h1>
+          <h1 className="mt-3 font-serif text-4xl">MailaPDF Studio</h1>
         </div>
 
         <div className="mt-6 flex gap-1 border-b border-rule">

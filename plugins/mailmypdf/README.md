@@ -1,6 +1,6 @@
-# MailMyPDF Agent Plugin
+# MailaPDF Agent Plugin
 
-This directory packages the MailMyPDF remote MCP server and the document-execution skill as a portable agent plugin.
+This directory packages the MailaPDF remote MCP server and the document-execution skill as a portable agent plugin.
 
 ## Contents
 
@@ -10,7 +10,7 @@ This directory packages the MailMyPDF remote MCP server and the document-executi
 - `review-cases.json` — exactly five positive and three negative reviewer cases for connector behavior.
 - `submission-materials.json` — release notes, availability intent, all currently published tool-annotation justifications, and the remaining manual portal/deployment requirements.
 
-The plugin does not duplicate workflow logic. MailMyPDF remains authoritative for authentication, matter ownership, secure document intake, malware scanning, analysis, drafting, packet construction, recipient/packet fingerprints, pricing, approval, Stripe checkout, Lob fulfillment, and mailing status.
+The plugin does not duplicate workflow logic. MailaPDF remains authoritative for authentication, matter ownership, secure document intake, malware scanning, analysis, drafting, packet construction, recipient/packet fingerprints, pricing, approval, Stripe checkout, Lob fulfillment, and mailing status.
 
 ## Safe execution sequence
 
@@ -30,7 +30,7 @@ discover workflow
 → preview exact packet + recipient + price
 → explicit user approval
 → Stripe-hosted checkout
-→ MailMyPDF fulfillment
+→ MailaPDF fulfillment
 → status/tracking
 ```
 
@@ -54,7 +54,7 @@ The production deployment should have all of the following verified:
 2. Hosted Supabase OAuth 2.1 Server is enabled with authorization path `/oauth/consent`.
 3. Dynamic client registration/account linking has been exercised with a real external MCP client.
 4. Public privacy policy, terms, and support pages are current.
-5. The MailMyPDF domain is verified through the platform's current app/plugin verification challenge:
+5. The MailaPDF domain is verified through the platform's current app/plugin verification challenge:
    - set the portal-generated value as the deployment secret `OPENAI_APPS_CHALLENGE_TOKEN`;
    - verify that `https://mailmypdf.ai/.well-known/openai-apps-challenge` returns only that exact token;
    - do not commit the token to Git.

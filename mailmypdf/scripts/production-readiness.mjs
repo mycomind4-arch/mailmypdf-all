@@ -193,6 +193,11 @@ if (live && supabaseUrl && serverKey && canonicalProjectConfirmed) {
     ["workflow case inputs", "/rest/v1/workflow_case_inputs?select=id,version&limit=0"],
     ["saved mailing addresses", "/rest/v1/saved_mailing_addresses?select=id,owner_id,kind,address,verification,revision,is_default,archived_at&limit=0"],
     ["connector operations", "/rest/v1/connector_operations?select=id,owner_id,state,revision&limit=0"],
+    ["account billing profiles", "/rest/v1/account_billing_profiles?select=owner_id,payment_ready,revision&limit=0"],
+    ["recovery case goals", "/rest/v1/recovery_case_goals?select=id,owner_id,revision&limit=0"],
+    ["recovery provider connections", "/rest/v1/recovery_provider_connections?select=id,owner_id,status&limit=0"],
+    ["recovery action approvals", "/rest/v1/recovery_action_approvals?select=id,owner_id,status&limit=0"],
+    ["recovery action executions", "/rest/v1/recovery_action_executions?select=owner_id,idempotency_key,state&limit=0"],
   ];
 
   for (const [name, path] of schemaProbes) {

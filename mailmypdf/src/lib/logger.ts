@@ -1,5 +1,5 @@
 /**
- * Unified structured logger for MailMyPDF.
+ * Unified structured logger for MailaPDF.
  *
  * This is the single entry point for all logging in the application.
  * It replaces bare console.log/console.error/console.warn calls with

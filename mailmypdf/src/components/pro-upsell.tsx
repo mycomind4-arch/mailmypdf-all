@@ -10,7 +10,7 @@ export function ProUpsell({ accent = "#0369a1" }: { accent?: string }) {
       <div className="flex items-start gap-3">
         <span className="text-xl">✉️</span>
         <div className="flex-1">
-          <p className="text-sm font-medium">Mail more for less with MailMyPDF Pro</p>
+          <p className="text-sm font-medium">Mail more for less with MailaPDF Pro</p>
           <p className="mt-0.5 text-xs text-[#17201d]/55">
             5 free letters every month + $3.99/letter after that. Just $9.99/mo. Cancel anytime.
           </p>

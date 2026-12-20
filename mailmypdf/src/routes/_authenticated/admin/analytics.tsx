@@ -6,7 +6,7 @@ import { isCurrentUserAdmin } from "@/lib/admin.functions";
 import { getAnalyticsDashboard } from "@/lib/admin-analytics.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/analytics")({
-  head: () => ({ meta: [{ title: "Analytics — MailMyPDF" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Analytics — MailaPDF" }, { name: "robots", content: "noindex" }] }),
   component: AnalyticsPage,
 });
 

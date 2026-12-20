@@ -3,7 +3,7 @@ import { PACKET_REVIEW_RESOURCE_URI } from "./ui-resource-ids";
 export const PACKET_REVIEW_RESOURCE = {
   uri: PACKET_REVIEW_RESOURCE_URI,
   name: "mailmypdf-packet-review",
-  title: "MailMyPDF mailing review",
+  title: "MailaPDF mailing review",
   description:
     "Review the exact packet identity, recipient, mail class, page count, and quoted price before approval.",
   mimeType: "text/html;profile=mcp-app",
@@ -12,7 +12,7 @@ export const PACKET_REVIEW_RESOURCE = {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>MailMyPDF mailing review</title>
+<title>MailaPDF mailing review</title>
 <style>
 :root {
   color-scheme: light dark;
@@ -151,7 +151,7 @@ button:disabled {
 </head>
 <body>
 <section class="card" aria-live="polite">
-  <div class="eyebrow">MailMyPDF · Review</div>
+  <div class="eyebrow">MailaPDF · Review</div>
   <h1>Review before approval</h1>
   <div id="status" class="subtle">Preparing the exact mailing details…</div>
   <div id="content" hidden>
@@ -195,7 +195,7 @@ button:disabled {
     </div>
     <div class="notice">
       This is a review only. No payment has been taken and nothing has been mailed.
-      Approval is a separate MailMyPDF action, and the recipient, packet hash, price,
+      Approval is a separate MailaPDF action, and the recipient, packet hash, price,
       and mail class must still match this review.
     </div>
     <div class="actions">
@@ -211,7 +211,7 @@ button:disabled {
         <a id="downloadPdf" download="mailmypdf-reviewed-document.pdf" target="_blank" rel="noopener noreferrer">Download exact PDF</a>
         <span id="pdfHelp"> If the inline preview is blank, download and review this exact file before approval.</span>
       </p>
-      <iframe id="pdfFrame" title="Exact MailMyPDF packet preview"></iframe>
+      <iframe id="pdfFrame" title="Exact MailaPDF packet preview"></iframe>
     </div>
   </div>
   <div id="error" class="error" hidden></div>
@@ -320,7 +320,7 @@ button:disabled {
     if (toolResult.isError) {
       byId("content").hidden = true;
       byId("error").hidden = false;
-      byId("error").textContent = "MailMyPDF could not build this review.";
+      byId("error").textContent = "MailaPDF could not build this review.";
       byId("status").textContent = "Review unavailable.";
       return;
     }
@@ -404,7 +404,7 @@ button:disabled {
       const pdf = contents.find((item) =>
         item && item.uri === uri && item.mimeType === "application/pdf" && typeof item.blob === "string"
       );
-      if (!pdf) throw new Error("MailMyPDF did not return the exact PDF resource.");
+      if (!pdf) throw new Error("MailaPDF did not return the exact PDF resource.");
 
       const binary = atob(pdf.blob);
       const bytes = new Uint8Array(binary.length);
@@ -428,7 +428,7 @@ button:disabled {
       if (toolResult !== currentResult) return;
       byId("error").hidden = false;
       byId("error").textContent =
-        error instanceof Error ? error.message : "MailMyPDF could not load the exact PDF preview.";
+        error instanceof Error ? error.message : "MailaPDF could not load the exact PDF preview.";
       button.textContent = "View exact PDF";
     } finally {
       if (toolResult === currentResult) button.disabled = false;
@@ -462,7 +462,7 @@ button:disabled {
           approved.approval.totalCents === args.expected_total_cents
         : approved && approved.approvalId ? approved.approvalId : null;
       if (!result || result.isError || !approvalId) {
-        throw new Error(approved && approved.error || "MailMyPDF did not confirm this approval. Please retry after reviewing the packet.");
+        throw new Error(approved && approved.error || "MailaPDF did not confirm this approval. Please retry after reviewing the packet.");
       }
       status.textContent = "Approved for secure checkout. No payment has been taken and nothing has been mailed.";
       button.textContent = "Approved";
@@ -473,7 +473,7 @@ button:disabled {
       status.textContent = "Approval was not recorded.";
       byId("error").hidden = false;
       byId("error").textContent =
-        error instanceof Error ? error.message : "MailMyPDF could not record this approval.";
+        error instanceof Error ? error.message : "MailaPDF could not record this approval.";
     }
   });
 
@@ -522,7 +522,7 @@ button:disabled {
         protocolVersion: APP_PROTOCOL,
         appInfo: {
           name: "mailmypdf-packet-review",
-          title: "MailMyPDF Mailing Review",
+          title: "MailaPDF Mailing Review",
           version: "1.0.0",
         },
         appCapabilities: {},
@@ -566,7 +566,7 @@ button:disabled {
       availableDisplayModes: ["inline", "fullscreen"],
     },
     "openai/widgetDescription":
-      "Review the exact MailMyPDF packet, recipient, service, and price before approval.",
+      "Review the exact MailaPDF packet, recipient, service, and price before approval.",
     "openai/widgetPrefersBorder": true,
   },
 } as const;

@@ -9,7 +9,7 @@ import { listAuditLog } from "@/lib/entitlements-management.functions";
 export const Route = createFileRoute("/_authenticated/admin/audit-log")({
   head: () => ({
     meta: [
-      { title: "Audit Log — MailMyPDF Studio" },
+      { title: "Audit Log — MailaPDF Studio" },
       { name: "robots", content: "noindex" },
     ],
   }),

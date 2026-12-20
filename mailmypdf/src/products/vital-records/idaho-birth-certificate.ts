@@ -54,7 +54,7 @@ export const IDAHO_BIRTH_CERTIFICATE_WORKFLOW = {
     mailMyPdfCanSupplySignedCheckOrMoneyOrder: false,
     endToEndMailingBlocked: true,
     blocker:
-      "Idaho requires a signed check or money order with mailed certificate requests. MailMyPDF must not claim end-to-end mailing until a compliant physical payment-enclosure capability exists.",
+      "Idaho requires a signed check or money order with mailed certificate requests. MailaPDF must not claim end-to-end mailing until a compliant physical payment-enclosure capability exists.",
   },
 } as const;
 

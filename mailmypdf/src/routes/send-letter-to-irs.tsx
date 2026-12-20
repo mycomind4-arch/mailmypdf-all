@@ -4,7 +4,7 @@ import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-letter-to-irs";
 const TITLE = "Send a Letter to the IRS Online | Print and Mail Your PDF";
-const DESC = "Need to mail a document to the IRS? Upload your PDF, enter the correct IRS mailing address, and MailMyPDF will print and mail it.";
+const DESC = "Need to mail a document to the IRS? Upload your PDF, enter the correct IRS mailing address, and MailaPDF will print and mail it.";
 
 export const Route = createFileRoute("/send-letter-to-irs")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/send-letter-to-irs")({
     <SeoLandingPage
       eyebrow="Mail to the IRS"
       h1="Send a letter to the IRS online"
-      intro="If you already have a PDF that needs to be mailed to the IRS, MailMyPDF can help you print and mail it from your browser."
+      intro="If you already have a PDF that needs to be mailed to the IRS, MailaPDF can help you print and mail it from your browser."
       whatYouCanSend={{
         heading: "Documents people commonly mail to the IRS",
         items: [
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/send-letter-to-irs")({
           "Supporting documentation",
         ],
       }}
-      disclaimer="MailMyPDF is not affiliated with the IRS. We do not provide tax advice, verify IRS mailing addresses, or guarantee that any document will be accepted. You are responsible for confirming the correct IRS address, deadline, and requirements."
+      disclaimer="MailaPDF is not affiliated with the IRS. We do not provide tax advice, verify IRS mailing addresses, or guarantee that any document will be accepted. You are responsible for confirming the correct IRS address, deadline, and requirements."
       relatedLinks={relatedFor(PATH)}
     />
   ),

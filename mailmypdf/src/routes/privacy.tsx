@@ -4,8 +4,8 @@ import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy | MailMyPDF" },
-      { name: "description", content: "How MailMyPDF handles your data, documents, and mailing records." },
+      { title: "Privacy Policy | MailaPDF" },
+      { name: "description", content: "How MailaPDF handles your data, documents, and mailing records." },
     ],
   }),
   component: PrivacyPage,
@@ -16,14 +16,14 @@ function PrivacyPage() {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="postmark w-fit">MailMyPDF / Privacy</div>
+        <div className="postmark w-fit">MailaPDF / Privacy</div>
         <h1 className="mt-6 font-serif text-4xl sm:text-5xl">Privacy Policy</h1>
         <p className="mt-4 text-sm text-muted-foreground">Last updated: September 2026</p>
 
         <div className="mt-10 space-y-8 text-sm leading-7 text-muted-foreground">
           <section>
             <h2 className="font-serif text-xl text-foreground">What we collect</h2>
-            <p className="mt-3">When you use MailMyPDF, we collect the minimum information needed to perform the workflow you request. This can include your account email and profile name, sender and recipient mailing addresses, documents and attachments you ask us to process, workflow facts you provide, document-analysis results, drafts and packet metadata, approval records, order and payment status, and mailing or tracking records. Payment processing is handled by Stripe; MailMyPDF does not receive or store your full card number or CVC.</p>
+            <p className="mt-3">When you use MailaPDF, we collect the minimum information needed to perform the workflow you request. This can include your account email and profile name, sender and recipient mailing addresses, documents and attachments you ask us to process, workflow facts you provide, document-analysis results, drafts and packet metadata, approval records, order and payment status, and mailing or tracking records. Payment processing is handled by Stripe; MailaPDF does not receive or store your full card number or CVC.</p>
           </section>
 
           <section>
@@ -38,12 +38,12 @@ function PrivacyPage() {
 
           <section>
             <h2 className="font-serif text-xl text-foreground">Connected AI assistants</h2>
-            <p className="mt-3">If you connect MailMyPDF to an AI assistant or other MCP-compatible client, that client may send MailMyPDF the tool inputs needed for the action you request, including temporary attachment download information when you ask us to process a file. MailMyPDF returns only the workflow result needed to continue the requested task. Account connection does not authorize packet approval, payment, or mailing; those remain separate actions. The connected assistant provider processes your conversation and its copy of tool inputs and results under its own terms and privacy policy.</p>
+            <p className="mt-3">If you connect MailaPDF to an AI assistant or other MCP-compatible client, that client may send MailaPDF the tool inputs needed for the action you request, including temporary attachment download information when you ask us to process a file. MailaPDF returns only the workflow result needed to continue the requested task. Account connection does not authorize packet approval, payment, or mailing; those remain separate actions. The connected assistant provider processes your conversation and its copy of tool inputs and results under its own terms and privacy policy.</p>
           </section>
 
           <section>
             <h2 className="font-serif text-xl text-foreground">Third-party services</h2>
-            <p className="mt-3">We use service providers to operate MailMyPDF, including Stripe for payments, Lob or an equivalent provider for print-and-mail fulfillment, Cloudflare for hosting and network services, Supabase for database and authentication, and configured AI model providers for workflows that require document analysis or draft generation. When you use MailMyPDF through a connected AI assistant, the assistant provider also participates in the interaction as described above. We disclose only the data reasonably necessary for the applicable service or workflow.</p>
+            <p className="mt-3">We use service providers to operate MailaPDF, including Stripe for payments, Lob or an equivalent provider for print-and-mail fulfillment, Cloudflare for hosting and network services, Supabase for database and authentication, and configured AI model providers for workflows that require document analysis or draft generation. When you use MailaPDF through a connected AI assistant, the assistant provider also participates in the interaction as described above. We disclose only the data reasonably necessary for the applicable service or workflow.</p>
           </section>
 
           <section>
@@ -53,7 +53,7 @@ function PrivacyPage() {
 
           <section>
             <h2 className="font-serif text-xl text-foreground">Browser storage</h2>
-            <p className="mt-3">MailMyPDF does not show an optional analytics or advertising cookie choice. Essential browser storage may be used where required for authentication, security, session continuity, or core product functionality.</p>
+            <p className="mt-3">MailaPDF does not show an optional analytics or advertising cookie choice. Essential browser storage may be used where required for authentication, security, session continuity, or core product functionality.</p>
           </section>
 
           <section>

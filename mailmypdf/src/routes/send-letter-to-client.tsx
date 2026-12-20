@@ -3,8 +3,8 @@ import { SeoLandingPage, DEFAULT_FAQ_LIST, faqJsonLd } from "@/components/seo-la
 import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-letter-to-client";
-const TITLE = "Send a Letter to a Client Online | MailMyPDF";
-const DESC = "Send a physical letter to a client without a printer. Upload your PDF and MailMyPDF will print and mail it.";
+const TITLE = "Send a Letter to a Client Online | MailaPDF";
+const DESC = "Send a physical letter to a client without a printer. Upload your PDF and MailaPDF will print and mail it.";
 
 export const Route = createFileRoute("/send-letter-to-client")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/send-letter-to-client")({
     <SeoLandingPage
       eyebrow={"Letter to a client"}
       h1={"Send a letter to a client online"}
-      intro={"Need to send a physical letter to a client? MailMyPDF lets you upload your prepared PDF and mail it from your browser."}
+      intro={"Need to send a physical letter to a client? MailaPDF lets you upload your prepared PDF and mail it from your browser."}
       whatYouCanSend={{
         heading: "Client letters people mail",
         items: ["Engagement letters", "Signed proposals", "Follow-up letters", "Invoice cover letters", "Termination notices", "Formal correspondence"],

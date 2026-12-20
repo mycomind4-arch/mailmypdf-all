@@ -275,6 +275,19 @@ if(token){
   else if(!Array.isArray(recent.body?.result?.structuredContent?.matters)) {
     fail("authenticated recent-matter check returned an invalid shape",recent.body);
   } else pass("authenticated recent matters are owner-scoped and readable");
+
+  const recovery=await callTool("list_recovery_cases",{limit:1},{token});
+  const recoveryResult=recovery.body?.result;
+  if(!recovery.response.ok||recoveryResult?.isError||!Array.isArray(recoveryResult?.structuredContent?.cases)||recoveryResult.structuredContent.externalActionsAuthorized!==false){
+    fail("authenticated recovery storage check failed",{status:recovery.response.status});
+  }else pass("authenticated recovery cases are owner-scoped and readable");
+
+  const billing=await callTool("get_payment_readiness",{},{token});
+  const billingResult=billing.body?.result;
+  if(!billing.response.ok||billingResult?.isError||billingResult?.structuredContent?.accountReady!==true||
+    typeof billingResult.structuredContent.payment?.ready!=="boolean"||billingResult.structuredContent.chargingAuthorized!==false){
+    fail("authenticated billing readiness check failed",{status:billing.response.status});
+  }else pass("authenticated billing readiness is readable without charging");
 }else{
   warn("MCP_BEARER_TOKEN not set; live account-link token verification was skipped");
 }

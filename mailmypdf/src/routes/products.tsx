@@ -5,8 +5,8 @@ import { ECOSYSTEM_PRODUCTS } from "@/components/ecosystem-shell";
 export const Route = createFileRoute("/products")({
   head: () => ({
     meta: [
-      { title: "All Products — MailMyPDF" },
-      { name: "description", content: "Explore all MailMyPDF product verticals for specific document problems." },
+      { title: "All Products — MailaPDF" },
+      { name: "description", content: "Explore all MailaPDF product verticals for specific document problems." },
     ],
   }),
   component: () => (
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/products")({
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="eyebrow">Ecosystem</div>
-        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">MailMyPDF Products</h1>
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">MailaPDF Products</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
           Each product is purpose-built for a family of related document problems. Find the one that matches your situation.
         </p>

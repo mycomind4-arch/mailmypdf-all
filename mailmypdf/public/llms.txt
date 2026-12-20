@@ -1,8 +1,8 @@
-# MailMyPDF
+# MailaPDF
 
 > Upload a PDF or write a letter, and we print and mail it as a physical letter — no printer, no envelope, no post office trip.
 
-MailMyPDF is a paid online service for sending PDF documents and letters through the U.S. postal system. Guest checkout is available — no account required. U.S. domestic mail only.
+MailaPDF is a paid online service for sending PDF documents and letters through the U.S. postal system. Guest checkout is available — no account required. U.S. domestic mail only.
 
 ## Mailing options
 
@@ -17,19 +17,19 @@ MailMyPDF is a paid online service for sending PDF documents and letters through
 
 - 20+ letter templates (legal, personal, business, official)
 - AI-assisted dispute letter workflow
-- MailMyPDF Pro subscription: $9.99/month, includes 5 free standard letters
+- MailaPDF Pro subscription: $9.99/month, includes 5 free standard letters
 - Order tracking and proof of mailing records
 - Address verification
 
 ## Pages
 
-- [Home](/): What MailMyPDF does and how it works.
+- [Home](/): What MailaPDF does and how it works.
 - [Send a PDF](/send): Upload a PDF for printing and mailing.
 - [Write a letter](/write): Compose a letter in-browser with templates.
 - [Find your order](/orders): Look up an existing order by ID and confirmation token.
 - [Dispute anything by mail](/dispute-mail): AI-assisted dispute letter writing and mailing.
 - [Certified mail guide](/certified-mail-guide): Learn about certified mail options.
-- [MailMyPDF Pro](/pro): Subscription plan for frequent mailers.
+- [MailaPDF Pro](/pro): Subscription plan for frequent mailers.
 
 ## Send by document type
 

@@ -21,7 +21,7 @@ const entry: AuthoredWorkflowSeoEntry = {
       "vehicle still reported stolen after sale",
       "defense timeline stop arrest search",
     ],
-    seoTitle: "Wrongful Stolen-Vehicle Arrest Defense Prep | MailMyPDF",
+    seoTitle: "Wrongful Stolen-Vehicle Arrest Defense Prep | MailaPDF",
     h1: "Wrongful stolen-vehicle arrest and search defense preparation",
     metaDescription:
       "Arrested after a stolen-vehicle hit on a car you bought? Reconstruct the stop, compare VIN identifiers, preserve purchase proof, and build an attorney-ready packet.",
@@ -309,7 +309,7 @@ const entry: AuthoredWorkflowSeoEntry = {
     ],
     reviewedAt: REVIEWED,
     disclaimer:
-      "MailMyPDF is not a law firm and does not provide legal advice or representation. This workflow organizes facts and records you supply into a packet for review by a licensed attorney. It does not predict case outcomes, evaluate whether evidence will be suppressed, or file anything with a court.",
+      "MailaPDF is not a law firm and does not provide legal advice or representation. This workflow organizes facts and records you supply into a packet for review by a licensed attorney. It does not predict case outcomes, evaluate whether evidence will be suppressed, or file anything with a court.",
   },
 };
 

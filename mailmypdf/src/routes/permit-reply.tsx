@@ -13,7 +13,7 @@ import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 export const Route = createFileRoute("/permit-reply")({
   head: () => ({
     meta: [
-      { title: "PermitReply — Respond to Permit Notices | MailMyPDF" },
+      { title: "PermitReply — Respond to Permit Notices | MailaPDF" },
       { name: "description", content: "Draft a response to permit notices and applications. Mail it certified with proof of delivery." },
       { property: "og:title", content: "PermitReply — Respond to Permit Notices" },
       { property: "og:description", content: "Draft a response to permit notices. Certified mail with proof of delivery." },

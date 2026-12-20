@@ -1,5 +1,5 @@
 /**
- * Reusable vertical landing page template for MailMyPDF product verticals.
+ * Reusable vertical landing page template for MailaPDF product verticals.
  *
  * Each vertical passes its config (name, tagline, description, features, etc.)
  * and gets a consistent, polished landing page with its own accent color.
@@ -47,7 +47,7 @@ export interface VerticalConfig {
   audience: string;
   /** Whether the product is live or coming soon */
   status: "live" | "coming-soon";
-  /** Optional: which MailMyPDF product it's powered by */
+  /** Optional: which MailaPDF product it's powered by */
   poweredBy?: string;
 }
 
@@ -67,7 +67,7 @@ export function VerticalLanding({ config }: { config: VerticalConfig }) {
           </Link>
           <nav className="hidden items-center gap-6 text-sm text-[#1b211e]/55 md:flex">
             <Link to="/ecosystem" className="hover:text-[#1b211e] transition-colors">Ecosystem</Link>
-            <Link to="/" className="hover:text-[#1b211e] transition-colors">MailMyPDF</Link>
+            <Link to="/" className="hover:text-[#1b211e] transition-colors">MailaPDF</Link>
             {status === "live" && (
               <Link to={config.route} className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-medium text-white" style={{ backgroundColor: accent }}>
                 Launch <ArrowRight size={14} />
@@ -166,11 +166,11 @@ export function VerticalLanding({ config }: { config: VerticalConfig }) {
       <section className="border-b border-[#1b211e]/10">
         <div className="mx-auto max-w-3xl px-6 py-20 text-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#1b211e]/15 px-4 py-1.5 text-xs font-medium text-[#1b211e]/55">
-            Part of the MailMyPDF ecosystem
+            Part of the MailaPDF ecosystem
           </div>
           <h2 className="mt-6 font-serif text-3xl md:text-4xl">One platform. Many verticals.</h2>
           <p className="mx-auto mt-4 max-w-lg text-[#1b211e]/60">
-            {name} is built on MailMyPDF's delivery infrastructure — USPS mailing, tracking, certified mail, and proof of service.
+            {name} is built on MailaPDF's delivery infrastructure — USPS mailing, tracking, certified mail, and proof of service.
             {poweredBy ? ` Powered by ${poweredBy}.` : ""} Protected workflows add owner-scoped access, scan-gated document use, and explicit approval before mailing.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

@@ -31,7 +31,7 @@ function toVertical(section: (typeof SECTION_REGISTRY)[number]): VerticalDefinit
     enabled: section.enabled,
     capabilities: section.capabilities,
     seo: {
-      title: `${section.name} | MailMyPDF`,
+      title: `${section.name} | MailaPDF`,
       description: section.description,
       canonical: section.path,
       robots: section.status === "live" ? "index,follow" : "noindex,nofollow",

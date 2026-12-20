@@ -3,8 +3,8 @@ import { SeoLandingPage, DEFAULT_FAQ_LIST, faqJsonLd } from "@/components/seo-la
 import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-letter-to-insurance-company";
-const TITLE = "Send a Letter to an Insurance Company | MailMyPDF";
-const DESC = "Mail claims, appeals, and cancellation letters to insurance companies. Upload your PDF and MailMyPDF will print and mail it.";
+const TITLE = "Send a Letter to an Insurance Company | MailaPDF";
+const DESC = "Mail claims, appeals, and cancellation letters to insurance companies. Upload your PDF and MailaPDF will print and mail it.";
 
 export const Route = createFileRoute("/send-letter-to-insurance-company")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/send-letter-to-insurance-company")({
     <SeoLandingPage
       eyebrow="Mail to insurance"
       h1="Send a letter to an insurance company"
-      intro="Insurance carriers still process many requests by physical mail. MailMyPDF lets you upload your PDF and mail it to the carrier without a printer."
+      intro="Insurance carriers still process many requests by physical mail. MailaPDF lets you upload your PDF and mail it to the carrier without a printer."
       whatYouCanSend={{
         heading: "Common insurance letters",
         items: [
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/send-letter-to-insurance-company")({
           "Signed authorizations",
         ],
       }}
-      disclaimer="MailMyPDF is not an insurance provider and does not offer insurance, legal, or medical advice. You are responsible for confirming the carrier's mailing address and any deadlines or required delivery methods."
+      disclaimer="MailaPDF is not an insurance provider and does not offer insurance, legal, or medical advice. You are responsible for confirming the carrier's mailing address and any deadlines or required delivery methods."
       relatedLinks={relatedFor(PATH)}
     />
   ),

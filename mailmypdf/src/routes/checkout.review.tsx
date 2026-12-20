@@ -253,7 +253,7 @@ function CheckoutReviewPage() {
                   />
                   <span>
                     I reviewed the exact document, recipient, mailing service, and total. I
-                    understand that payment starts the mailing process and that MailMyPDF is a
+                    understand that payment starts the mailing process and that MailaPDF is a
                     document and mailing service, not legal or tax advice.
                   </span>
                 </label>

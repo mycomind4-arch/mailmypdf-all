@@ -4,7 +4,7 @@ import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/mail-forms-online";
 const TITLE = "Mail Forms Online | Upload, Print, and Mail a PDF";
-const DESC = "Mail forms online without printing them yourself. Upload your PDF and MailMyPDF will send it as a physical letter.";
+const DESC = "Mail forms online without printing them yourself. Upload your PDF and MailaPDF will send it as a physical letter.";
 
 export const Route = createFileRoute("/mail-forms-online")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/mail-forms-online")({
     <SeoLandingPage
       eyebrow={"Forms by mail"}
       h1={"Mail forms online"}
-      intro={"MailMyPDF helps you send forms by physical mail without handling printing, envelopes, or postage yourself."}
+      intro={"MailaPDF helps you send forms by physical mail without handling printing, envelopes, or postage yourself."}
       whatYouCanSend={{
         heading: "Forms people commonly mail",
         items: ["Signed application forms", "Government forms (prepared as PDF)", "Business forms", "Enrollment forms", "Registration forms", "Supporting paperwork"],

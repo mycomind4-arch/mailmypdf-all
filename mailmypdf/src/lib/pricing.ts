@@ -1,4 +1,4 @@
-// MailMyPDF order pricing — uses canonical @mailmypdf/pricing for mailing prices.
+// MailaPDF order pricing — uses canonical @mailmypdf/pricing for mailing prices.
 // The page-count tier model represents the physical fulfillment service
 // (printing + postage + handling), NOT workflow preparation.
 //
@@ -157,7 +157,7 @@ export function priceDescription(args: {
   if (verticalSlug) {
     parts.push(`${verticalSlug} letter (${args.pageCount} page${args.pageCount === 1 ? "" : "s"})`);
   } else {
-    parts.push(`MailMyPDF Letter (${args.pageCount} page${args.pageCount === 1 ? "" : "s"})`);
+    parts.push(`MailaPDF Letter (${args.pageCount} page${args.pageCount === 1 ? "" : "s"})`);
   }
 
   if (args.color) parts.push("Color printing");

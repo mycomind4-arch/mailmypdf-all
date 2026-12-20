@@ -156,7 +156,7 @@ function parseLetterText(value: unknown): string {
 async function requireAccount(request: Request): Promise<AuthenticatedUserContext> {
   const context = await requireAuthenticatedUser(request);
   if (!context.user.email?.trim()) {
-    throw new McpDirectMailError(409, "A verified MailMyPDF account email is required");
+    throw new McpDirectMailError(409, "A verified MailaPDF account email is required");
   }
   return context;
 }
@@ -615,7 +615,7 @@ export async function ingestDirectPdf(
   if (processingConsent !== true) {
     throw new McpDirectMailError(
       400,
-      "processing_consent must be true after the user explicitly asks MailMyPDF to process this PDF",
+      "processing_consent must be true after the user explicitly asks MailaPDF to process this PDF",
     );
   }
 
@@ -1169,7 +1169,7 @@ export async function prepareDirectPdfCheckout(
     ],
     metadata: { orderId: order.id, source: "mcp_direct_pdf" },
     payment_intent_data: {
-      description: `MailMyPDF direct PDF mailing · ${order.file_name}`,
+      description: `MailaPDF direct PDF mailing · ${order.file_name}`,
     },
   };
 

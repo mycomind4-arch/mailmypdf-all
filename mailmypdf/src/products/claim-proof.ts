@@ -4,7 +4,7 @@
  * Organize and mail claim documentation packages. Users compile
  * evidence for insurance claims, warranty claims, government benefits
  * claims, and similar — AI generates a cover letter, they review,
- * and MailMyPDF handles mailing + proof of delivery.
+ * and MailaPDF handles mailing + proof of delivery.
  */
 
 export const claimProofProduct = {

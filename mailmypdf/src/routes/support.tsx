@@ -11,11 +11,11 @@ export const Route = createFileRoute("/support")({
   }),
   head: () => ({
     meta: [
-      { title: "Support | MailMyPDF" },
+      { title: "Support | MailaPDF" },
       {
         name: "description",
         content:
-          "Get help with MailMyPDF accounts, document workflows, checkout, mailing status, and security questions.",
+          "Get help with MailaPDF accounts, document workflows, checkout, mailing status, and security questions.",
       },
       { name: "robots", content: "index,follow" },
     ],
@@ -32,7 +32,7 @@ function SupportPage() {
     search.issue ? `Issue: ${search.issue}` : "",
   ].filter(Boolean).join("\n");
   const supportHref = `mailto:help@mailmypdf.ai?subject=${encodeURIComponent(
-    search.orderId ? `Help with MailMyPDF order ${search.orderId}` : "MailMyPDF support request",
+    search.orderId ? `Help with MailaPDF order ${search.orderId}` : "MailaPDF support request",
   )}${context ? `&body=${encodeURIComponent(`${context}\n\nPlease describe what happened:\n`)}` : ""}`;
 
   return (
@@ -42,14 +42,14 @@ function SupportPage() {
         <section className="border-b border-rule bg-paper-deep/25">
           <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
             <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-cobalt">
-              MailMyPDF / Support
+              MailaPDF / Support
             </div>
             <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-[0.98] sm:text-6xl">
               Help with your document workflow.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
               Get help with account access, uploaded documents, workflow state, checkout,
-              mailing status, tracking, or a MailMyPDF connection used from an AI assistant.
+              mailing status, tracking, or a MailaPDF connection used from an AI assistant.
             </p>
             <a
               href={supportHref}
@@ -85,7 +85,7 @@ function SupportPage() {
           <SupportCard
             icon={<ShieldCheck className="h-5 w-5" />}
             title="Security and connected assistants"
-            text="Questions about account connections, OAuth consent, document security, privacy, retention, or MailMyPDF tools used from ChatGPT and other MCP clients."
+            text="Questions about account connections, OAuth consent, document security, privacy, retention, or MailaPDF tools used from ChatGPT and other MCP clients."
           />
         </section>
 
@@ -96,7 +96,7 @@ function SupportPage() {
               <div>
                 <h2 className="font-serif text-2xl">For legal, tax, or filing advice</h2>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-                  MailMyPDF provides document preparation and mailing tools, not professional
+                  MailaPDF provides document preparation and mailing tools, not professional
                   legal, tax, or financial advice. For questions that require professional
                   judgment about your rights, deadlines, or strategy, consult an appropriate
                   qualified professional.

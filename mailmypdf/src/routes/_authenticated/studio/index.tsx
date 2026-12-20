@@ -5,7 +5,7 @@ import { StudioCommandCenter } from "@/components/studio-command-center";
 export const Route = createFileRoute("/_authenticated/studio/")({
   head: () => ({
     meta: [
-      { title: "Studio Command Center — MailMyPDF" },
+      { title: "Studio Command Center — MailaPDF" },
       { name: "robots", content: "noindex" },
     ],
   }),

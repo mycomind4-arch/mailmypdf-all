@@ -1,0 +1,95 @@
+[
+  {
+    "event": "workflow_started",
+    "at": "2026-10-22T01:40:33.730Z",
+    "detail": {
+      "workflowId": "car-insurance-appeal",
+      "scenarioId": "rear-end-liability-dispute"
+    }
+  },
+  {
+    "event": "fixture_loaded",
+    "at": "2026-10-22T01:40:33.730Z",
+    "detail": {
+      "uploads": [
+        "upl_claim_denial"
+      ]
+    }
+  },
+  {
+    "event": "analyze",
+    "at": "2026-10-22T01:40:33.792Z",
+    "durationMs": 26
+  },
+  {
+    "event": "upload_added",
+    "at": "2026-10-22T01:40:33.793Z",
+    "detail": {
+      "uploadId": "upl_claim_denial"
+    }
+  },
+  {
+    "event": "analysis_completed",
+    "at": "2026-10-22T01:40:33.793Z",
+    "detail": {
+      "appealId": "847ec1d6-8a89-4621-9504-1fc8fe78024c"
+    }
+  },
+  {
+    "event": "document_generated",
+    "at": "2026-10-22T01:40:33.795Z",
+    "durationMs": 2
+  },
+  {
+    "event": "packet_started",
+    "at": "2026-10-22T01:40:33.799Z",
+    "durationMs": 4
+  },
+  {
+    "event": "packet_completed",
+    "at": "2026-10-22T01:40:33.799Z",
+    "detail": {
+      "packetId": "f96af870-e420-4f58-bf26-a590586084d1"
+    }
+  },
+  {
+    "event": "payment_requested",
+    "at": "2026-10-22T01:40:33.802Z",
+    "durationMs": 3
+  },
+  {
+    "event": "payment_simulated_success",
+    "at": "2026-10-22T01:40:34.122Z",
+    "durationMs": 320
+  },
+  {
+    "event": "payment_webhook_processed",
+    "at": "2026-10-22T01:40:34.122Z",
+    "detail": {
+      "status": 200,
+      "body": {
+        "received": true
+      }
+    }
+  },
+  {
+    "event": "page_rendering",
+    "at": "2026-10-22T01:40:35.046Z",
+    "detail": {
+      "rendered": true,
+      "pageCount": 5
+    }
+  },
+  {
+    "event": "mail_simulation_started",
+    "at": "2026-10-22T01:40:35.046Z"
+  },
+  {
+    "event": "mail_simulation_completed",
+    "at": "2026-10-22T01:40:35.047Z"
+  },
+  {
+    "event": "test_finished",
+    "at": "2026-10-22T01:40:35.047Z"
+  }
+]

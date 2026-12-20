@@ -1,5 +1,5 @@
 /**
- * Funnel-specific analytics events for MailMyPDF.
+ * Funnel-specific analytics events for MailaPDF.
  *
  * These helpers wrap the base `track()` function from analytics.ts
  * with typed event names and properties for the critical customer journey:

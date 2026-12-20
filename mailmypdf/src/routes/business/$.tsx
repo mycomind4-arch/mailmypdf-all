@@ -3,7 +3,7 @@ import { WorkflowAuthorityPage } from "@/components/workflow-authority-page";
 import { WorkflowAuthorityRichPage } from "@/components/workflow-authority-rich-page";
 import { ProductPlaceholderPage } from "@/components/product-placeholder-page";
 import { workflowAuthorityForPath } from "@/lib/workflow-authority-registry";
-export const Route = createFileRoute("/business/$")({ component: BusinessWorkflowPage, head: ({ params }) => ({ meta: [{ title: `${params._splat ?? "Business workflow"} — Small Business Mail | MailMyPDF` }, { name: "robots", content: "noindex,nofollow" }] }) });
+export const Route = createFileRoute("/business/$")({ component: BusinessWorkflowPage, head: ({ params }) => ({ meta: [{ title: `${params._splat ?? "Business workflow"} — Small Business Mail | MailaPDF` }, { name: "robots", content: "noindex,nofollow" }] }) });
 function BusinessWorkflowPage() {
   const { _splat } = Route.useParams();
   const path = `/business/${_splat ?? ""}`;

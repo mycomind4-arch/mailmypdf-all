@@ -96,7 +96,7 @@ test("summary is a private attachment, not a payment receipt", async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-disposition")!, /attachment/);
   assert.equal(response.headers.get("cache-control"), "private, no-store");
-  assert.equal((await response.json()).kind, "MailMyPDF mailing evidence record — not a payment receipt");
+  assert.equal((await response.json()).kind, "MailaPDF mailing evidence record — not a payment receipt");
 });
 test("evidence artifact is a private PDF with order and tracking facts", async () => {
   const response = await serveMailingRecord(request("evidence"), id, {

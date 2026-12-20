@@ -1,5 +1,5 @@
 /**
- * Centralized Feature Flag System for MailMyPDF.
+ * Centralized Feature Flag System for MailaPDF.
  *
  * All feature gates go through this module — no scattered process.env checks
  * or ad-hoc boolean functions. Flags are resolved from the centralized config

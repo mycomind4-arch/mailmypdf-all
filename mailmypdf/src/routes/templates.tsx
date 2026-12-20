@@ -6,7 +6,7 @@ import { letterTemplates } from "@/lib/templates";
 export const Route = createFileRoute("/templates")({
   head: () => ({
     meta: [
-      { title: "Letter Templates — MailMyPDF" },
+      { title: "Letter Templates — MailaPDF" },
       { name: "description", content: "Browse 20+ professional letter templates. Legal, personal, business, and official. Customize, print, and mail — no printer needed." },
     ],
   }),

@@ -8,7 +8,7 @@ import { ArrowRight, CheckCircle2, Clock3, FileUp, PenLine, TriangleAlert } from
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
   head: () => ({
-    meta: [{ title: "MailMyPDF — Your Mail Desk" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "MailaPDF — Your Mail Desk" }, { name: "robots", content: "noindex" }],
   }),
   component: MailDesk,
 });

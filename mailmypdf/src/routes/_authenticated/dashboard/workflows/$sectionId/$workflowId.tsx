@@ -4,7 +4,7 @@ import { AuthenticatedWorkflowDetail } from "@/components/authenticated-workflow
 export const Route = createFileRoute("/_authenticated/dashboard/workflows/$sectionId/$workflowId")({
   head: () => ({
     meta: [
-      { title: "Workflow — MailMyPDF" },
+      { title: "Workflow — MailaPDF" },
       { name: "robots", content: "noindex" },
     ],
   }),

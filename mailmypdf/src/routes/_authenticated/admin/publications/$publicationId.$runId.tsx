@@ -12,7 +12,7 @@ import {
 export const Route = createFileRoute("/_authenticated/admin/publications/$publicationId/$runId")({
   head: () => ({
     meta: [
-      { title: "Review Publication — MailMyPDF Studio" },
+      { title: "Review Publication — MailaPDF Studio" },
       { name: "robots", content: "noindex" },
     ],
   }),

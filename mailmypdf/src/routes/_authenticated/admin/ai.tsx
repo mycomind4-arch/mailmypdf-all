@@ -5,7 +5,7 @@ import { listAIControlPlane, setEcosystemVariable, upsertAIProvider, upsertAIWor
 import { isCurrentUserAdmin } from '@/lib/admin.functions';
 
 export const Route = createFileRoute('/_authenticated/admin/ai')({
-  head: () => ({ meta: [{ title: 'AI Control Plane — MailMyPDF' }, { name: 'robots', content: 'noindex' }] }),
+  head: () => ({ meta: [{ title: 'AI Control Plane — MailaPDF' }, { name: 'robots', content: 'noindex' }] }),
   component: AIControlPlane,
 });
 
@@ -30,7 +30,7 @@ function AIControlPlane() {
   const saveV = async () => { setMessage(''); await saveVariable({ data: variable }); setMessage('Variable saved.'); await refresh(); setVariable({ key: '', value: '', isSecret: true, description: '' }); };
 
   return <div className="min-h-screen"><main className="mx-auto max-w-6xl px-6 py-10">
-    <div><div className="postmark w-fit">Ecosystem control plane</div><h1 className="mt-3 font-serif text-4xl">AI, Models &amp; Runtime Variables</h1><p className="mt-2 max-w-3xl text-sm text-muted-foreground">Configure providers once in MailMyPDF. Vertical repos consume server-side routing rather than carrying separate API-key sprawl.</p></div>
+    <div><div className="postmark w-fit">Ecosystem control plane</div><h1 className="mt-3 font-serif text-4xl">AI, Models &amp; Runtime Variables</h1><p className="mt-2 max-w-3xl text-sm text-muted-foreground">Configure providers once in MailaPDF. Vertical repos consume server-side routing rather than carrying separate API-key sprawl.</p></div>
     {message && <div className="mt-6 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{message}</div>}
 
     <section className="mt-8 grid gap-6 lg:grid-cols-2">

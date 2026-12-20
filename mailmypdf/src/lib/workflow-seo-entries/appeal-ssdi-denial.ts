@@ -24,7 +24,7 @@ const entry: AuthoredWorkflowSeoEntry = {
       "SSDI disability hearing request",
       "why was my SSDI claim denied",
     ],
-    seoTitle: "Appeal an SSDI Denial Letter | MailMyPDF",
+    seoTitle: "Appeal an SSDI Denial Letter | MailaPDF",
     h1: "Appeal a Social Security Disability Insurance denial",
     metaDescription:
       "Denied SSDI benefits? Read the actual reason on your notice, track the 60-day deadline, and prepare a reconsideration or hearing packet backed by the right evidence.",
@@ -318,7 +318,7 @@ const entry: AuthoredWorkflowSeoEntry = {
     ],
     reviewedAt: REVIEWED,
     disclaimer:
-      "MailMyPDF is not a law firm, does not give legal advice, and does not represent claimants before the Social Security Administration. This workflow organizes the notice and evidence a claimant supplies into a response for their own review and mailing, and it does not predict the outcome of an appeal.",
+      "MailaPDF is not a law firm, does not give legal advice, and does not represent claimants before the Social Security Administration. This workflow organizes the notice and evidence a claimant supplies into a response for their own review and mailing, and it does not predict the outcome of an appeal.",
   },
 };
 

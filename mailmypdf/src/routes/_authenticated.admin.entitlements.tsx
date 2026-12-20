@@ -19,7 +19,7 @@ import { adminAssignEntitlement } from "@/lib/entitlements-management.functions"
 export const Route = createFileRoute("/_authenticated/admin/entitlements")({
   head: () => ({
     meta: [
-      { title: "Entitlements — MailMyPDF Studio" },
+      { title: "Entitlements — MailaPDF Studio" },
       { name: "robots", content: "noindex" },
     ],
   }),

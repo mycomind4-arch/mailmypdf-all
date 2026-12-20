@@ -1,0 +1,405 @@
+{
+  "appealId": "74428cb0-194f-4c3c-928b-d26df0575cd9",
+  "appeals": [
+    {
+      "id": "74428cb0-194f-4c3c-928b-d26df0575cd9",
+      "user_id": "studio-test-user",
+      "workflow_id": "car-insurance-appeal",
+      "status": "mailed",
+      "decision": {
+        "id": "95ab8fc3-a01c-419f-aa9b-434088d43392",
+        "type": "claim_denial",
+        "documentId": "doc_test_0006_1",
+        "documentFilename": "claim-denial-letter.pdf",
+        "agency": "Meridian Auto Insurance Co.",
+        "referenceNumber": "MAI-2026-0417-CA",
+        "decisionDate": "2026-08-20",
+        "decisionTypeLabel": "Claim decision letter with comparative-negligence liability finding",
+        "deadline": {
+          "date": "2027-01-15",
+          "type": "appeal",
+          "source": "extracted"
+        },
+        "facts": [
+          {
+            "id": "0be57fb3-eb62-4418-b176-5dcf79070284",
+            "label": "Claim number",
+            "value": "MAI-2026-0417-CA",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "8f89fab3-ce50-43a9-b9ab-6e4173044f67",
+            "label": "Policy number",
+            "value": "POL-9284617",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "1cb27486-26f2-46bd-96aa-f12c6699a296",
+            "label": "Adjuster",
+            "value": "Casey Nguyen",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "f537e2e2-4187-4d3f-b2bd-3c810634a2d3",
+            "label": "Accident date",
+            "value": "2026-08-01",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "c425d501-04a4-4eb7-b539-576737cef534",
+            "label": "Liability finding",
+            "value": "Comparative negligence: claimant found 50% at fault for the rear-end collision.",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "2d5bd37e-1a2a-4164-b1be-ce109a272b5e",
+            "label": "Liability / fault percentage",
+            "value": "50%",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "3b2b9700-5a9e-4326-ae75-a4a289c97ec6",
+            "label": "Coverage finding",
+            "value": "Collision coverage, Policy Section 4.2, subject to comparative-negligence offset.",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "fe2d360f-865c-4ede-b3dc-ca0ab671d9eb",
+            "label": "Damage finding",
+            "value": "Insurer valued collision repair at $4,150.00.",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "1c3111a6-6063-47f2-ad11-976a20dfbfc6",
+            "label": "Repair estimate amount",
+            "value": "$4,150.00",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "11db64b5-6df4-4186-8385-702268c3511f",
+            "label": "Rental coverage",
+            "value": "Denied, citing the comparative-negligence finding.",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "38676165-4cc3-47ef-ba6a-85ba164a9131",
+            "label": "Police report number",
+            "value": "PR-58821-2026",
+            "source": "extracted",
+            "confidence": 0.85
+          },
+          {
+            "id": "0-25b49ed1-3f84-49b3-a323-a720eab9a668",
+            "label": "Fact 1",
+            "value": "Police report PR-58821-2026: Officer M. Diaz found the other driver 100% at fault for following too closely.",
+            "source": "extracted",
+            "confidence": 0.8
+          },
+          {
+            "id": "1-da86c158-144b-4bd0-8989-89ea7aab074c",
+            "label": "Fact 2",
+            "value": "Independent repair estimate from Sunrise Collision Center, written estimate dated 2026-02-20: $6,830.00",
+            "source": "extracted",
+            "confidence": 0.8
+          },
+          {
+            "id": "2-5a225816-84b1-4395-968b-7c5a4ae9e8d2",
+            "label": "Fact 3",
+            "value": "50% comparative negligence assigned to the claimant",
+            "source": "extracted",
+            "confidence": 0.8
+          },
+          {
+            "id": "3-e0382f04-e6b7-4fc2-8c4e-f4e9a9ac82f0",
+            "label": "Fact 4",
+            "value": "Rental reimbursement denied on the same comparative-negligence basis",
+            "source": "extracted",
+            "confidence": 0.8
+          }
+        ],
+        "reasons": [
+          {
+            "id": "0-96bdabe9-e037-40ea-96df-118f92597df0",
+            "text": "50% comparative negligence assigned to the claimant",
+            "confidence": 0.9
+          },
+          {
+            "id": "1-672ff633-23f7-4315-9df4-d12de1241b75",
+            "text": "Rental reimbursement denied on the same comparative-negligence basis",
+            "confidence": 0.9
+          }
+        ],
+        "citedRules": [],
+        "chronology": [],
+        "issues": [
+          {
+            "id": "0-13c4b5fc-fad4-4331-96b5-5a57fecc39bc",
+            "description": "Insurer's 50% comparative-negligence finding directly contradicts police report PR-58821-2026, which found the other driver 100% at fault.",
+            "type": "factual_dispute",
+            "severity": "medium",
+            "sourceExcerpt": "Officer M. Diaz found the other driver 100% at fault for following too closely."
+          },
+          {
+            "id": "1-2e421f83-67d2-436f-bdc4-2879f9bb20c4",
+            "description": "Insurer's repair estimate of $4,150.00 is well below the independent estimate of $6,830.00.",
+            "type": "factual_dispute",
+            "severity": "medium",
+            "sourceExcerpt": "Sunrise Collision Center, written estimate dated 2026-02-20 estimate reflects actual required repairs."
+          }
+        ],
+        "extractedAt": "2026-10-22T01:38:09.447Z",
+        "extractionConfidence": 0.9,
+        "rawText": "{\"summary\":\"Meridian Auto Insurance Co. assigned Jordan A. Rivera 50% comparative negligence, contradicting the police report.\",\"decision\":\"Claim decision letter with comparative-negligence liability finding\",\"decisionType\":\"car_insurance_claim\",\"issuer\":\"Meridian Auto Insurance Co.\",\"referenceNumber\":\"MAI-2026-0417-CA\",\"claimNumber\":\"MAI-2026-0417-CA\",\"policyNumber\":\"POL-9284617\",\"adjusterName\":\"Casey Nguyen\",\"decisionDate\":\"2026-08-20\",\"deadline\":\"2027-01-15\",\"accidentDate\":\"2026-08-01\",\"liabilityFinding\":\"Comparative negligence: claimant found 50% at fault for the rear-end collision.\",\"liabilityPercentage\":\"50%\",\"coverageFinding\":\"Collision coverage, Policy Section 4.2, subject to comparative-negligence offset.\",\"damageFinding\":\"Insurer valued collision repair at $4,150.00.\",\"repairEstimateAmount\":\"$4,150.00\",\"totalLossValue\":\"\",\"isTotalLoss\":false,\"rentalCoverage\":\"Denied, citing the comparative-negligence finding.\",\"policeReportNumber\":\"PR-58821-2026\",\"denialReasons\":[\"50% comparative negligence assigned to the claimant\",\"Rental reimbursement denied on the same comparative-negligence basis\"],\"keyFacts\":[\"Police report PR-58821-2026: Officer M. Diaz found the other driver 100% at fault for following too closely.\",\"Independent repair estimate from Sunrise Collision Center, written estimate dated 2026-02-20: $6,830.00\"],\"evidenceMentioned\":[\"Police report PR-58821-2026\",\"Independent body-shop repair estimate\"],\"issues\":[{\"issue\":\"Insurer's 50% comparative-negligence finding directly contradicts police report PR-58821-2026, which found the other driver 100% at fault.\",\"whyItMatters\":\"Officer M. Diaz found the other driver 100% at fault for following too closely.\",\"evidenceNeeded\":[\"Certified copy of the police report\"]},{\"issue\":\"Insurer's repair estimate of $4,150.00 is well below the independent estimate of $6,830.00.\",\"whyItMatters\":\"Sunrise Collision Center, written estimate dated 2026-02-20 estimate reflects actual required repairs.\",\"evidenceNeeded\":[\"Independent body-shop estimate\"]}],\"uncertainties\":[],\"confidence\":\"high\"}"
+      },
+      "grounds": [
+        {
+          "id": "ground-0-a1812517-f6af-4c88-9add-a1f93753ef36",
+          "type": "factual_error",
+          "claim": "Insurer's 50% comparative-negligence finding directly contradicts police report PR-58821-2026, which found the other driver 100% at fault.",
+          "source": "Officer M. Diaz found the other driver 100% at fault for following too closely.",
+          "supportingEvidenceIds": [
+            "889352ae-6285-43b8-ba4f-f014d16b40f4",
+            "d8e84682-328b-4af6-962d-8df7625edb02",
+            "9491260b-652c-4009-a27a-521116891c1e"
+          ],
+          "confidence": 0.65,
+          "unresolvedIssue": "Certified copy of the police report",
+          "userConfirmed": false,
+          "draftLanguage": ""
+        },
+        {
+          "id": "ground-1-f0beb8b1-ef02-40dd-bc59-0e4cd667eb26",
+          "type": "factual_error",
+          "claim": "Insurer's repair estimate of $4,150.00 is well below the independent estimate of $6,830.00.",
+          "source": "Sunrise Collision Center, written estimate dated 2026-02-20 estimate reflects actual required repairs.",
+          "supportingEvidenceIds": [],
+          "confidence": 0.65,
+          "unresolvedIssue": "Independent body-shop estimate",
+          "userConfirmed": false,
+          "draftLanguage": ""
+        }
+      ],
+      "evidence": [
+        {
+          "id": "889352ae-6285-43b8-ba4f-f014d16b40f4",
+          "type": "document",
+          "label": "Original car insurance decision",
+          "documentId": "doc_test_0006_1",
+          "documentFilename": "claim-denial-letter.pdf",
+          "groundIds": [
+            "ground-0-a1812517-f6af-4c88-9add-a1f93753ef36",
+            "ground-1-f0beb8b1-ef02-40dd-bc59-0e4cd667eb26"
+          ],
+          "uploadedAt": "2026-10-22T01:38:09.451Z",
+          "hash": "a2685bd8d01d2eec8d7d1cf9ce6a04b1628fc5a6520770f9f3edfbbafe2449cb",
+          "storagePath": "studio-test-user/doc_test_0006_1/claim-denial-letter.pdf",
+          "mimeType": "application/pdf",
+          "fileSize": 3201
+        },
+        {
+          "id": "d8e84682-328b-4af6-962d-8df7625edb02",
+          "type": "document",
+          "label": "Police report PR-58821-2026",
+          "documentId": "doc_test_0006_1",
+          "documentFilename": "claim-denial-letter.pdf",
+          "groundIds": [
+            "ground-0-a1812517-f6af-4c88-9add-a1f93753ef36",
+            "ground-1-f0beb8b1-ef02-40dd-bc59-0e4cd667eb26"
+          ],
+          "uploadedAt": "2026-10-22T01:38:09.451Z"
+        },
+        {
+          "id": "9491260b-652c-4009-a27a-521116891c1e",
+          "type": "document",
+          "label": "Independent body-shop repair estimate",
+          "documentId": "doc_test_0006_1",
+          "documentFilename": "claim-denial-letter.pdf",
+          "groundIds": [
+            "ground-0-a1812517-f6af-4c88-9add-a1f93753ef36",
+            "ground-1-f0beb8b1-ef02-40dd-bc59-0e4cd667eb26"
+          ],
+          "uploadedAt": "2026-10-22T01:38:09.451Z"
+        }
+      ],
+      "arguments": [],
+      "draft": "Re: Appeal of Claim Decision -- Claim Number MAI-2026-0417-CA\n\nDear Claims Appeals Department,\n\nI am writing to appeal Meridian Auto Insurance Co.'s decision dated 2026-08-20 on the above claim, which assigned me 50% comparative negligence for the collision on 2026-08-01.\n\nThis finding directly contradicts police report PR-58821-2026, in which the responding officer found the other driver 100% at fault. I am enclosing a copy of that report and ask that the liability determination be reversed accordingly.\n\nSeparately, the claim decision valued my vehicle's repair at $4,150.00. An independent estimate from Sunrise Collision Center, written estimate dated 2026-02-20 puts the actual repair cost at $6,830.00. I am enclosing that estimate and ask that the claim be reprocessed at the correct amount.\n\nBecause the comparative-negligence finding is unsupported by the police report, I also ask that the denied rental reimbursement be reconsidered and approved.\n\nPlease reverse the liability determination, reprocess the claim using the independent repair estimate, and reconsider the rental reimbursement under Policy Section 4.2. I look forward to your response before the appeal deadline.\n\nSincerely,\n\nJordan A. Rivera",
+      "review": {
+        "score": 92,
+        "checks": [
+          {
+            "id": "deadline_expired",
+            "label": "Deadline not expired",
+            "description": "The appeal deadline has not passed.",
+            "status": "pass"
+          },
+          {
+            "id": "deadline_urgent",
+            "label": "Deadline is not urgent",
+            "description": "More than 7 days remain before the deadline.",
+            "status": "pass"
+          },
+          {
+            "id": "missing_deadline",
+            "label": "Deadline identified",
+            "description": "An appeal deadline has been identified from the decision.",
+            "status": "pass"
+          },
+          {
+            "id": "missing_recipient",
+            "label": "Recipient specified",
+            "description": "A mailing recipient has been provided.",
+            "status": "pass"
+          },
+          {
+            "id": "no_grounds",
+            "label": "Appeal grounds established",
+            "description": "At least one appeal ground has been defined.",
+            "status": "pass",
+            "detail": "2 ground(s) defined."
+          },
+          {
+            "id": "weak_grounds",
+            "label": "Grounds are well-supported",
+            "description": "All grounds have claims and reasonable confidence.",
+            "status": "pass"
+          },
+          {
+            "id": "unsupported_claims",
+            "label": "All claims supported",
+            "description": "Every appeal ground has supporting evidence.",
+            "status": "pass"
+          },
+          {
+            "id": "missing_evidence",
+            "label": "Evidence attached",
+            "description": "At least one piece of evidence has been attached.",
+            "status": "pass",
+            "detail": "3 item(s) attached."
+          },
+          {
+            "id": "unlinked_evidence",
+            "label": "Evidence linked to grounds",
+            "description": "All evidence is linked to at least one ground.",
+            "status": "pass"
+          },
+          {
+            "id": "missing_outcome",
+            "label": "Requested outcome stated",
+            "description": "The draft states what outcome is being requested.",
+            "status": "pass"
+          },
+          {
+            "id": "missing_signature",
+            "label": "Signature placeholder present",
+            "description": "The draft includes a signature line.",
+            "status": "pass"
+          },
+          {
+            "id": "nonexistent_exhibits",
+            "label": "Exhibit references valid",
+            "description": "All exhibit references in the draft correspond to attached evidence.",
+            "status": "pass"
+          },
+          {
+            "id": "incomplete_packet",
+            "label": "Packet complete",
+            "description": "Appeal letter and all referenced exhibits are assembled.",
+            "status": "pass"
+          },
+          {
+            "id": "incomplete_instructions",
+            "label": "Appeal instructions reviewed",
+            "description": "Appeal instructions from the decision have been reviewed.",
+            "status": "warning",
+            "detail": "No appeal instructions extracted from the decision."
+          },
+          {
+            "id": "inconsistent_dates",
+            "label": "Dates are consistent",
+            "description": "Dates in the draft match the decision.",
+            "status": "pass"
+          },
+          {
+            "id": "contradictory_statements",
+            "label": "No contradictions detected",
+            "description": "The draft does not contradict the decision facts.",
+            "status": "pass"
+          }
+        ],
+        "issuesRequiringAttention": 1,
+        "generatedAt": "2026-10-22T01:38:09.460Z"
+      },
+      "packet": {
+        "id": "a8db077b-9de2-414e-a4f5-806264760e27",
+        "appealId": "74428cb0-194f-4c3c-928b-d26df0575cd9",
+        "finalLetter": "Re: Appeal of Claim Decision -- Claim Number MAI-2026-0417-CA\n\nDear Claims Appeals Department,\n\nI am writing to appeal Meridian Auto Insurance Co.'s decision dated 2026-08-20 on the above claim, which assigned me 50% comparative negligence for the collision on 2026-08-01.\n\nThis finding directly contradicts police report PR-58821-2026, in which the responding officer found the other driver 100% at fault. I am enclosing a copy of that report and ask that the liability determination be reversed accordingly.\n\nSeparately, the claim decision valued my vehicle's repair at $4,150.00. An independent estimate from Sunrise Collision Center, written estimate dated 2026-02-20 puts the actual repair cost at $6,830.00. I am enclosing that estimate and ask that the claim be reprocessed at the correct amount.\n\nBecause the comparative-negligence finding is unsupported by the police report, I also ask that the denied rental reimbursement be reconsidered and approved.\n\nPlease reverse the liability determination, reprocess the claim using the independent repair estimate, and reconsider the rental reimbursement under Policy Section 4.2. I look forward to your response before the appeal deadline.\n\nSincerely,\n\nJordan A. Rivera",
+        "attachmentIds": [
+          "889352ae-6285-43b8-ba4f-f014d16b40f4",
+          "d8e84682-328b-4af6-962d-8df7625edb02",
+          "9491260b-652c-4009-a27a-521116891c1e"
+        ],
+        "exhibitIndex": [
+          {
+            "number": "Exhibit A",
+            "evidenceId": "889352ae-6285-43b8-ba4f-f014d16b40f4",
+            "label": "Original car insurance decision"
+          },
+          {
+            "number": "Exhibit B",
+            "evidenceId": "d8e84682-328b-4af6-962d-8df7625edb02",
+            "label": "Police report PR-58821-2026"
+          },
+          {
+            "number": "Exhibit C",
+            "evidenceId": "9491260b-652c-4009-a27a-521116891c1e",
+            "label": "Independent body-shop repair estimate"
+          }
+        ],
+        "recipientName": "Meridian Auto Insurance Co. - Appeals Department",
+        "recipientAddress1": "500 Harborview Plaza, Suite 900",
+        "recipientCity": "Columbus",
+        "recipientState": "OH",
+        "recipientZip": "43215",
+        "mailingMethod": "certified",
+        "pageCount": 4,
+        "assembledAt": "2026-10-22T01:38:09.461Z",
+        "approvedDraftHash": "ed9756ec95cf86d2c40a2a89a14dc693ac8d9181959718c6419d1bdcc182caa1",
+        "approvedRecipientHash": "2e246d986e0c5eba50cfd98343e2fb2e64526d1ad20cea363af90e4088a06d0f",
+        "approvedEvidenceHash": "f7474f49ec2602bcdfe752585669879d6cae9ebd3ac679a9f125eac669a406c3"
+      },
+      "proof": {
+        "id": "75a6eb96-cb83-4f2c-bcfd-140ee32bc06c",
+        "appealId": "74428cb0-194f-4c3c-928b-d26df0575cd9",
+        "packetId": "a8db077b-9de2-414e-a4f5-806264760e27",
+        "finalAppealHash": "ed9756ec95cf86d2c40a2a89a14dc693ac8d9181959718c6419d1bdcc182caa1",
+        "attachmentHashes": [],
+        "recipientName": "Meridian Auto Insurance Co. - Appeals Department",
+        "recipientAddress1": "500 Harborview Plaza, Suite 900",
+        "recipientCity": "Columbus",
+        "recipientState": "OH",
+        "recipientZip": "43215",
+        "mailingMethod": "certified",
+        "providerOrderId": "comm_test_0006_1",
+        "trackingNumber": "TRACK-0006-1",
+        "mailingTimestamp": "2026-10-22T01:38:09.715Z",
+        "status": "mailed",
+        "createdAt": "2026-10-22T01:38:09.467Z",
+        "sealedAt": "2026-10-22T01:38:09.715Z"
+      },
+      "timeline": [],
+      "version": 3,
+      "created_at": "2026-10-22T01:38:09.451Z",
+      "updated_at": "2026-10-22T01:38:09.715Z"
+    }
+  ]
+}

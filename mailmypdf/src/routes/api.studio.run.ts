@@ -48,7 +48,7 @@ function sse(payload: TracePayload): string {
 
 function serviceName(capabilityId: string): string {
   if (capabilityId.startsWith("stripe_")) return "Stripe";
-  if (capabilityId.includes("mail")) return "MailMyPDF fulfillment";
+  if (capabilityId.includes("mail")) return "MailaPDF fulfillment";
   if (capabilityId.includes("supabase")) return "Supabase";
   if (capabilityId.includes("n8n")) return "n8n";
   return capabilityId;

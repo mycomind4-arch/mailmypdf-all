@@ -62,6 +62,6 @@ export function emptyWorkflowAuthorityPage(
     sources: [],
     relatedWorkflowIds: [],
     disclaimer:
-      "This workflow page is part of the MailMyPDF ecosystem. No unfinished capability should be represented as executable, and incomplete authority content must remain non-indexable.",
+      "This workflow page is part of the MailaPDF ecosystem. No unfinished capability should be represented as executable, and incomplete authority content must remain non-indexable.",
   };
 }

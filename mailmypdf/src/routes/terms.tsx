@@ -4,8 +4,8 @@ import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms of Service | MailMyPDF" },
-      { name: "description", content: "Terms and conditions for using MailMyPDF." },
+      { title: "Terms of Service | MailaPDF" },
+      { name: "description", content: "Terms and conditions for using MailaPDF." },
     ],
   }),
   component: TermsPage,
@@ -16,19 +16,19 @@ function TermsPage() {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
-        <div className="postmark w-fit">MailMyPDF / Terms</div>
+        <div className="postmark w-fit">MailaPDF / Terms</div>
         <h1 className="mt-6 font-serif text-4xl sm:text-5xl">Terms of Service</h1>
         <p className="mt-4 text-sm text-muted-foreground">Last updated: August 2026</p>
 
         <div className="mt-10 space-y-8 text-sm leading-7 text-muted-foreground">
           <section>
-            <h2 className="font-serif text-xl text-foreground">What MailMyPDF is</h2>
-            <p className="mt-3">MailMyPDF is a document preparation and mailing service. We print and mail your documents through a print-and-mail provider and preserve the document fingerprint, provider reference, and available mailing or tracking events for your order. We are not a law firm and do not provide legal, tax, financial, or professional advice.</p>
+            <h2 className="font-serif text-xl text-foreground">What MailaPDF is</h2>
+            <p className="mt-3">MailaPDF is a document preparation and mailing service. We print and mail your documents through a print-and-mail provider and preserve the document fingerprint, provider reference, and available mailing or tracking events for your order. We are not a law firm and do not provide legal, tax, financial, or professional advice.</p>
           </section>
 
           <section>
             <h2 className="font-serif text-xl text-foreground">Your responsibilities</h2>
-            <p className="mt-3">You are responsible for the content of anything you mail through MailMyPDF — including verifying recipient addresses, deadlines, filing requirements, and the accuracy of your documents. MailMyPDF does not review your documents for legal sufficiency or compliance.</p>
+            <p className="mt-3">You are responsible for the content of anything you mail through MailaPDF — including verifying recipient addresses, deadlines, filing requirements, and the accuracy of your documents. MailaPDF does not review your documents for legal sufficiency or compliance.</p>
           </section>
 
           <section>
@@ -38,12 +38,12 @@ function TermsPage() {
 
           <section>
             <h2 className="font-serif text-xl text-foreground">Mailing and delivery</h2>
-            <p className="mt-3">MailMyPDF uses USPS for delivery. Delivery timelines are estimates based on USPS service standards and are not guaranteed. Certified and registered services can include carrier tracking and delivery confirmation according to the selected service and provider availability. We are not responsible for mail lost or delayed by USPS after handoff.</p>
+            <p className="mt-3">MailaPDF uses USPS for delivery. Delivery timelines are estimates based on USPS service standards and are not guaranteed. Certified and registered services can include carrier tracking and delivery confirmation according to the selected service and provider availability. We are not responsible for mail lost or delayed by USPS after handoff.</p>
           </section>
 
           <section>
             <h2 className="font-serif text-xl text-foreground">AI-assisted tools</h2>
-            <p className="mt-3">Some MailMyPDF workflows use AI to analyze documents and draft correspondence. AI-generated content is a starting point — you must review and approve it before mailing. We do not guarantee the accuracy, completeness, or legal sufficiency of AI-generated content.</p>
+            <p className="mt-3">Some MailaPDF workflows use AI to analyze documents and draft correspondence. AI-generated content is a starting point — you must review and approve it before mailing. We do not guarantee the accuracy, completeness, or legal sufficiency of AI-generated content.</p>
           </section>
 
           <section>
@@ -53,7 +53,7 @@ function TermsPage() {
 
           <section>
             <h2 className="font-serif text-xl text-foreground">Limitation of liability</h2>
-            <p className="mt-3">MailMyPDF provides document preparation and mailing tools. We are not liable for outcomes resulting from the content of your documents, missed deadlines, or delivery failures by USPS. Our liability is limited to the cost of the mailing order.</p>
+            <p className="mt-3">MailaPDF provides document preparation and mailing tools. We are not liable for outcomes resulting from the content of your documents, missed deadlines, or delivery failures by USPS. Our liability is limited to the cost of the mailing order.</p>
           </section>
 
           <section>

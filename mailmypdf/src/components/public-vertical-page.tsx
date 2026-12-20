@@ -39,7 +39,7 @@ function pageStatus(page: WorkflowAuthorityPageData): string {
 export function publicVerticalHead(id: PublicVerticalId, kind: "landing" | "directory" = "landing") {
   const config = publicVerticalById(id);
   if (!config) return {};
-  const title = kind === "directory" ? `${config.product} Workflows | MailMyPDF` : `${config.product} | MailMyPDF`;
+  const title = kind === "directory" ? `${config.product} Workflows | MailaPDF` : `${config.product} | MailaPDF`;
   const description = kind === "directory" ? config.directoryDescription : config.description;
   const canonicalPath = kind === "directory" ? `${config.path}/workflows` : config.path;
   const canonical = absoluteUrl(canonicalPath);
@@ -152,7 +152,7 @@ export function PublicVerticalLandingPage({ id }: { id: PublicVerticalId }) {
             ) : (
               <div className="mt-10 rounded-xl border border-rule bg-card p-7">
                 <div className="font-serif text-2xl">This product area is still being integrated.</div>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">No workflows are registered in the shared MailMyPDF directory for this product yet. Browse currently registered workflows or mail a finished PDF while integration continues.</p>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">No workflows are registered in the shared MailaPDF directory for this product yet. Browse currently registered workflows or mail a finished PDF while integration continues.</p>
               </div>
             )}
           </div>
@@ -265,7 +265,7 @@ export function PublicVerticalWorkflowDirectoryPage({ id }: { id: PublicVertical
       <main>
         <section className="border-b border-rule/60 bg-gradient-to-b from-card to-paper">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-            <a href={config.path} className="text-xs font-medium text-muted-foreground hover:text-foreground">MailMyPDF / {config.product}</a>
+            <a href={config.path} className="text-xs font-medium text-muted-foreground hover:text-foreground">MailaPDF / {config.product}</a>
             <div className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-cobalt">{config.eyebrow}</div>
             <h1 className="mt-3 max-w-4xl font-serif text-5xl leading-[0.98] sm:text-6xl">{config.product} Workflows</h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-ink-soft">{config.directoryDescription}</p>

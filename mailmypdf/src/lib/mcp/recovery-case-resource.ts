@@ -5,13 +5,13 @@ import { RECOVERY_CASE_CLIENT_SOURCE } from "./generated/recovery-case-client";
 export const RECOVERY_CASE_RESOURCE = {
   uri: RECOVERY_CASE_RESOURCE_URI,
   name: "mailmypdf-recovery-case",
-  title: "MailMyPDF saved recovery cases",
+  title: "MailaPDF saved recovery cases",
   description:
     "Open a saved recovery case, review evidence and deadlines, and explicitly record its confirmed outcome.",
   mimeType: "text/html;profile=mcp-app",
   text: `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MailMyPDF recovery cases</title>
+<title>MailaPDF recovery cases</title>
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#18342e,#e3eee9);--muted:light-dark(#4d625a,#aabeb5);--paper:light-dark(#fdfdf9,#16241f);--soft:light-dark(#f1f4ec,#20342b);--line:light-dark(#d8e1d4,#3d5548);--accent:light-dark(#1b5847,#a4d8b7);--on-accent:light-dark(#fff,#142e23);font-family:var(--font-sans,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif);color:var(--ink)}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:transparent;padding:16px}button,input,textarea{font:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 16px;color:var(--ink);background:var(--paper);font-size:13px;font-weight:600;transition:background .15s}button:hover:not(:disabled){background:var(--soft)}button:disabled{opacity:.55;cursor:default}.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.primary:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 90%,var(--ink))}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -19,7 +19,7 @@ main{max-width:880px;margin:auto;border:1px solid var(--line);border-radius:22px
 @media(max-width:560px){body{padding:8px}.masthead{padding:15px 18px}.content{padding:20px 18px}.summary{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:1/-1;padding:16px}.metric{padding:13px 16px}.metric strong{font-size:23px}.metric:first-child strong{font-size:30px}.case-row{align-items:flex-start;flex-direction:column;gap:14px}.case-row button{width:100%}.form-panel{padding:17px}.actions button{flex-grow:1}.masthead span:last-child{font-size:10px}h1{font-size:28px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 </style></head><body><main aria-label="Saved recovery cases">
-<header class="masthead"><span class="brand"><span class="brand-mark" aria-hidden="true"></span>MailMyPDF</span><span>Recovery workspace</span></header>
+<header class="masthead"><span class="brand"><span class="brand-mark" aria-hidden="true"></span>MailaPDF</span><span>Recovery workspace</span></header>
 <div class="content"><div class="toolbar"><button id="back" type="button">Back to cases</button><button id="reload" type="button">Reload saved case</button></div>
 <div id="bridge-note" class="notice" hidden><p class="help">The case remains readable here. Use the conversation to make changes until the app connection is ready.</p></div>
 <div id="error" class="error" role="alert" hidden></div>

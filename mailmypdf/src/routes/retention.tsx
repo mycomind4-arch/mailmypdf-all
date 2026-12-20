@@ -13,7 +13,7 @@ function RetentionPolicyPage() {
           <section>
             <h2 className="font-serif text-2xl text-foreground">Overview</h2>
             <p className="mt-3">
-              MailMyPDF retains user data only as long as necessary to provide the service and
+              MailaPDF retains user data only as long as necessary to provide the service and
               comply with legal record-keeping requirements. This document describes what data we
               keep, how long we keep it, and how users can request deletion.
             </p>
@@ -102,9 +102,9 @@ function RetentionPolicyPage() {
 export const Route = createFileRoute("/retention")({
   component: RetentionPolicyPage,
   head: () => ({
-    title: "Data Retention Policy — MailMyPDF",
+    title: "Data Retention Policy — MailaPDF",
     meta: [
-      { name: "description", content: "How MailMyPDF stores, retains, and deletes user data." },
+      { name: "description", content: "How MailaPDF stores, retains, and deletes user data." },
     ],
   }),
 });

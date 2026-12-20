@@ -237,7 +237,7 @@ export async function sendPaymentConfirmationEmail(
       idempotencyKey: `order:${orderId}:payment-confirmation`,
       kind: "payment_received",
       to: order.email,
-      subject: "Payment received — MailMyPDF",
+      subject: "Payment received — MailaPDF",
       html: paymentHtml({
         orderId,
         recipientCity: order.recipient_city,
@@ -282,7 +282,7 @@ export async function sendMailedEmail(admin: any, orderId: string): Promise<void
       idempotencyKey: `order:${orderId}:mailed`,
       kind: "mailed",
       to: order.email,
-      subject: "Your MailMyPDF letter has been mailed",
+      subject: "Your MailaPDF letter has been mailed",
       html: mailedHtml({
         orderId,
         recipientCity: order.recipient_city,
@@ -334,14 +334,14 @@ export async function sendOrderRecoveryEmail(
     })
     .join("");
   const html = `<div style="font-family:Georgia,serif;max-width:560px;margin:auto;padding:24px;color:#1c1917">
-    <h1 style="font-size:22px;margin:0 0 8px">Your MailMyPDF orders</h1>
+    <h1 style="font-size:22px;margin:0 0 8px">Your MailaPDF orders</h1>
     <p>Here are the tracking links for the ${orders.length} order${orders.length === 1 ? "" : "s"} on this email address. Keep them private.</p>
     <table style="width:100%;border-collapse:collapse">${rows}</table>
     <p style="font-size:12px;color:#666;margin-top:20px">If you didn't request this, you can safely ignore it. Questions? Contact ${support}.</p>
   </div>`;
   const result = await sendEmailThroughProvider({
     to: email,
-    subject: `Your MailMyPDF order links (${orders.length})`,
+    subject: `Your MailaPDF order links (${orders.length})`,
     html,
   });
   if (!result.ok) logger.error("Recovery email failed", { error: result.error, email });

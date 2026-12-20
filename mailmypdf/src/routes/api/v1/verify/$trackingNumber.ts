@@ -77,7 +77,7 @@ export const Route = createFileRoute("/api/v1/verify/$trackingNumber")({
           });
         }
 
-        // Ordinary MailMyPDF orders now retain the same document fingerprint
+        // Ordinary MailaPDF orders now retain the same document fingerprint
         // and carrier identifiers. Allow third parties to verify those facts
         // too, but never expose customer email or sender/recipient PII.
         const { data: order, error: orderError } = await supabaseAdmin

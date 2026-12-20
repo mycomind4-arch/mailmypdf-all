@@ -2,7 +2,7 @@
  * Proof-of-Service API — Type definitions.
  *
  * These types define the shape of the Proof-of-Service layer that sits
- * on top of the existing MailMyPDF infrastructure. They are decoupled from
+ * on top of the existing MailaPDF infrastructure. They are decoupled from
  * any specific vertical (HOA, FDCPA, etc.) — callers provide
  * legal context via `legal_reference` and `matter_reference`.
  */

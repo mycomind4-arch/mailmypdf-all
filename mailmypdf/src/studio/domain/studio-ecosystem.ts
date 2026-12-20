@@ -50,7 +50,7 @@ export type StudioCatalogWorkflow = {
 // until they're rebuilt on the standard base, at which point they get added
 // back here.
 export const studioVerticals: StudioVertical[] = [
-  { id: "mailmypdf", title: "MailMyPDF", connection: "connected" },
+  { id: "mailmypdf", title: "MailaPDF", connection: "connected" },
   { id: "notice-respond", title: "Notice Respond", connection: "adapter-required" },
   { id: "appeal-mail", title: "Appeal Mail", connection: "adapter-required" },
   { id: "immigration-mail", title: "Immigration Mail", connection: "adapter-required" },
@@ -147,7 +147,7 @@ export const studioCatalog: StudioCatalogWorkflow[] = [
     title,
     publicPath,
     status,
-    description: `${title} is registered in the MailMyPDF workflow catalog.`,
+    description: `${title} is registered in the MailaPDF workflow catalog.`,
   })),
 ];
 

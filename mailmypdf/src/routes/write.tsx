@@ -25,7 +25,7 @@ export const Route = createFileRoute("/write")({
   }),
   head: () => ({
     meta: [
-      { title: "Write a letter online — MailMyPDF" },
+      { title: "Write a letter online — MailaPDF" },
       {
         name: "description",
         content: "Type your letter online. We print and mail it for you — no printer needed.",
@@ -897,7 +897,7 @@ function ReviewStep(props: {
               className="mt-0.5 h-4 w-4 rounded border-rule accent-stamp"
             />
             <span className="text-sm text-muted-foreground">
-              I understand MailMyPDF prints and mails exactly what I wrote. I'm responsible for the
+              I understand MailaPDF prints and mails exactly what I wrote. I'm responsible for the
               content.
             </span>
           </label>

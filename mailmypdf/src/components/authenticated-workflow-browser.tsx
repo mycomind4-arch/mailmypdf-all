@@ -121,7 +121,7 @@ export function AuthenticatedWorkflowBrowser({ sectionId }: { sectionId?: string
 
       <WorkflowBrowser
         items={items}
-        eyebrow={section ? "Workflow family" : "MailMyPDF workspace"}
+        eyebrow={section ? "Workflow family" : "MailaPDF workspace"}
         title={section ? section.label : "Workflows"}
         description={
           section

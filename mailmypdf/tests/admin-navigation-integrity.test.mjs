@@ -162,7 +162,7 @@ test("admin users surface is read-only and uses canonical user_roles", () => {
 });
 
 
-test("Studio Cloudflare target is the canonical MailMyPDF Worker", () => {
+test("Studio Cloudflare target is the canonical MailaPDF Worker", () => {
   const project = source("src/studio/domain/studio-project.ts");
   const publish = source("src/studio/lib/fns/publish-project-to-cloudflare.ts");
   const deploy = source("deploy.sh");

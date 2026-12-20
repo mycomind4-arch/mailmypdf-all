@@ -23,9 +23,9 @@ export const Route = createFileRoute("/send-letter-online")({
     <SeoLandingPage
       eyebrow="Send a letter online"
       h1="Send a letter online"
-      intro="MailMyPDF makes it simple to send a physical letter from your browser. Upload your PDF, add the mailing address, review the price, and send it without visiting a post office."
+      intro="MailaPDF makes it simple to send a physical letter from your browser. Upload your PDF, add the mailing address, review the price, and send it without visiting a post office."
       whatYouCanSend={{
-        heading: "Letters people send with MailMyPDF",
+        heading: "Letters people send with MailaPDF",
         items: [
           "Personal letters and notes",
           "Cover letters and job applications",

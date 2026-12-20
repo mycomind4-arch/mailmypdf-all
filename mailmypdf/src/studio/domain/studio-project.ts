@@ -1,7 +1,7 @@
 /**
  * Projects available to the authenticated Studio.
  *
- * MailMyPDF is the canonical monorepo project. Deployment metadata here is
+ * MailaPDF is the canonical monorepo project. Deployment metadata here is
  * intentionally declarative; it does not contain credentials and it does not
  * make remote production deploys possible by itself.
  */
@@ -36,7 +36,7 @@ export type StudioProject = {
 export const studioProjects: StudioProject[] = [
   {
     id: "mailmypdf",
-    name: "MailMyPDF",
+    name: "MailaPDF",
     rootDir: "",
     repoUrl: "https://github.com/mycomind4-arch/mailmypdf-all",
     defaultBranch: "main",
@@ -79,7 +79,7 @@ export async function resolveProjectRoot(project: StudioProject): Promise<string
   }
 
   throw new Error(
-    `Could not locate the MailMyPDF workspace root from ${cwd}. Expected pnpm-workspace.yaml and mailmypdf/package.json.`,
+    `Could not locate the MailaPDF workspace root from ${cwd}. Expected pnpm-workspace.yaml and mailmypdf/package.json.`,
   );
 }
 

@@ -6,11 +6,11 @@ import { SecurityTrustBand, SiteFooter, SiteHeader } from "@/components/site-chr
 export const Route = createFileRoute("/security")({
   head: () => ({
     meta: [
-      { title: "Security & Trust | MailMyPDF" },
+      { title: "Security & Trust | MailaPDF" },
       {
         name: "description",
         content:
-          "How MailMyPDF protects documents, keeps users in control before mailing, handles payment, and explains privacy and retention.",
+          "How MailaPDF protects documents, keeps users in control before mailing, handles payment, and explains privacy and retention.",
       },
       { name: "robots", content: "index,follow" },
     ],
@@ -33,7 +33,7 @@ function SecurityPage() {
               Important documents deserve visible controls.
             </h1>
             <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">
-              MailMyPDF is designed so you can understand what is happening to your document,
+              MailaPDF is designed so you can understand what is happening to your document,
               review the exact output before a mailing action, and keep the resulting record tied
               to the work that produced it.
             </p>
@@ -62,7 +62,7 @@ function SecurityPage() {
             <TrustCard
               icon={<CreditCard className="h-5 w-5" />}
               title="Payment separation"
-              text="Checkout uses Stripe when production payments are enabled. MailMyPDF does not need to display or store raw card details in the application interface."
+              text="Checkout uses Stripe when production payments are enabled. MailaPDF does not need to display or store raw card details in the application interface."
             />
             <TrustCard
               icon={<ShieldCheck className="h-5 w-5" />}
@@ -79,7 +79,7 @@ function SecurityPage() {
 
         <section className="border-y border-rule bg-paper-deep/25">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 md:grid-cols-3">
-            <PolicyLink to="/privacy" title="Privacy Policy" text="How MailMyPDF handles personal information and documents." />
+            <PolicyLink to="/privacy" title="Privacy Policy" text="How MailaPDF handles personal information and documents." />
             <PolicyLink to="/retention" title="Data Retention" text="How long drafts, completed orders, and operational records are retained." />
             <PolicyLink to="/terms" title="Terms of Service" text="Service boundaries, user responsibilities, and governing terms." />
           </div>
@@ -93,7 +93,7 @@ function SecurityPage() {
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link to="/how-it-works" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground">
-              How MailMyPDF works
+              How MailaPDF works
             </Link>
             <Link to="/ecosystem" className="rounded-full border border-rule bg-card px-6 py-3 text-sm font-semibold">
               Browse workflows

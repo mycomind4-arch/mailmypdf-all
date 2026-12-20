@@ -16,7 +16,7 @@ export const MCP_PROTOCOL_VERSION = "2026-07-28";
 
 /**
  * Supabase Auth currently supports the standard OAuth/OIDC scopes below.
- * Fine-grained MailMyPDF authorization stays server-side through RLS, matter
+ * Fine-grained MailaPDF authorization stays server-side through RLS, matter
  * ownership, workflow policy, and exact packet approval rather than inventing
  * OAuth scopes the authorization server cannot issue.
  */
@@ -343,9 +343,9 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
   },
   {
     name: "find_workflow",
-    title: "Find a MailMyPDF workflow",
+    title: "Find a MailaPDF workflow",
     description:
-      "Find MailMyPDF workflows that match the user's document problem. Use this before creating a matter when the workflow id is not already known.",
+      "Find MailaPDF workflows that match the user's document problem. Results indicate whether each workflow is certified for chat execution. Use this before creating a matter when the workflow id is not already known.",
     inputSchema: objectSchema(
       {
         query: string("Plain-language description, notice name, agency, or workflow topic."),
@@ -361,7 +361,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "get_workflow",
     title: "Get workflow details",
     description:
-      "Get the canonical MailMyPDF section, URLs, and chat-execution certification for one workflow id. Create an MCP matter only when chatExecution.certified is true.",
+      "Get the canonical MailaPDF section, URLs, and chat-execution certification for one workflow id. Create an MCP matter only when chatExecution.certified is true.",
     inputSchema: objectSchema({ workflow_id: string("Canonical workflow id/slug.") }, ["workflow_id"]),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     securitySchemes: noauth,
@@ -369,13 +369,13 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
   },
   {
     name: "get_profile",
-    title: "Get connected MailMyPDF profile",
+    title: "Get connected MailaPDF profile",
     description:
-      "Return the MailMyPDF account currently connected to this MCP request. Use to confirm which account owns new matters and documents.",
+      "Return the MailaPDF account currently connected to this MCP request. Use to confirm which account owns new matters and documents.",
     inputSchema: objectSchema({}),
     outputSchema: objectSchema(
       {
-        id: string("Stable MailMyPDF profile identifier for the connected account."),
+        id: string("Stable MailaPDF profile identifier for the connected account."),
         name: { type: ["string", "null"], description: "Display name for the connected account." },
         email: { type: ["string", "null"], description: "Email address for the connected account." },
       },
@@ -390,11 +390,11 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "get_payment_readiness",
     title: "Get saved-payment readiness",
     description:
-      "Read whether the connected MailMyPDF account has a tokenized payment method ready for a future explicitly approved mailing. Returns only a safe card display summary and MailMyPDF setup URL; it never returns Stripe customer/payment-method identifiers and never charges anything.",
+      "Read whether the connected MailaPDF account has a tokenized payment method ready for a future explicitly approved mailing. Returns only a safe card display summary and MailaPDF setup URL; it never returns Stripe customer/payment-method identifiers and never charges anything.",
     inputSchema: objectSchema({}),
     outputSchema: objectSchema(
       {
-        accountReady: { type: "boolean", description: "Whether the MailMyPDF account is authenticated and usable." },
+        accountReady: { type: "boolean", description: "Whether the MailaPDF account is authenticated and usable." },
         payment: {
           type: "object",
           additionalProperties: false,
@@ -407,7 +407,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
           required: ["ready", "display", "brand", "last4"],
         },
         paymentRevision: integer("Opaque saved-payment revision. Echo this exact value only after showing the current saved-payment display and obtaining explicit charge/send authorization."),
-        setupUrl: string("MailMyPDF account page for optional one-time saved-payment setup."),
+        setupUrl: string("MailaPDF account page for optional one-time saved-payment setup."),
         chargingAuthorized: { type: "boolean", const: false },
         note: string("Safety guidance explaining that saved payment does not authorize a charge."),
       },
@@ -420,14 +420,11 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       openWorldHint: false,
     },
     securitySchemes: oauth(...MCP_OAUTH_SCOPES),
-    capabilityRequirements: [
-      ...accountCapabilities("identity"),
-      capabilityRequirement("savedPayment", { requiresApproval: false }),
-    ],
+    capabilityRequirements: accountCapabilities("identity"),
   },
   {
     name: "create_matter",
-    title: "Create a MailMyPDF matter",
+    title: "Create a MailaPDF matter",
     description:
       "Create an owner-scoped matter. For Resolve workflows use find_resolution_workflow and pass its id with section_id=resolve. This does not generate, approve, pay for, or mail anything.",
     inputSchema: objectSchema(
@@ -445,7 +442,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "add_evidence",
     title: "Add Resolve evidence",
     description: "Add a structured fact or supporting evidence item to a Resolve matter. This never sends anything.",
-    inputSchema: objectSchema({ matter_id: string("Resolve matter id."), kind: string("Evidence kind or fact."), title: string("Human-readable evidence title."), data: { type: "object", description: "Structured facts. For kind=fact, keys are merged into the matter facts." }, secure_document_id: { type: ["string", "null"], description: "Optional existing clean or scanning MailMyPDF document id." } }, ["matter_id", "kind", "title", "data"]),
+    inputSchema: objectSchema({ matter_id: string("Resolve matter id."), kind: string("Evidence kind or fact."), title: string("Human-readable evidence title."), data: { type: "object", description: "Structured facts. For kind=fact, keys are merged into the matter facts." }, secure_document_id: { type: ["string", "null"], description: "Optional existing clean or scanning MailaPDF document id." } }, ["matter_id", "kind", "title", "data"]),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     securitySchemes: oauth(...MCP_OAUTH_SCOPES),
     capabilityRequirements: capabilities("identity", "matterState"),
@@ -480,7 +477,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
   {
     name: "execute_action",
     title: "Execute a Resolve action",
-    description: "Execute an already-approved action through its registered provider. For MailMyPDF, this prepares the exact mailing for final review/payment; it does not silently charge or send.",
+    description: "Execute an already-approved action through its registered provider. For MailaPDF, this prepares the exact mailing for final review/payment; it does not silently charge or send.",
     inputSchema: objectSchema({ action_id: string("Resolve action id."), matter_id: string("Resolve matter id.") }, ["action_id", "matter_id"]),
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
     securitySchemes: oauth(...MCP_OAUTH_SCOPES),
@@ -497,7 +494,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
   },
   {
     name: "list_recent_matters",
-    title: "List recent MailMyPDF matters",
+    title: "List recent MailaPDF matters",
     description:
       "List the connected account's most recently updated matters so a conversation can safely resume work without asking the user to find an internal matter id.",
     inputSchema: objectSchema({
@@ -509,7 +506,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
           type: "array",
           items: objectSchema(
             {
-              matterId: string("Owner-scoped MailMyPDF matter id."),
+              matterId: string("Owner-scoped MailaPDF matter id."),
               workflowId: string("Canonical workflow id."),
               sectionId: string("Canonical workflow section id."),
               status: string("Persisted matter lifecycle status."),
@@ -530,8 +527,8 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "get_matter",
     title: "Get matter state",
     description:
-      "Load an owner-scoped MailMyPDF matter, attached document metadata, completion progress, missing facts reported by analysis, and one conservative next tool recommendation.",
-    inputSchema: objectSchema({ matter_id: string("MailMyPDF matter id.") }, ["matter_id"]),
+      "Load an owner-scoped MailaPDF matter, attached document metadata, completion progress, missing facts reported by analysis, and one conservative next tool recommendation.",
+    inputSchema: objectSchema({ matter_id: string("MailaPDF matter id.") }, ["matter_id"]),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     securitySchemes: oauth(...MCP_OAUTH_SCOPES),
     capabilityRequirements: capabilities("identity", "matterState"),
@@ -540,9 +537,9 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "get_workflow_state",
     title: "Get workflow state and next actions",
     description:
-      "Load the canonical owner-scoped matter state and return MailMyPDF workflow progress, blockers, and typed next safe connector actions. Use this after creating a matter and after each meaningful workflow action instead of guessing the next step.",
+      "Load the canonical owner-scoped matter state and return MailaPDF workflow progress, blockers, and typed next safe connector actions. Use this after creating a matter and after each meaningful workflow action instead of guessing the next step.",
     inputSchema: objectSchema(
-      { matter_id: string("MailMyPDF matter id.") },
+      { matter_id: string("MailaPDF matter id.") },
       ["matter_id"],
     ),
     annotations: {
@@ -561,11 +558,11 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "get_order_status",
     title: "Get mailing order status",
     description:
-      "Read persisted state for the connected user's MailMyPDF order. For direct or conversational mail drafts, the response also derives review/approval continuity and the safest existing next tool from immutable order events. For paid or submitted orders, it returns payment, mailing, provider reference, tracking, and sanitized event history. Supply an order_id or matter_id. This tool is read-only and never polls or mutates the mail provider.",
+      "Read persisted state for the connected user's MailaPDF order. For direct or conversational mail drafts, the response also derives review/approval continuity and the safest existing next tool from immutable order events. For paid or submitted orders, it returns payment, mailing, provider reference, tracking, and sanitized event history. Supply an order_id or matter_id. This tool is read-only and never polls or mutates the mail provider.",
     inputSchema: objectSchema({
       order_id: {
         type: "string",
-        description: "Optional MailMyPDF order id. Supply this or matter_id.",
+        description: "Optional MailaPDF order id. Supply this or matter_id.",
       },
       matter_id: {
         type: "string",
@@ -574,26 +571,26 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     }),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     securitySchemes: oauth(...MCP_OAUTH_SCOPES),
-    capabilityRequirements: capabilities("identity", "tracking", "proofAudit"),
+    capabilityRequirements: capabilities("identity", "proofAudit"),
   },
   {
     name: "get_document_status",
     title: "Get secure document readiness",
     description:
-      "Read the security/readiness state of a MailMyPDF secure document. Supply document_id; include matter_id when the document belongs to a workflow matter. Use after ingest_document or ingest_direct_pdf before analysis or direct mailing. This tool never downloads the stored file and does not expose storage or scanner internals.",
+      "Read the security/readiness state of a MailaPDF secure document. Supply document_id; include matter_id when the document belongs to a workflow matter. Use after ingest_document or ingest_direct_pdf before analysis or direct mailing. This tool never downloads the stored file and does not expose storage or scanner internals.",
     inputSchema: objectSchema(
       {
         matter_id: {
           type: "string",
           description: "Optional owner-scoped workflow matter id. Omit for a standalone direct-mail PDF.",
         },
-        document_id: string("MailMyPDF secure document id returned by an ingestion tool."),
+        document_id: string("MailaPDF secure document id returned by an ingestion tool."),
       },
       ["document_id"],
     ),
     annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     securitySchemes: oauth(...MCP_OAUTH_SCOPES),
-    capabilityRequirements: capabilities("identity", "matterState", "documentStorage", "documentScanning"),
+    capabilityRequirements: capabilities("identity", "matterState", "documentStorage"),
   },
   {
     name: "get_operation_status",
@@ -601,7 +598,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     description:
       "Read one durable owner-scoped connector operation. Use after a timeout or interrupted call to recover its result without repeating the action.",
     inputSchema: objectSchema(
-      { operation_id: string("Connector operation id returned by an idempotent MailMyPDF tool.") },
+      { operation_id: string("Connector operation id returned by an idempotent MailaPDF tool.") },
       ["operation_id"],
     ),
     annotations: {
@@ -617,10 +614,10 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "get_connector_readiness",
     title: "Check live connector readiness",
     description:
-      "Check capability, ownership, approval, and live runtime binding health for another MailMyPDF tool without performing that tool's action.",
+      "Check capability, ownership, approval, and live runtime binding health for another MailaPDF tool without performing that tool's action.",
     inputSchema: objectSchema(
       {
-        tool_name: string("MailMyPDF tool name to assess."),
+        tool_name: string("MailaPDF tool name to assess."),
         matter_id: {
           type: "string",
           description: "Owner-scoped matter id when the target tool operates on a matter.",
@@ -641,14 +638,14 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "ingest_direct_pdf",
     title: "Securely ingest a PDF for direct mailing",
     description:
-      "Copy a user-authorized PDF attachment into MailMyPDF quarantine storage for direct physical mailing without a specialized workflow. The PDF must clear security scanning before an order can be prepared. This tool does not approve, charge, or mail anything.",
+      "Copy a user-authorized PDF attachment into MailaPDF quarantine storage for direct physical mailing without a specialized workflow. The PDF must clear security scanning before an order can be prepared. This tool does not approve, charge, or mail anything.",
     inputSchema: objectSchema(
       {
         file: assistantFileSchema,
         processing_consent: {
           type: "boolean",
           const: true,
-          description: "Must be true only after the user explicitly asks MailMyPDF to process this PDF.",
+          description: "Must be true only after the user explicitly asks MailaPDF to process this PDF.",
         },
       },
       ["file", "processing_consent"],
@@ -666,7 +663,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "prepare_conversational_letter",
     title: "Prepare a conversational letter",
     description:
-      "Render the exact finalized letter text from chat into a MailMyPDF PDF and create or reuse an unpaid draft order with the confirmed sender, recipient, mail class, and color choice. Use for ordinary letters that do not require a specialized certified workflow. Call review_direct_pdf_mail next to verify addresses and show the exact PDF and envelope. This does not approve, charge, or mail.",
+      "Render the exact finalized letter text from chat into a MailaPDF PDF and create or reuse an unpaid draft order with the confirmed sender, recipient, mail class, and color choice. Use for ordinary letters that do not require a specialized certified workflow. Call review_direct_pdf_mail next to verify addresses and show the exact PDF and envelope. This does not approve, charge, or mail.",
     inputSchema: objectSchema(
       {
         letter_text: {
@@ -702,7 +699,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "prepare_direct_pdf_mail",
     title: "Prepare a direct PDF mailing",
     description:
-      "Create or reuse an unpaid MailMyPDF draft order from a clean owner-scoped PDF, sender, recipient, mail class, and color choice. Returns the exact PDF SHA-256 and current price for user review. It does not approve, charge, or mail.",
+      "Create or reuse an unpaid MailaPDF draft order from a clean owner-scoped PDF, sender, recipient, mail class, and color choice. Returns the exact PDF SHA-256 and current price for user review. It does not approve, charge, or mail.",
     inputSchema: objectSchema(
       {
         document_id: string("Clean secure document id returned by ingest_direct_pdf."),
@@ -780,7 +777,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Record explicit user approval of the exact direct-mail PDF hash, quoted price, sender, recipient, mail class, and color settings. The PDF may come from an uploaded document or prepare_conversational_letter. Call only after review_direct_pdf_mail verifies both addresses and the user explicitly approves the displayed details. Expired verification requires a fresh review. This does not pay or send mail.",
     inputSchema: objectSchema(
       {
-        order_id: string("MailMyPDF direct-mail order id."),
+        order_id: string("MailaPDF direct-mail order id."),
         expected_packet_sha256: string("Exact PDF SHA-256 returned by prepare_direct_pdf_mail or prepare_conversational_letter."),
         expected_total_cents: integer("Exact total price in cents returned by prepare_direct_pdf_mail."),
         expected_sender: addressSchema,
@@ -812,7 +809,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Create or reuse a Stripe-hosted checkout URL for an already approved direct-mail PDF. The server re-verifies the immutable mailing snapshot, PDF hash, and price before creating checkout. Raw card data never passes through MCP.",
     inputSchema: objectSchema(
       {
-        order_id: string("Approved MailMyPDF direct-mail order id."),
+        order_id: string("Approved MailaPDF direct-mail order id."),
       },
       ["order_id"],
     ),
@@ -830,7 +827,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Charge the connected account's verified saved payment method for the exact already-approved direct/conversational PDF and immediately submit that mailing to the configured provider. Use only after get_payment_readiness shows the current saved-payment display and the user explicitly authorizes that card, the exact approved amount, and immediate mailing. The server re-verifies account ownership, PDF hash, price, saved-payment revision, both postal addresses, and the single payment path before touching Stripe. Retries are idempotent and resume fulfillment after a successful charge instead of charging again. Raw card data is never accepted.",
     inputSchema: objectSchema(
       {
-        order_id: string("Approved MailMyPDF direct-mail order id."),
+        order_id: string("Approved MailaPDF direct-mail order id."),
         expected_packet_sha256: string("Exact approved PDF SHA-256 shown to the user."),
         expected_total_cents: integer("Exact approved total in cents shown to the user."),
         expected_payment_revision: integer("Exact paymentRevision returned by get_payment_readiness for the saved card the user authorized."),
@@ -876,7 +873,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Schedule an already-approved direct or conversational-letter mailing for future execution using the connected account's saved payment method. The server re-verifies the immutable approved PDF, price ceiling, account ownership, and payment readiness. This records explicit authorization for a future charge and physical mailing, but it does not charge or mail during this call. Use only after the user explicitly confirms the send time and authorizes saved-payment use.",
     inputSchema: objectSchema(
       {
-        order_id: string("Approved MailMyPDF direct-mail order id."),
+        order_id: string("Approved MailaPDF direct-mail order id."),
         send_at: string("Future ISO 8601 date-time for mailing execution."),
         timezone: {
           type: ["string", "null"],
@@ -912,7 +909,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Cancel an owned scheduled mailing only before payment processing begins. Repeating the same cancellation is safe. This cannot interrupt an in-progress or completed charge/mailing and never creates a new payment or mailing.",
     inputSchema: objectSchema(
       {
-        schedule_id: string("MailMyPDF scheduled mailing id returned when the mailing was scheduled."),
+        schedule_id: string("MailaPDF scheduled mailing id returned when the mailing was scheduled."),
         user_confirmed: {
           type: "boolean",
           const: true,
@@ -937,10 +934,10 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "ingest_document",
     title: "Securely ingest an attached document",
     description:
-      "Copy a user-authorized assistant attachment into MailMyPDF quarantine storage and attach it to an owner-scoped matter. Use only when the user has explicitly asked MailMyPDF to process that file. The document remains untrusted until MailMyPDF scanning marks it clean; this tool does not analyze, approve, pay for, or mail anything.",
+      "Copy a user-authorized assistant attachment into MailaPDF quarantine storage and attach it to an owner-scoped matter. Use only when the user has explicitly asked MailaPDF to process that file. The document remains untrusted until MailaPDF scanning marks it clean; this tool does not analyze, approve, pay for, or mail anything.",
     inputSchema: objectSchema(
       {
-        matter_id: string("MailMyPDF matter id that should own the document."),
+        matter_id: string("MailaPDF matter id that should own the document."),
         idempotency_key: idempotencyKeySchema,
         file: assistantFileSchema,
         source_kind: {
@@ -954,7 +951,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
           type: ["string", "null"],
           maxLength: 80,
           description:
-            "Optional provider label for provenance (for example google). Google Drive and MailMyPDF library origins are normalized server-side.",
+            "Optional provider label for provenance (for example google). Google Drive and MailaPDF library origins are normalized server-side.",
         },
         role: {
           type: "string",
@@ -973,7 +970,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
         processing_consent: {
           type: "boolean",
           const: true,
-          description: "Must be true only after the user has explicitly asked MailMyPDF to process this attachment.",
+          description: "Must be true only after the user has explicitly asked MailaPDF to process this attachment.",
         },
       },
       ["matter_id", "idempotency_key", "file", "role", "processing_consent"],
@@ -994,7 +991,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Save structured user-provided facts for a matter. Workflow-specific validation runs server-side before anything is persisted.",
     inputSchema: objectSchema(
       {
-        matter_id: string("MailMyPDF matter id."),
+        matter_id: string("MailaPDF matter id."),
         idempotency_key: idempotencyKeySchema,
         input: {
           type: "object",
@@ -1012,9 +1009,9 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     name: "analyze_matter",
     title: "Analyze a matter source document",
     description:
-      "Run the registered MailMyPDF workflow analysis on the matter's clean source document. Document-first workflows require a previously uploaded and attached clean source document.",
+      "Run the registered MailaPDF workflow analysis on the matter's clean source document. Document-first workflows require a previously uploaded and attached clean source document.",
     inputSchema: objectSchema(
-      { matter_id: string("MailMyPDF matter id."), idempotency_key: idempotencyKeySchema },
+      { matter_id: string("MailaPDF matter id."), idempotency_key: idempotencyKeySchema },
       ["matter_id", "idempotency_key"],
     ),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
@@ -1027,7 +1024,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
     description:
       "Generate a draft from the matter's validated facts, analysis, and clean documents. The generated text is returned for review and is not approved or mailed.",
     inputSchema: objectSchema(
-      { matter_id: string("MailMyPDF matter id."), idempotency_key: idempotencyKeySchema },
+      { matter_id: string("MailaPDF matter id."), idempotency_key: idempotencyKeySchema },
       ["matter_id", "idempotency_key"],
     ),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
@@ -1041,7 +1038,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Save the exact draft text the user has reviewed. Saving a draft does not approve a packet or authorize payment or mailing.",
     inputSchema: objectSchema(
       {
-        matter_id: string("MailMyPDF matter id."),
+        matter_id: string("MailaPDF matter id."),
         idempotency_key: idempotencyKeySchema,
         body_text: string("Exact reviewed draft text to persist."),
       },
@@ -1058,7 +1055,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Build the current immutable mailing packet preview and price quote, and bind the review to the recipient shown to the user. This does not approve, charge, or mail anything.",
     inputSchema: objectSchema(
       {
-        matter_id: string("MailMyPDF matter id."),
+        matter_id: string("MailaPDF matter id."),
         idempotency_key: idempotencyKeySchema,
         mail_class: mailClassSchema,
         recipient: addressSchema,
@@ -1087,7 +1084,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Record explicit user approval of the exact packet hash, current quote, recipient, and mail class. Call only after the user has reviewed those exact details. Any packet or price change causes the server to reject stale approval.",
     inputSchema: objectSchema(
       {
-        matter_id: string("MailMyPDF matter id."),
+        matter_id: string("MailaPDF matter id."),
         idempotency_key: idempotencyKeySchema,
         expected_packet_sha256: string("Exact SHA-256 returned by preview_packet."),
         expected_total_cents: integer("Exact total price in cents returned by preview_packet."),
@@ -1119,7 +1116,7 @@ export const MAILMYPDF_MCP_TOOLS: readonly MailMyPdfMcpTool[] = [
       "Create or reuse the Stripe-hosted checkout for an already approved packet and sender. This does not accept raw card data and does not itself claim that payment or mailing completed.",
     inputSchema: objectSchema(
       {
-        matter_id: string("MailMyPDF matter id."),
+        matter_id: string("MailaPDF matter id."),
         idempotency_key: idempotencyKeySchema,
         approval_id: string("Approval id returned by approve_packet."),
         sender: addressSchema,

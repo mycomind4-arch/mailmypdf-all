@@ -130,7 +130,7 @@ const legacy: ReadonlyArray<Pick<StudioCapabilityCatalogEntry, "id" | "label" | 
   { id: "draft-validation", label: "Draft validation (legacy)", mode: "deterministic" },
   { id: "owner-review", label: "Owner approval (legacy)", mode: "human" },
   { id: "stripe-checkout", label: "Stripe checkout (legacy)", mode: "external_service" },
-  { id: "mailing-submit", label: "MailMyPDF fulfillment (legacy)", mode: "external_service" },
+  { id: "mailing-submit", label: "MailaPDF fulfillment (legacy)", mode: "external_service" },
 ];
 
 export const studioCapabilityCatalog: readonly StudioCapabilityCatalogEntry[] = Object.freeze([

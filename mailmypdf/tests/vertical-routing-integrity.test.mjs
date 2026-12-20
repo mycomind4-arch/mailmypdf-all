@@ -84,6 +84,6 @@ test("public workflows entry point uses canonical product families and marketing
   assert.match(publicWorkflows, /SECTION_REGISTRY/);
   assert.equal(publicWorkflows.includes("workflowAuthorityPages"), false);
   assert.equal(publicWorkflows.includes("apps/verticals"), false);
-  assert.match(publicWorkflows, /MailMyPDF product families/);
+  assert.match(publicWorkflows, /MailaPDF product families/);
   assert.match(workflowsAlias, /redirect\(\{ to: "\/ecosystem" \}\)/);
 });

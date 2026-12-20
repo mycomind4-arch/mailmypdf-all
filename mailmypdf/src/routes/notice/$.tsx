@@ -7,7 +7,7 @@ import { workflowAuthorityForPath } from "@/lib/workflow-authority-registry";
 import { isNoticeWorkflowId, NOTICE_WORKFLOW_CONFIGS } from "@/lib/notice-workflow-registry";
 
 export const Route = createFileRoute("/notice/$")({
-  head: ({ params }) => ({ meta: [{ title: `${isNoticeWorkflowId(params._splat) ? `${NOTICE_WORKFLOW_CONFIGS[params._splat].noticeLabel} Response` : "Notice Respond"} | MailMyPDF` }] }),
+  head: ({ params }) => ({ meta: [{ title: `${isNoticeWorkflowId(params._splat) ? `${NOTICE_WORKFLOW_CONFIGS[params._splat].noticeLabel} Response` : "Notice Respond"} | MailaPDF` }] }),
   component: () => {
     const slug = Route.useParams()._splat;
     if (isNoticeWorkflowId(slug)) return <IrsNoticeWorkflow workflow={slug} />;

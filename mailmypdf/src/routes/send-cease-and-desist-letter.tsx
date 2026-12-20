@@ -3,8 +3,8 @@ import { SeoLandingPage, DEFAULT_FAQ_LIST, faqJsonLd } from "@/components/seo-la
 import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-cease-and-desist-letter";
-const TITLE = "Send a Cease and Desist Letter by Mail | MailMyPDF";
-const DESC = "Have a cease and desist PDF ready? Upload it, enter the recipient's address, and MailMyPDF will print and mail it for you.";
+const TITLE = "Send a Cease and Desist Letter by Mail | MailaPDF";
+const DESC = "Have a cease and desist PDF ready? Upload it, enter the recipient's address, and MailaPDF will print and mail it for you.";
 
 export const Route = createFileRoute("/send-cease-and-desist-letter")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/send-cease-and-desist-letter")({
     <SeoLandingPage
       eyebrow="Cease and desist"
       h1="Send a cease and desist letter by mail"
-      intro="If you already have a cease and desist letter prepared as a PDF, MailMyPDF can print and mail it to the recipient without you touching a printer."
+      intro="If you already have a cease and desist letter prepared as a PDF, MailaPDF can print and mail it to the recipient without you touching a printer."
       whatYouCanSend={{
         heading: "Common uses",
         items: [
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/send-cease-and-desist-letter")({
           "Formal warnings before legal action",
         ],
       }}
-      disclaimer="MailMyPDF is not a law firm and does not provide legal advice. We do not draft, review, or verify the legal effect of any letter. Consult a licensed attorney if you need legal guidance, and check whether certified mail or other delivery methods are required for your situation."
+      disclaimer="MailaPDF is not a law firm and does not provide legal advice. We do not draft, review, or verify the legal effect of any letter. Consult a licensed attorney if you need legal guidance, and check whether certified mail or other delivery methods are required for your situation."
       relatedLinks={relatedFor(PATH)}
     />
   ),

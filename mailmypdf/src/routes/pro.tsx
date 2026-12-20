@@ -27,13 +27,13 @@ import { Check, ArrowRight, Mail, Palette, Shield, XCircle } from "lucide-react"
 export const Route = createFileRoute("/pro")({
   head: () => ({
     meta: [
-      { title: "MailMyPDF Pricing — Transparent per-document and Pro pricing" },
+      { title: "MailaPDF Pricing — Transparent per-document and Pro pricing" },
       {
         name: "description",
         content:
           "Mail a document from $4.99. Pro members get 5 free letters every month and discounted rates. Certified Mail, Registered Mail, and color printing available. No hidden fees.",
       },
-      { property: "og:title", content: "MailMyPDF Pricing" },
+      { property: "og:title", content: "MailaPDF Pricing" },
       {
         property: "og:description",
         content: "Transparent per-document pricing. Mail a short document from $4.99.",
@@ -101,7 +101,7 @@ function ProPage() {
 
   async function cancel() {
     if (!email) return;
-    if (!confirm("Cancel your MailMyPDF Pro subscription?")) return;
+    if (!confirm("Cancel your MailaPDF Pro subscription?")) return;
     setLoading(true);
     setError("");
     try {
@@ -227,7 +227,7 @@ function ProPage() {
             <div className="grid gap-8 lg:grid-cols-[1fr_0.85fr] lg:items-start">
               {/* Left: benefits */}
               <div>
-                <div className="postmark w-fit">MailMyPDF Pro</div>
+                <div className="postmark w-fit">MailaPDF Pro</div>
                 <div className="mt-4 flex items-baseline gap-2">
                   <span className="font-serif text-5xl">{monthlyPrice}</span>
                   <span className="text-lg text-muted-foreground">/month</span>

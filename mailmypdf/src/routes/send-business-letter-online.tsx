@@ -4,7 +4,7 @@ import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-business-letter-online";
 const TITLE = "Send a Business Letter Online | Print and Mail a PDF";
-const DESC = "Send business letters online without printing them yourself. Upload a PDF, enter an address, and MailMyPDF will mail it.";
+const DESC = "Send business letters online without printing them yourself. Upload a PDF, enter an address, and MailaPDF will mail it.";
 
 export const Route = createFileRoute("/send-business-letter-online")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/send-business-letter-online")({
     <SeoLandingPage
       eyebrow="Business letters"
       h1="Send a business letter online"
-      intro="MailMyPDF helps freelancers, small businesses, and professionals send physical business letters without handling printing, envelopes, or postage."
+      intro="MailaPDF helps freelancers, small businesses, and professionals send physical business letters without handling printing, envelopes, or postage."
       whatYouCanSend={{
         heading: "Business letters you can send",
         items: [

@@ -19,18 +19,18 @@ const links = readFileSync(
   "utf8",
 );
 
-test("public site keeps a prominent MailMyPDF ChatGPT conversion path", () => {
+test("public site keeps a prominent MailaPDF ChatGPT conversion path", () => {
   assert.match(homepage, /Open ChatGPT Plugins/);
   assert.match(homepage, /See connector setup/);
   assert.match(shell, /Use in ChatGPT/);
-  assert.match(shell, /Use MailMyPDF in ChatGPT/);
+  assert.match(shell, /Use MailaPDF in ChatGPT/);
 });
 
 test("ChatGPT landing page exposes both directory and MCP setup paths", () => {
   assert.match(chatgpt, /Open ChatGPT Plugins/);
-  assert.match(chatgpt, /MailMyPDF MCP endpoint/);
+  assert.match(chatgpt, /MailaPDF MCP endpoint/);
   assert.match(chatgpt, /MAILMYPDF_MCP_ENDPOINT/);
-  assert.match(links, /https:\/\/chatgpt\.com\/plugins\?q=MailMyPDF/);
+  assert.match(links, /https:\/\/chatgpt\.com\/plugins\?q=MailaPDF/);
   assert.match(
     links,
     /https:\/\/mailmypdf\.mycomind4\.workers\.dev\/api\/mcp/,

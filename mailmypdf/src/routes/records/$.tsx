@@ -3,7 +3,7 @@ import { WorkflowAuthorityPage } from "@/components/workflow-authority-page";
 import { WorkflowAuthorityRichPage } from "@/components/workflow-authority-rich-page";
 import { ProductPlaceholderPage } from "@/components/product-placeholder-page";
 import { workflowAuthorityForPath } from "@/lib/workflow-authority-registry";
-export const Route = createFileRoute("/records/$")({ component: RecordsWorkflowPage, head: ({ params }) => ({ meta: [{ title: `${params._splat ?? "Records workflow"} — Records Request | MailMyPDF` }, { name: "robots", content: "noindex,nofollow" }] }) });
+export const Route = createFileRoute("/records/$")({ component: RecordsWorkflowPage, head: ({ params }) => ({ meta: [{ title: `${params._splat ?? "Records workflow"} — Records Request | MailaPDF` }, { name: "robots", content: "noindex,nofollow" }] }) });
 function RecordsWorkflowPage() {
   const { _splat } = Route.useParams();
   const path = `/records/${_splat ?? ""}`;

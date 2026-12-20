@@ -1,6 +1,6 @@
 {
   "version": "0.1.0",
-  "releaseNotes": "MailMyPDF connector submission: secure workflow execution plus conversational letter composition, exact PDF and envelope review, owner-scoped addresses, tokenized saved-payment readiness, explicit immutable approval, separately confirmed idempotent saved-payment send-now, Stripe-hosted checkout/setup, scheduled mailing, physical mailing status, and tracking.",
+  "releaseNotes": "MailaPDF connector submission: secure workflow execution plus conversational letter composition, exact PDF and envelope review, owner-scoped addresses, tokenized saved-payment readiness, explicit immutable approval, separately confirmed idempotent saved-payment send-now, Stripe-hosted checkout/setup, scheduled mailing, physical mailing status, and tracking.",
   "availability": [
     "US"
   ],
@@ -58,7 +58,7 @@
     "get_operation_status": {
       "readOnlyHint": "True because it only reads the authenticated owner's persisted operation status.",
       "destructiveHint": "False because polling cannot replay, approve, pay for, or mail an operation.",
-      "openWorldHint": "False because it reads bounded MailMyPDF operation records without contacting providers."
+      "openWorldHint": "False because it reads bounded MailaPDF operation records without contacting providers."
     },
     "get_connector_readiness": {
       "readOnlyHint": "True because it diagnoses configured capabilities using bounded health probes without executing the requested workflow.",
@@ -66,54 +66,54 @@
       "openWorldHint": "True because readiness probes may contact configured external service providers."
     },
     "find_workflow": {
-      "readOnlyHint": "True because it only searches the static MailMyPDF workflow catalog and changes no state.",
+      "readOnlyHint": "True because it only searches the static MailaPDF workflow catalog and changes no state.",
       "destructiveHint": "False because it cannot delete, overwrite, send, charge, approve, or otherwise change user or external state.",
-      "openWorldHint": "False because it searches only MailMyPDF's bounded workflow catalog and does not access the public internet."
+      "openWorldHint": "False because it searches only MailaPDF's bounded workflow catalog and does not access the public internet."
     },
     "get_workflow": {
-      "readOnlyHint": "True because it only returns metadata for one canonical MailMyPDF workflow.",
+      "readOnlyHint": "True because it only returns metadata for one canonical MailaPDF workflow.",
       "destructiveHint": "False because it changes no user, workflow, payment, or mailing state.",
-      "openWorldHint": "False because it reads only the bounded MailMyPDF workflow catalog."
+      "openWorldHint": "False because it reads only the bounded MailaPDF workflow catalog."
     },
     "get_profile": {
       "readOnlyHint": "True because it resolves only the profile represented by the already-validated OAuth credentials.",
       "destructiveHint": "False because it cannot modify the account or any user data.",
-      "openWorldHint": "False because it reads only the connected MailMyPDF account."
+      "openWorldHint": "False because it reads only the connected MailaPDF account."
     },
     "create_matter": {
-      "readOnlyHint": "False because it creates a new owner-scoped matter in the user's MailMyPDF workspace.",
+      "readOnlyHint": "False because it creates a new owner-scoped matter in the user's MailaPDF workspace.",
       "destructiveHint": "False because matter creation is reversible workspace state and does not approve, charge, send, or mail anything.",
-      "openWorldHint": "False because it writes only inside the authenticated user's bounded MailMyPDF workspace."
+      "openWorldHint": "False because it writes only inside the authenticated user's bounded MailaPDF workspace."
     },
     "list_recent_matters": {
-      "readOnlyHint": "True because it only lists compact matter metadata belonging to the connected MailMyPDF account.",
+      "readOnlyHint": "True because it only lists compact matter metadata belonging to the connected MailaPDF account.",
       "destructiveHint": "False because listing recent matters cannot change documents, approvals, payments, or mailing state.",
       "openWorldHint": "False because it reads a bounded private account list and never searches public or third-party data."
     },
     "get_matter": {
       "readOnlyHint": "True because it only retrieves an owner-scoped matter and attached document metadata.",
       "destructiveHint": "False because it performs no write or external action.",
-      "openWorldHint": "False because it reads only the authenticated user's bounded MailMyPDF workspace."
+      "openWorldHint": "False because it reads only the authenticated user's bounded MailaPDF workspace."
     },
     "get_order_status": {
-      "readOnlyHint": "True because it only reads MailMyPDF's persisted order, payment, mailing, tracking, and sanitized event state.",
+      "readOnlyHint": "True because it only reads MailaPDF's persisted order, payment, mailing, tracking, and sanitized event state.",
       "destructiveHint": "False because it does not poll providers, submit mail, charge payment, or mutate the order.",
-      "openWorldHint": "False because it reads only the authenticated user's bounded MailMyPDF order records."
+      "openWorldHint": "False because it reads only the authenticated user's bounded MailaPDF order records."
     },
     "get_document_status": {
       "readOnlyHint": "True because it only reads security/readiness metadata for a document already attached to the user's matter.",
       "destructiveHint": "False because it cannot alter, delete, scan, or release the document.",
-      "openWorldHint": "False because it reads only the authenticated user's bounded MailMyPDF matter."
+      "openWorldHint": "False because it reads only the authenticated user's bounded MailaPDF matter."
     },
     "ingest_document": {
-      "readOnlyHint": "False because it copies a user-authorized attachment into MailMyPDF quarantine storage and attaches it to a matter.",
+      "readOnlyHint": "False because it copies a user-authorized attachment into MailaPDF quarantine storage and attaches it to a matter.",
       "destructiveHint": "False because it creates quarantined workspace data but does not overwrite existing files, approve a packet, charge, or mail.",
       "openWorldHint": "True because it retrieves a temporary public HTTPS attachment URL supplied by the AI client before storing the validated bytes."
     },
     "save_matter_input": {
       "readOnlyHint": "False because it persists validated workflow facts to the user's matter.",
       "destructiveHint": "False because it updates reversible matter data and has no payment, mailing, deletion, or other irreversible external side effect.",
-      "openWorldHint": "False because it writes only inside the authenticated user's bounded MailMyPDF matter."
+      "openWorldHint": "False because it writes only inside the authenticated user's bounded MailaPDF matter."
     },
     "analyze_matter": {
       "readOnlyHint": "False because it runs analysis and persists analysis state/results on the matter.",
@@ -128,17 +128,17 @@
     "save_draft": {
       "readOnlyHint": "False because it persists the exact reviewed draft text as current matter state.",
       "destructiveHint": "False because it changes reversible draft state and cannot approve, charge, or mail.",
-      "openWorldHint": "False because it writes only inside the authenticated user's bounded MailMyPDF matter."
+      "openWorldHint": "False because it writes only inside the authenticated user's bounded MailaPDF matter."
     },
     "preview_packet": {
       "readOnlyHint": "False because packet preview may persist measured page-count metadata while building the immutable review artifact.",
       "destructiveHint": "False because it does not approve, charge, submit mail, or irreversibly alter user data.",
-      "openWorldHint": "False because packet construction and pricing use bounded MailMyPDF workflow/account data."
+      "openWorldHint": "False because packet construction and pricing use bounded MailaPDF workflow/account data."
     },
     "approve_packet": {
       "readOnlyHint": "False because it records explicit approval of the exact packet hash, recipient, mail class, and quoted total.",
       "destructiveHint": "False because approval alone does not charge a payment method or submit mail and stale/changed packets require a fresh approval.",
-      "openWorldHint": "False because it records approval only inside the authenticated user's bounded MailMyPDF matter."
+      "openWorldHint": "False because it records approval only inside the authenticated user's bounded MailaPDF matter."
     },
     "prepare_checkout": {
       "readOnlyHint": "False because it creates or reuses an approval-bound order and Stripe-hosted Checkout Session.",
@@ -148,12 +148,12 @@
     "get_workflow_state": {
       "readOnlyHint": "True because it only reads owner-scoped matter, workflow, document, draft, approval, and order state to derive safe next actions.",
       "destructiveHint": "False because it cannot change workflow state, approve a packet, create checkout, charge payment, or submit mail.",
-      "openWorldHint": "False because it derives guidance only from bounded MailMyPDF records and registered workflow contracts without contacting external providers."
+      "openWorldHint": "False because it derives guidance only from bounded MailaPDF records and registered workflow contracts without contacting external providers."
     },
     "get_payment_readiness": {
       "readOnlyHint": "True because it only reads the connected account's sanitized saved-payment readiness and setup URL.",
       "destructiveHint": "False because it cannot create a charge, approve a mailing, change a payment method, or submit mail.",
-      "openWorldHint": "False because it reads bounded MailMyPDF account state and does not contact Stripe during the tool call."
+      "openWorldHint": "False because it reads bounded MailaPDF account state and does not contact Stripe during the tool call."
     },
     "charge_and_send_direct_pdf_mail": {
       "readOnlyHint": "False because it charges the connected account's tokenized saved payment method and advances an exact approved mailing toward provider submission.",
@@ -168,7 +168,7 @@
     "cancel_scheduled_mail": {
       "readOnlyHint": "False because it changes an owned scheduled mailing from an active future action to a cancelled state.",
       "destructiveHint": "False because cancellation prevents a future charge or mailing and cannot interrupt or alter payment or fulfillment once processing has begun.",
-      "openWorldHint": "False because it only updates bounded MailMyPDF schedule state and does not contact a payment or mailing provider."
+      "openWorldHint": "False because it only updates bounded MailaPDF schedule state and does not contact a payment or mailing provider."
     },
     "scan_recovery_candidates": {
       "readOnlyHint": "True because the scan only analyzes transaction records explicitly supplied by the connected user and does not access accounts or write a recovery case.",
@@ -178,32 +178,32 @@
     "save_recovery_case": {
       "readOnlyHint": "False because it creates a private owner-scoped recovery intake case after explicit user confirmation.",
       "destructiveHint": "False because it saves an intake record without deleting transactions, approving correspondence, charging, or submitting mail.",
-      "openWorldHint": "False because it writes only the authenticated user's private MailMyPDF case state, with no external provider action."
+      "openWorldHint": "False because it writes only the authenticated user's private MailaPDF case state, with no external provider action."
     },
     "get_recovery_case": {
       "readOnlyHint": "True because it reads one existing recovery case belonging to the authenticated owner and its recorded provenance and evidence links.",
       "destructiveHint": "False because the lookup cannot mutate case status, billing, evidence, or correspondence.",
-      "openWorldHint": "False because data comes from the owner's bounded MailMyPDF case store, not arbitrary external search."
+      "openWorldHint": "False because data comes from the owner's bounded MailaPDF case store, not arbitrary external search."
     },
     "list_recovery_cases": {
       "readOnlyHint": "True because it only lists private recovery case metadata belonging to the authenticated account.",
       "destructiveHint": "False because listing cases cannot revise, close, charge, or dispatch any case.",
-      "openWorldHint": "False because results are limited to MailMyPDF's authenticated owner-scoped case store."
+      "openWorldHint": "False because results are limited to MailaPDF's authenticated owner-scoped case store."
     },
     "update_recovery_case": {
       "readOnlyHint": "False because the user-authorized event changes a recovery case's revision, status, evidence linkage, or recorded resolution.",
       "destructiveHint": "False because events preserve the case audit trail and do not delete owner records, approve a mailing, charge a payment method, or submit physical mail.",
-      "openWorldHint": "False because lifecycle updates act on already-owned MailMyPDF case and evidence records, without external provider calls."
+      "openWorldHint": "False because lifecycle updates act on already-owned MailaPDF case and evidence records, without external provider calls."
     },
     "find_resolution_workflow": {
       "readOnlyHint": "True because it only searches the bounded Resolve workflow catalog and changes no user or external state.",
       "destructiveHint": "False because discovery cannot delete, overwrite, approve, charge, or send anything.",
-      "openWorldHint": "False because it searches only MailMyPDF's registered workflow catalog, not the public internet."
+      "openWorldHint": "False because it searches only MailaPDF's registered workflow catalog, not the public internet."
     },
     "add_evidence": {
       "readOnlyHint": "False because it persists an owner-scoped fact or evidence item on the selected matter.",
       "destructiveHint": "False because it adds reversible matter evidence and cannot approve, charge, mail, or delete records.",
-      "openWorldHint": "False because it writes only to the authenticated owner's bounded MailMyPDF matter."
+      "openWorldHint": "False because it writes only to the authenticated owner's bounded MailaPDF matter."
     },
     "advance_matter": {
       "readOnlyHint": "False because it recomputes and persists the owner-scoped matter's next state.",
@@ -213,12 +213,12 @@
     "preview_action": {
       "readOnlyHint": "False because it generates and persists an exact reviewable action preview for the matter.",
       "destructiveHint": "False because preview creation does not approve, charge, or submit an external action.",
-      "openWorldHint": "False because the preview is built from bounded MailMyPDF matter data and registered capabilities."
+      "openWorldHint": "False because the preview is built from bounded MailaPDF matter data and registered capabilities."
     },
     "approve_action": {
       "readOnlyHint": "False because it records the user's explicit approval for the exact action preview.",
       "destructiveHint": "True because approval authorizes a later consequential execution of the exact reviewed action.",
-      "openWorldHint": "False because approval records are written only to the authenticated owner's MailMyPDF matter."
+      "openWorldHint": "False because approval records are written only to the authenticated owner's MailaPDF matter."
     },
     "execute_action": {
       "readOnlyHint": "False because it executes an approved action and advances its owner-scoped operation state.",
@@ -228,7 +228,7 @@
     "list_next_actions": {
       "readOnlyHint": "True because it only reads the current owner-scoped matter state and safe next actions.",
       "destructiveHint": "False because listing next actions cannot mutate, approve, charge, or send anything.",
-      "openWorldHint": "False because it derives guidance from bounded MailMyPDF matter records without external search."
+      "openWorldHint": "False because it derives guidance from bounded MailaPDF matter records without external search."
     }
   },
   "manualSubmissionRequirements": [

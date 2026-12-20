@@ -32,7 +32,7 @@ test("invalid copy counts normalize to one copy", () => {
   assert.equal(calculateIdahoBirthCertificateStateFeeCents(Number.NaN, true), 2600);
 });
 
-test("end-to-end MailMyPDF fulfillment stays blocked while physical payment is required", () => {
+test("end-to-end MailaPDF fulfillment stays blocked while physical payment is required", () => {
   assert.equal(IDAHO_BIRTH_CERTIFICATE_WORKFLOW.fulfillment.endToEndMailingBlocked, true);
   assert.equal(IDAHO_BIRTH_CERTIFICATE_WORKFLOW.fulfillment.mailMyPdfCanSupplySignedCheckOrMoneyOrder, false);
 });

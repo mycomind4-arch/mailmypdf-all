@@ -4,7 +4,7 @@ import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-complaint-letter-online";
 const TITLE = "Send a Complaint Letter Online | Mail a PDF Without Printing";
-const DESC = "Send a complaint letter by physical mail without a printer. Upload your PDF and MailMyPDF will print and mail it.";
+const DESC = "Send a complaint letter by physical mail without a printer. Upload your PDF and MailaPDF will print and mail it.";
 
 export const Route = createFileRoute("/send-complaint-letter-online")({
   head: () => ({
@@ -23,12 +23,12 @@ export const Route = createFileRoute("/send-complaint-letter-online")({
     <SeoLandingPage
       eyebrow={"Complaint letter"}
       h1={"Send a complaint letter online"}
-      intro={"If you need to send a formal complaint by physical mail, MailMyPDF lets you upload your PDF and mail it online without a printer or post office trip."}
+      intro={"If you need to send a formal complaint by physical mail, MailaPDF lets you upload your PDF and mail it online without a printer or post office trip."}
       whatYouCanSend={{
         heading: "Complaints people commonly mail",
         items: ["Complaints to companies", "Complaints to service providers", "Complaints to landlords", "Complaints to agencies", "Formal grievance letters", "Supporting documentation"],
       }}
-      disclaimer="MailMyPDF provides printing and mailing tools only. We do not write, review, or advise on complaint letters."
+      disclaimer="MailaPDF provides printing and mailing tools only. We do not write, review, or advise on complaint letters."
       relatedLinks={relatedFor(PATH)}
     />
   ),

@@ -4,17 +4,17 @@ import { faqJsonLd } from "@/components/seo-landing";
 
 const FAQ = [
   { q: "Can I send a letter online without a printer?", a: "Yes. Upload your PDF, enter the recipient address, review the mailing options, and place the order online." },
-  { q: "Can I send certified mail online?", a: "MailMyPDF supports certified mail as an add-on option at checkout when available for the order." },
-  { q: "What does MailMyPDF actually do?", a: "MailMyPDF turns your digital document into a physical mailed letter so you do not have to print, fold, envelope, stamp, and visit the post office yourself." },
-  { q: "Can I keep a record of what I sent?", a: "MailMyPDF is designed around documented mailing workflows. Keep your original document and mailing information with your account records." },
+  { q: "Can I send certified mail online?", a: "MailaPDF supports certified mail as an add-on option at checkout when available for the order." },
+  { q: "What does MailaPDF actually do?", a: "MailaPDF turns your digital document into a physical mailed letter so you do not have to print, fold, envelope, stamp, and visit the post office yourself." },
+  { q: "Can I keep a record of what I sent?", a: "MailaPDF is designed around documented mailing workflows. Keep your original document and mailing information with your account records." },
 ];
 
 export const Route = createFileRoute("/send-a-letter-online")({
   head: () => ({
     meta: [
-      { title: "Send a Letter Online | Print & Mail Your Document | MailMyPDF" },
-      { name: "description", content: "Send a physical letter online without a printer or post office trip. Upload your PDF, enter an address, choose mailing options, and let MailMyPDF print and mail it." },
-      { property: "og:title", content: "Send a Letter Online | MailMyPDF" },
+      { title: "Send a Letter Online | Print & Mail Your Document | MailaPDF" },
+      { name: "description", content: "Send a physical letter online without a printer or post office trip. Upload your PDF, enter an address, choose mailing options, and let MailaPDF print and mail it." },
+      { property: "og:title", content: "Send a Letter Online | MailaPDF" },
       { property: "og:description", content: "Upload a document and send a physical letter online." },
     ],
     links: [{ rel: "canonical", href: "/send-a-letter-online" }],
@@ -29,7 +29,7 @@ function Page() {
       <section className="border-b border-rule/60"><div className="mx-auto max-w-5xl px-6 py-20 md:py-28">
         <div className="postmark w-fit">Send a letter online</div>
         <h1 className="mt-6 max-w-4xl text-5xl leading-[1.02] md:text-7xl">Send a Letter Online Without Printing or Going to the Post Office</h1>
-        <p className="mt-7 max-w-2xl text-xl text-ink-soft">Upload your document, enter the mailing address, choose how you want it sent, and let MailMyPDF handle the physical mailing.</p>
+        <p className="mt-7 max-w-2xl text-xl text-ink-soft">Upload your document, enter the mailing address, choose how you want it sent, and let MailaPDF handle the physical mailing.</p>
         <div className="mt-8 flex flex-wrap items-center gap-4"><Link to="/send" className="rounded-full bg-cobalt px-7 py-3.5 font-medium text-white">Upload Your Document →</Link><span className="text-sm text-muted-foreground">No printer or envelope required</span></div>
       </div></section>
       <section className="border-b border-rule/60 bg-paper-deep/40"><div className="mx-auto max-w-6xl px-6 py-20"><h2 className="text-3xl md:text-4xl">Everything you need to get an important letter into the mail</h2><div className="mt-10 grid gap-5 md:grid-cols-4">{[

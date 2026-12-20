@@ -92,7 +92,7 @@ export class BillingService {
 
       const mailClass = (order.mail_class || "standard") as MailClass;
 
-      // Check for MailMyPDF Pro subscription
+      // Check for MailaPDF Pro subscription
       const { getSubscriptionStatus, applyProPricing } = await import("@/lib/subscriptions");
       const subStatus = await getSubscriptionStatus(stripe, supabaseAdmin, order.email);
 

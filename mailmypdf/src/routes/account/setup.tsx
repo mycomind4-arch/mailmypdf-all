@@ -32,7 +32,7 @@ async function authorizedJson(url: string, init?: RequestInit) {
   const response = await fetch(url, { ...init, headers });
   const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
   if (!response.ok) {
-    const message = typeof payload.error === "string" ? payload.error : "MailMyPDF account setup failed.";
+    const message = typeof payload.error === "string" ? payload.error : "MailaPDF account setup failed.";
     const error = new Error(message) as Error & { status?: number };
     error.status = response.status;
     throw error;
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/account/setup")({
   }),
   head: () => ({
     meta: [
-      { title: "Account setup — MailMyPDF" },
+      { title: "Account setup — MailaPDF" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
@@ -134,22 +134,22 @@ function AccountSetupPage() {
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-cobalt">
-            MailMyPDF account setup
+            MailaPDF account setup
           </div>
           <h1 className="mt-2 font-serif text-3xl text-foreground">
             Prepare your account for website or ChatGPT mailing
           </h1>
           <p className="mt-4 text-sm leading-6 text-muted-foreground">
-            Your MailMyPDF account owns your documents, approvals, payment setup, and mailing records.
+            Your MailaPDF account owns your documents, approvals, payment setup, and mailing records.
             Adding a payment method is optional, but it can let an explicitly approved ChatGPT mailing
             continue without a separate checkout visit.
           </p>
 
           <div className="mt-5 rounded-xl border border-cobalt/20 bg-cobalt/5 p-4">
-            <div className="text-sm font-semibold text-foreground">Using MailMyPDF from ChatGPT?</div>
+            <div className="text-sm font-semibold text-foreground">Using MailaPDF from ChatGPT?</div>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Finish account setup here, then connect MailMyPDF from ChatGPT's available Apps or Plugins area.
-              In chat, MailMyPDF will still show the exact mailing and price before approval, and saved-payment
+              Finish account setup here, then connect MailaPDF from ChatGPT's available Apps or Plugins area.
+              In chat, MailaPDF will still show the exact mailing and price before approval, and saved-payment
               send-now requires a separate charge confirmation.
             </p>
             <Link to="/chatgpt" className="mt-2 inline-flex text-xs font-semibold text-cobalt hover:text-cobalt/80">
@@ -184,7 +184,7 @@ function AccountSetupPage() {
 
           <div className="mt-5 rounded-xl border border-rule bg-paper-deep/35 p-4 text-xs leading-5 text-muted-foreground">
             <strong className="text-foreground">Saving a card never authorizes a mailing or charge.</strong>{" "}
-            MailMyPDF still requires approval of the exact document or batch, recipient address, mail
+            MailaPDF still requires approval of the exact document or batch, recipient address, mail
             service, and price before a saved payment method can be used.
           </div>
 

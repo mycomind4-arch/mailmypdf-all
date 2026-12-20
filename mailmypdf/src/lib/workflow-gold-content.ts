@@ -43,7 +43,7 @@ export const WORKFLOW_GOLD_CONTENT: Record<string, WorkflowGoldContent> = {
       "How do I find the actual deadline and appeal method?",
       "When should an insurance regulator become part of the escalation path?",
     ],
-    authorityNote: "For health-insurance claims, NAIC consumer guidance describes internal appeal and, where applicable, external review. The controlling deadline depends on the applicable plan and rules, so MailMyPDF should use the actual denial notice and verified jurisdiction-specific authority rather than present one universal deadline. NAIC also recommends gathering the denial, policy/coverage materials, supporting evidence, and records of insurer communications.",
+    authorityNote: "For health-insurance claims, NAIC consumer guidance describes internal appeal and, where applicable, external review. The controlling deadline depends on the applicable plan and rules, so MailaPDF should use the actual denial notice and verified jurisdiction-specific authority rather than present one universal deadline. NAIC also recommends gathering the denial, policy/coverage materials, supporting evidence, and records of insurer communications.",
   },
 
   "appeal/medical-insurance-denial": {

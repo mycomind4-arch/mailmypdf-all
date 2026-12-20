@@ -13,8 +13,8 @@ import { absoluteUrl } from "@/lib/site-url";
 import { getLandingVariants } from "@/lib/landing-experiments.functions";
 
 const PRODUCT_FAMILIES: Record<string, { product: string; title: string; description: string }> = {
-  appeal: { product: "Appeal Mail", title: "Appeal workflow", description: "Prepare a documented appeal with the MailMyPDF workflow engine." },
-  "appeal-mail": { product: "Appeal Mail", title: "Appeal workflow", description: "Prepare a documented appeal with the MailMyPDF workflow engine." },
+  appeal: { product: "Appeal Mail", title: "Appeal workflow", description: "Prepare a documented appeal with the MailaPDF workflow engine." },
+  "appeal-mail": { product: "Appeal Mail", title: "Appeal workflow", description: "Prepare a documented appeal with the MailaPDF workflow engine." },
   notice: { product: "Notice Respond", title: "Notice response workflow", description: "Organize a notice, understand its requirements, prepare a response, and preserve the mailing record." },
   "notice-respond": { product: "Notice Respond", title: "Notice response workflow", description: "Organize a notice, understand its requirements, prepare a response, and preserve the mailing record." },
   immigration: { product: "Immigration Mail", title: "Immigration correspondence workflow", description: "Prepare immigration-related correspondence and supporting documents with source-grounded review." },
@@ -39,8 +39,8 @@ const PRODUCT_FAMILIES: Record<string, { product: string; title: string; descrip
   "private-office": { product: "Private Office", title: "Private Office workflow", description: "Prepare high-stakes private correspondence and controlled document records." },
   "legal-defense": { product: "Legal Defense", title: "Legal defense preparation workflow", description: "Reconstruct events, organize evidence, and prepare a controlled case packet for attorney review." },
   "secured-transactions": { product: "Secured Transactions", title: "Secured transaction workflow", description: "Organize identity, capacity, obligations, collateral, jurisdiction, filing, perfection, priority, and transaction records." },
-  mail: { product: "MailMyPDF", title: "Mailing workflow", description: "Prepare, review, and mail important documents while keeping the mailing record together." },
-  future: { product: "MailMyPDF", title: "MailMyPDF workflow", description: "This reserved MailMyPDF URL is part of the canonical future workflow graph." },
+  mail: { product: "MailaPDF", title: "Mailing workflow", description: "Prepare, review, and mail important documents while keeping the mailing record together." },
+  future: { product: "MailaPDF", title: "MailaPDF workflow", description: "This reserved MailaPDF URL is part of the canonical future workflow graph." },
 };
 
 function normalizePath(splat: string | undefined) {
@@ -62,7 +62,7 @@ function workflowHead(path: string) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "MailMyPDF", item: absoluteUrl("/") },
+      { "@type": "ListItem", position: 1, name: "MailaPDF", item: absoluteUrl("/") },
       { "@type": "ListItem", position: 2, name: page.product, item: absoluteUrl(page.productHref) },
       { "@type": "ListItem", position: 3, name: page.title, item: canonical },
     ],
@@ -73,7 +73,7 @@ function workflowHead(path: string) {
     name: page.title,
     description: page.description,
     url: canonical,
-    isPartOf: { "@type": "WebSite", name: "MailMyPDF", url: absoluteUrl("/") },
+    isPartOf: { "@type": "WebSite", name: "MailaPDF", url: absoluteUrl("/") },
     about: page.pipeline,
     dateModified: page.reviewedAt ?? undefined,
   };
@@ -132,8 +132,8 @@ export const Route = createFileRoute("/$")({
     const family = familyFor(path);
     return {
       meta: [
-        { title: `${family?.title ?? "MailMyPDF workflow"} — MailMyPDF` },
-        { name: "description", content: family?.description ?? "A reserved MailMyPDF workflow URL." },
+        { title: `${family?.title ?? "MailaPDF workflow"} — MailaPDF` },
+        { name: "description", content: family?.description ?? "A reserved MailaPDF workflow URL." },
         { name: "robots", content: "noindex, nofollow" },
       ],
     };
@@ -166,7 +166,7 @@ function ReservedPublicRoute() {
 
   const family = familyFor(path);
   if (!family) {
-    return <ProductPlaceholderPage product="MailMyPDF" title="Page not found" description="The requested MailMyPDF URL does not exist." path={path} />;
+    return <ProductPlaceholderPage product="MailaPDF" title="Page not found" description="The requested MailaPDF URL does not exist." path={path} />;
   }
 
   return <ProductPlaceholderPage product={family.product} title={family.title} description={family.description} path={path} />;

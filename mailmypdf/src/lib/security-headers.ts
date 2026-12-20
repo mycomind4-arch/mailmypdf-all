@@ -1,5 +1,5 @@
 /**
- * Security headers middleware for MailMyPDF.
+ * Security headers middleware for MailaPDF.
  *
  * Applies HTTP security headers to all responses:
  * - Content-Security-Policy: prevents XSS, clickjacking, injection

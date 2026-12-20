@@ -60,7 +60,7 @@ export type ActionProvider = Readonly<{
 }>;
 
 export const ACTION_PROVIDERS: readonly ActionProvider[] = [
-  { id: "mailmypdf", title: "MailMyPDF physical mail", capabilities: ["send_demand_letter", "send_billing_dispute"], irreversible: true },
+  { id: "mailmypdf", title: "MailaPDF physical mail", capabilities: ["send_demand_letter", "send_billing_dispute"], irreversible: true },
 ];
 
 export function actionProviderFor(capabilityId: string): ActionProvider | null {

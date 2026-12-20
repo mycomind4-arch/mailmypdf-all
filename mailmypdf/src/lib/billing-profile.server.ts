@@ -36,7 +36,7 @@ function safeReturnPath(value: unknown): string {
   if (typeof value !== "string" || !value.trim()) return "/dashboard";
   const path = value.trim();
   if (!path.startsWith("/") || path.startsWith("//") || path.length > 1024) {
-    throw new BillingProfileError(400, "return_to must be a safe MailMyPDF path");
+    throw new BillingProfileError(400, "return_to must be a safe MailaPDF path");
   }
   return path;
 }
@@ -87,7 +87,7 @@ export async function getPaymentReadiness(request: Request, returnTo?: string) {
     setupUrl: setupUrl(returnTo),
     chargingAuthorized: false,
     note:
-      "A saved payment method only enables later payment. MailMyPDF still requires explicit approval of the exact document, recipients, mailing options, and price before any charge.",
+      "A saved payment method only enables later payment. MailaPDF still requires explicit approval of the exact document, recipients, mailing options, and price before any charge.",
   };
 }
 

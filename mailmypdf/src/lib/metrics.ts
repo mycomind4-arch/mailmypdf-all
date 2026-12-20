@@ -1,5 +1,5 @@
 /**
- * Metrics collection for MailMyPDF.
+ * Metrics collection for MailaPDF.
  *
  * Tracks key operational metrics for SLI/SLO monitoring:
  * - Provider latency (Stripe, Lob, Resend, Supabase)

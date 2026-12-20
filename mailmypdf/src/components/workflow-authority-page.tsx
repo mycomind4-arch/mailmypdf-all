@@ -136,7 +136,7 @@ export function WorkflowAuthorityPage({ page }: Props) {
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-cobalt">A consistent workflow model</p>
               <h2 className="mt-3 font-serif text-4xl leading-tight sm:text-5xl">From the document in front of you to a reviewable record.</h2>
               <p className="mt-4 text-base leading-7 text-muted-foreground">
-                The subject changes from workflow to workflow. The quality controls should not. MailMyPDF uses the same preparation pattern across the ecosystem so the important facts, evidence, approval, and mailing record stay visible.
+                The subject changes from workflow to workflow. The quality controls should not. MailaPDF uses the same preparation pattern across the ecosystem so the important facts, evidence, approval, and mailing record stay visible.
               </p>
             </div>
             <div className="mt-10 grid gap-4 md:grid-cols-5">
@@ -187,7 +187,7 @@ export function WorkflowAuthorityPage({ page }: Props) {
         <section>
           <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
             <p className="max-w-4xl text-xs leading-6 text-muted-foreground">
-              MailMyPDF is a document-preparation and mailing platform, not a government agency or law firm. This page is general information, not legal advice. Requirements, deadlines, filing methods, and acceptable delivery methods can vary by agency, program, contract, court, jurisdiction, and the document you received. Follow the current controlling instructions and seek qualified professional help when your situation requires it.
+              MailaPDF is a document-preparation and mailing platform, not a government agency or law firm. This page is general information, not legal advice. Requirements, deadlines, filing methods, and acceptable delivery methods can vary by agency, program, contract, court, jurisdiction, and the document you received. Follow the current controlling instructions and seek qualified professional help when your situation requires it.
             </p>
           </div>
         </section>
@@ -211,7 +211,7 @@ function Hero({ page }: Props) {
       />
       <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Link to="/">MailMyPDF</Link>
+          <Link to="/">MailaPDF</Link>
           <span>/</span>
           <Link to={page.productHref}>{page.product}</Link>
           <span>/</span>
@@ -297,7 +297,7 @@ function TimingAndMailing({ mailingOnly = false }: { mailingOnly?: boolean }) {
           <h2 className="mt-2 font-serif text-3xl">{mailingOnly ? "Confirm where the PDF is going before you pay." : "Use the deadline that actually controls your matter."}</h2>
           <p className="mt-4 text-sm leading-7 text-muted-foreground">
             {mailingOnly
-              ? "Check the recipient name, postal address, document, and desired timing. MailMyPDF prints and mails what you approve, so these details should be correct before checkout."
+              ? "Check the recipient name, postal address, document, and desired timing. MailaPDF prints and mails what you approve, so these details should be correct before checkout."
               : "Do not substitute a generic web deadline for the date or instruction in the document you received. Confirm the current rule, what event starts the clock, whether receipt or postmark matters, and what to do when the instructions conflict or are unclear."}
           </p>
         </article>

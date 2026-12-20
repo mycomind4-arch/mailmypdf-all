@@ -3,7 +3,7 @@
  *
  * POST /api/v1/dispute-mail/finalize
  *
- * Takes a finalized dispute letter and creates a canonical MailMyPDF order
+ * Takes a finalized dispute letter and creates a canonical MailaPDF order
  * with vertical metadata. Does NOT create a separate order system.
  *
  * The order then flows through:

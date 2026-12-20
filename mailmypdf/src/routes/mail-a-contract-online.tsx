@@ -4,7 +4,7 @@ import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/mail-a-contract-online";
 const TITLE = "Mail a Signed Contract Online | Print and Mail PDFs";
-const DESC = "Upload a signed contract PDF and MailMyPDF will print and mail a physical copy to the other party.";
+const DESC = "Upload a signed contract PDF and MailaPDF will print and mail a physical copy to the other party.";
 
 export const Route = createFileRoute("/mail-a-contract-online")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/mail-a-contract-online")({
     <SeoLandingPage
       eyebrow="Mail a contract"
       h1="Mail a signed contract online"
-      intro="Some agreements still need a physical copy in the mail. MailMyPDF lets you upload a signed contract PDF and send it as a real letter."
+      intro="Some agreements still need a physical copy in the mail. MailaPDF lets you upload a signed contract PDF and send it as a real letter."
       whatYouCanSend={{
         heading: "Contracts and agreements",
         items: [
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/mail-a-contract-online")({
           "Settlement and release documents",
         ],
       }}
-      disclaimer="MailMyPDF does not draft, review, or verify the legal effect of any contract. You are responsible for the accuracy of the document and the recipient's address."
+      disclaimer="MailaPDF does not draft, review, or verify the legal effect of any contract. You are responsible for the accuracy of the document and the recipient's address."
       relatedLinks={relatedFor(PATH)}
     />
   ),

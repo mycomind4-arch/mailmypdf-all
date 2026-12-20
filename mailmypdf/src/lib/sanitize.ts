@@ -1,7 +1,7 @@
 /**
  * Input sanitization utilities for user-provided content.
  *
- * MailMyPDF accepts user input in several places:
+ * MailaPDF accepts user input in several places:
  * - Email addresses (order creation, checkout)
  * - Postal addresses (sender, recipient)
  * - File names (PDF upload)

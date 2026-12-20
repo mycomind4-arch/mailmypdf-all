@@ -126,7 +126,7 @@ async function seed() {
   }
 }
 await seed();
-const host = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Synthetic recovery app host</title><style>html,body{margin:0;background:#f5f6f2}iframe{display:block;width:100%;border:0;height:1450px} @media(prefers-color-scheme:dark){html,body{background:#0f1a14}}</style><iframe title="MailMyPDF saved recovery cases" src="/app" sandbox="allow-scripts allow-same-origin"></iframe><script>
+const host = `<!doctype html><html lang="en"><meta charset="utf-8"><title>Synthetic recovery app host</title><style>html,body{margin:0;background:#f5f6f2}iframe{display:block;width:100%;border:0;height:1450px} @media(prefers-color-scheme:dark){html,body{background:#0f1a14}}</style><iframe title="MailaPDF saved recovery cases" src="/app" sandbox="allow-scripts allow-same-origin"></iframe><script>
 const app=document.querySelector('iframe'); const messages=[]; window.harness={messages};
 let hostId=0;
 async function tool(name,args={}){const response=await fetch('/test-mcp',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:++hostId,method:'tools/call',params:{name,arguments:args}})}); const payload=await response.json(); if(payload.error)throw new Error('Synthetic tool error');return payload.result;}

@@ -11,7 +11,7 @@ const skill=fs.readFileSync(
   "utf8",
 );
 
-test("portable plugin package points at the canonical MailMyPDF MCP endpoint",()=>{
+test("portable plugin package points at the canonical MailaPDF MCP endpoint",()=>{
   assert.equal(plugin.$schema,"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json");
   assert.equal(plugin.name,"mailmypdf");
   assert.equal(plugin.version,"0.1.0");
@@ -62,10 +62,10 @@ test("document execution skill preserves consequential-action boundaries",()=>{
 });
 
 
-test("OpenAI install metadata points at public MailMyPDF policy surfaces",()=>{
+test("OpenAI install metadata points at public MailaPDF policy surfaces",()=>{
   const openai=plugin.extensions?.["com.openai"]?.interface;
   assert.ok(openai);
-  assert.equal(openai.displayName,"MailMyPDF");
+  assert.equal(openai.displayName,"MailaPDF");
   assert.equal(openai.websiteURL,"https://mailmypdf.ai");
   assert.equal(openai.privacyPolicyURL,"https://mailmypdf.ai/privacy");
   assert.equal(openai.termsOfServiceURL,"https://mailmypdf.ai/terms");

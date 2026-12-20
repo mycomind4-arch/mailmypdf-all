@@ -262,7 +262,7 @@ async function loadOrCreatePaymentIntent(
             ownerId: schedule.owner_id,
             source: "scheduled_saved_payment",
           },
-          description: `MailMyPDF scheduled mailing ${schedule.id}`,
+          description: `MailaPDF scheduled mailing ${schedule.id}`,
         },
         { idempotencyKey: `scheduled_pi_create_${schedule.id}` },
       );

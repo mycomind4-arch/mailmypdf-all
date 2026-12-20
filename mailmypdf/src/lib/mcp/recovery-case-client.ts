@@ -671,7 +671,7 @@ export function mountRecoveryCaseApp(hostWindow: RecoveryWindow, doc: Document):
     protocolVersion: "2026-01-26",
     appInfo: {
       name: "mailmypdf-recovery-case",
-      title: "MailMyPDF recovery cases",
+      title: "MailaPDF recovery cases",
       version: "1.0.0",
     },
     appCapabilities: {},

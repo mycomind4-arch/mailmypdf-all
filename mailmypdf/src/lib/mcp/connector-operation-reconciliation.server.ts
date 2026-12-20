@@ -33,7 +33,7 @@ type CheckoutSessionReceipt = {
 };
 
 const CHECKOUT_REVIEW_ACTION =
-  "MailMyPDF found an interrupted checkout whose receipt was missing or ambiguous. Check the matter and order status before preparing another checkout; do not repeat the action automatically.";
+  "MailaPDF found an interrupted checkout whose receipt was missing or ambiguous. Check the matter and order status before preparing another checkout; do not repeat the action automatically.";
 
 function configuredSecret(): string {
   const value = process.env.MAILMYPDF_CONNECTOR_JOB_SECRET;

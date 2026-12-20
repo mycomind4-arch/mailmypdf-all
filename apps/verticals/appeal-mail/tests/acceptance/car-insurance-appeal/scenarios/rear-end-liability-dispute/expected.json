@@ -1,7 +1,7 @@
 {
-  "mustContain": ["Jordan A. Rivera", "MAI-2026-0417-CA", "50%"],
-  "mustNotContain": ["{{", "TODO", "undefined", "[object Object]", "lorem ipsum"],
+  "mustContain": ["Jordan A. Rivera", "MAI-2026-0417-CA", "50%", "POLICE CRASH REPORT - SYNTHETIC TEST EVIDENCE", "PR-58821-2026", "INDEPENDENT REPAIR ESTIMATE - SYNTHETIC TEST EVIDENCE", "Sunrise Collision Center", "2026-08-25"],
+  "mustNotContain": ["{{", "TODO", "undefined", "[object Object]", "lorem ipsum", "2026-02-20"],
   "mustIncludeUploads": ["upl_claim_denial"],
   "mustGenerate": ["response_letter"],
-  "minPageCount": 1
+  "minPageCount": 4
 }

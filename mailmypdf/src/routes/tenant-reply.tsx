@@ -13,7 +13,7 @@ import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 export const Route = createFileRoute("/tenant-reply")({
   head: () => ({
     meta: [
-      { title: "TenantReply — Respond to Your Landlord | MailMyPDF" },
+      { title: "TenantReply — Respond to Your Landlord | MailaPDF" },
       { name: "description", content: "Got a notice from your landlord? Draft a formal response, document your position, and mail it certified with proof of delivery." },
       { property: "og:title", content: "TenantReply — Respond to Your Landlord" },
       { property: "og:description", content: "Draft a formal response to your landlord. Certified mail with proof of delivery." },

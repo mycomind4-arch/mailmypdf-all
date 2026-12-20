@@ -2,7 +2,7 @@ import { z } from "zod";
 import { CaseError } from "./case.server";
 import {
   INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS,
-  SSA_RECONSIDERATION_WORKFLOWS,
+  getSsaReconsiderationWorkflowProfile,
   getInsuranceAppealWorkflowSpec,
   getNoticeResponseWorkflowProfile,
   getNoticeResponseRuntimePolicy,
@@ -543,7 +543,8 @@ export function assertDraftReady(
 }
 
 function ssaReconsiderationCaseWorkflow(workflowId: SsaReconsiderationWorkflowId): CaseWorkflowDefinition {
-  const program = SSA_RECONSIDERATION_WORKFLOWS[workflowId];
+  const program = getSsaReconsiderationWorkflowProfile(workflowId)?.program;
+  if (!program) throw new CaseError(`Unknown SSA reconsideration workflow: ${workflowId}`);
   return Object.freeze({
     id: workflowId,
     verticalId: "appeal-mail",

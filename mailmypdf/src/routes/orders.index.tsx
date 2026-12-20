@@ -7,10 +7,10 @@ import { requestOrderRecoveryEmail } from "@/lib/recovery.functions";
 export const Route = createFileRoute("/orders/")({
   head: () => ({
     meta: [
-      { title: "Find your order — MailMyPDF" },
-      { name: "description", content: "Recover the tracking link for a letter you sent through MailMyPDF." },
-      { property: "og:title", content: "Find your order — MailMyPDF" },
-      { property: "og:description", content: "Recover your MailMyPDF letter tracking link." },
+      { title: "Find your order — MailaPDF" },
+      { name: "description", content: "Recover the tracking link for a letter you sent through MailaPDF." },
+      { property: "og:title", content: "Find your order — MailaPDF" },
+      { property: "og:description", content: "Recover your MailaPDF letter tracking link." },
       { property: "og:url", content: "/orders" },
       { name: "robots", content: "noindex" },
     ],
@@ -77,7 +77,7 @@ function EmailRecoveryForm() {
       <div className="rounded-md border border-rule bg-card p-6">
         <div className="postmark w-fit">Check your inbox</div>
         <p className="mt-3 text-sm">
-          If <span className="font-mono">{email}</span> has any MailMyPDF orders, we've just emailed the tracking links. Give it a minute, then check spam.
+          If <span className="font-mono">{email}</span> has any MailaPDF orders, we've just emailed the tracking links. Give it a minute, then check spam.
         </p>
       </div>
     );

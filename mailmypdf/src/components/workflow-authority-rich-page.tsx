@@ -226,7 +226,7 @@ function Hero({ page, primaryHref, primaryLabel }: Props & { primaryHref: string
       />
       <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <Link to="/">MailMyPDF</Link><span>/</span><Link to={page.productHref}>{page.product}</Link><span>/</span><span aria-current="page">{page.title}</span>
+          <Link to="/">MailaPDF</Link><span>/</span><Link to={page.productHref}>{page.product}</Link><span>/</span><span aria-current="page">{page.title}</span>
         </nav>
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:items-center">
           <div>

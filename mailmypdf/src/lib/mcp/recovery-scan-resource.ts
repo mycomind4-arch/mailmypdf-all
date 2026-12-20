@@ -3,12 +3,12 @@ import { RECOVERY_SCAN_RESOURCE_URI } from './ui-resource-ids';
 export const RECOVERY_SCAN_RESOURCE = {
   uri: RECOVERY_SCAN_RESOURCE_URI,
   name: 'mailmypdf-recovery-scan',
-  title: 'MailMyPDF recovery review',
+  title: 'MailaPDF recovery review',
   description: 'Review possible duplicate charges and their evidence before choosing a resolution workflow.',
   mimeType: 'text/html;profile=mcp-app',
   text: String.raw`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MailMyPDF recovery review</title>
+<title>MailaPDF recovery review</title>
 <style>
 :root{color-scheme:light dark;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;padding:16px;background:transparent;color:CanvasText}
@@ -19,7 +19,7 @@ article{border-top:1px solid color-mix(in srgb,CanvasText 12%,transparent);paddi
 details{font-size:13px;margin-top:12px}summary{cursor:pointer}ul{padding-left:20px;line-height:1.7;overflow-wrap:anywhere}.notice{padding:13px;border-radius:12px;background:color-mix(in srgb,CanvasText 5%,transparent);font-size:12px;line-height:1.6;margin-top:20px}.empty{padding:20px 0}footer{font-size:11px;opacity:.65;margin-top:18px}
 @media(max-width:420px){main{padding:16px}.row{align-items:flex-start}h1{font-size:21px}.amount{font-size:23px}}
 </style></head><body><main aria-live="polite">
-<div class="eyebrow">MailMyPDF · Recovery review</div><h1>Possible money to recover</h1>
+<div class="eyebrow">MailaPDF · Recovery review</div><h1>Possible money to recover</h1>
 <p>Review the evidence first. Similar charges can also be separate purchases.</p>
 <div id="totals" class="totals"></div><div id="candidates"><p class="empty">Waiting for your transaction scan.</p></div>
 <div class="notice">This scan does not confirm money owed. No accounts were accessed, no disputes were sent, and no payment was taken.</div>
@@ -61,7 +61,7 @@ details{font-size:13px;margin-top:12px}summary{cursor:pointer}ul{padding-left:20
   });
   window.addEventListener('openai:set_globals', (event) => { const globals = event.detail && event.detail.globals; if (globals && Object.prototype.hasOwnProperty.call(globals, 'toolOutput')) { output = globals.toolOutput; render(); } });
   render();
-  window.parent.postMessage({ jsonrpc: '2.0', id: 1, method: 'ui/initialize', params: { protocolVersion: '2026-01-26', appInfo: { name: 'MailMyPDF recovery review', version: '1.0.0' }, appCapabilities: {} } }, '*');
+  window.parent.postMessage({ jsonrpc: '2.0', id: 1, method: 'ui/initialize', params: { protocolVersion: '2026-01-26', appInfo: { name: 'MailaPDF recovery review', version: '1.0.0' }, appCapabilities: {} } }, '*');
 })();
 </script></body></html>`,
   _meta: {

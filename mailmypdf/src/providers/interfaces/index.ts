@@ -1,5 +1,5 @@
 /**
- * Provider interface contracts for the MailMyPDF domain layer.
+ * Provider interface contracts for the MailaPDF domain layer.
  *
  * These interfaces define what the application needs from its external
  * services (mail delivery, payments, email notifications, file storage).

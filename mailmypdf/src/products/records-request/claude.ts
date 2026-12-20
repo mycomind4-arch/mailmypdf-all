@@ -38,7 +38,7 @@ export async function analyzeRequest(input: RecordsRequestInput, workflow: Recor
     model: MODEL,
     max_tokens: 1400,
     system:
-      "You are the records-request specialist for the MailMyPDF ecosystem. " +
+      "You are the records-request specialist for the MailaPDF ecosystem. " +
       "Analyze only the supplied request details and the workflow rules. Never invent statutes, deadlines, custodians, exemptions, procedural rights, fees, or facts. " +
       "Treat the workflow guidance as a product routing instruction, not as legal authority. If a jurisdiction-specific rule is uncertain, say so explicitly. Return JSON only.",
     messages: [{
@@ -55,7 +55,7 @@ export async function draftRequest(input: RecordsRequestInput, workflow: Records
     model: MODEL,
     max_tokens: 2200,
     system:
-      "Draft a professional records request letter for the selected MailMyPDF workflow. " +
+      "Draft a professional records request letter for the selected MailaPDF workflow. " +
       "Do not invent facts, legal authorities, deadlines, custodians, exemptions, or records. Use placeholders for missing critical information. " +
       "Preserve the user's requested record scope and time frame. Make the request narrow, searchable, and easy for the custodian to process. " +
       "Include a review-safe note when workflow rules are jurisdiction-sensitive. Return only the letter body.",

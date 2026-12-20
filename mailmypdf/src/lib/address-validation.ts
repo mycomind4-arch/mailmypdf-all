@@ -1,5 +1,5 @@
 /**
- * MailMyPDF application adapter for the shared address-verification capability.
+ * MailaPDF application adapter for the shared address-verification capability.
  *
  * Provider-neutral validation lives in @mailmypdf/fulfillment. This file keeps
  * the historical app API stable for existing order and Lob call sites.

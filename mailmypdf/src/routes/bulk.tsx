@@ -10,7 +10,7 @@ import { previewBulkOrder, createBulkOrder, createBulkCheckout } from "@/lib/bul
 export const Route = createFileRoute("/bulk")({
   head: () => ({
     meta: [
-      { title: "Bulk Mail — MailMyPDF" },
+      { title: "Bulk Mail — MailaPDF" },
       { name: "description", content: "Upload one PDF and a CSV of recipients. We'll print and mail each letter individually. One checkout, one price." },
     ],
   }),

@@ -3,7 +3,8 @@ import test from "node:test";
 import { buildCanonicalWorkflowRegistry, WORKFLOW_REGISTRY, workflowById, workflowByRuntimeId, type WorkflowSeed } from "../src/canonical-workflow-registry.js";
 import { platformWorkflowRuntimePolicyFor } from "../src/platform-runtime-policies.js";
 import { INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS, getInsuranceAppealRuntimePolicy } from "../src/domain-packs/appeal/insurance-runtime-policy.js";
-import { SSA_RECONSIDERATION_WORKFLOWS, getSsaReconsiderationRuntimePolicy } from "../src/domain-packs/appeal/ssa-reconsideration-runtime-policy.js";
+import { getSsaReconsiderationRuntimePolicy } from "../src/domain-packs/appeal/ssa-reconsideration-runtime-policy.js";
+import { SSA_RECONSIDERATION_WORKFLOW_PROFILES } from "../src/domain-packs/appeal/ssa-reconsideration-profiles.js";
 import { IMMIGRATION_COVER_LETTER_WORKFLOW_ID, getImmigrationRuntimePolicy } from "../src/domain-packs/immigration/cover-letter-runtime-policy.js";
 import { RECORDS_REQUEST_RUNTIME_WORKFLOW_IDS, getRecordsRequestRuntimePolicy } from "../src/domain-packs/records-request/runtime-policy.js";
 import { NOTICE_RESPONSE_WORKFLOW_PROFILES } from "../src/domain-packs/notice-response/profiles.js";
@@ -12,7 +13,7 @@ import { getNoticeResponseRuntimePolicy } from "../src/domain-packs/notice-respo
 test("every policy implementation has exactly one canonical platform binding, in both directions", () => {
   const families = [
     ["insurance-appeal", INSURANCE_APPEAL_RUNTIME_WORKFLOW_IDS, getInsuranceAppealRuntimePolicy],
-    ["ssa-reconsideration", Object.keys(SSA_RECONSIDERATION_WORKFLOWS), getSsaReconsiderationRuntimePolicy],
+    ["ssa-reconsideration", SSA_RECONSIDERATION_WORKFLOW_PROFILES.map((profile) => profile.workflowId), getSsaReconsiderationRuntimePolicy],
     ["immigration-cover-letter", [IMMIGRATION_COVER_LETTER_WORKFLOW_ID], getImmigrationRuntimePolicy],
     ["records-request", RECORDS_REQUEST_RUNTIME_WORKFLOW_IDS, getRecordsRequestRuntimePolicy],
     ["notice-response", NOTICE_RESPONSE_WORKFLOW_PROFILES.map((profile) => profile.workflowId), getNoticeResponseRuntimePolicy],

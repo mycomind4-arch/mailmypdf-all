@@ -8,7 +8,7 @@ export const Route = createFileRoute("/benefits/$")({
   component: BenefitsWorkflowPage,
   head: ({ params }) => ({
     meta: [
-      { title: `${params._splat ?? "Benefits workflow"} — Benefits Appeal | MailMyPDF` },
+      { title: `${params._splat ?? "Benefits workflow"} — Benefits Appeal | MailaPDF` },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
@@ -24,7 +24,7 @@ function BenefitsWorkflowPage() {
     <ProductPlaceholderPage
       product="Benefits Appeal"
       title={_splat ?? "Benefits workflow"}
-      description="Prepare a documented benefits appeal with the MailMyPDF workflow engine."
+      description="Prepare a documented benefits appeal with the MailaPDF workflow engine."
       path={path}
     />
   );

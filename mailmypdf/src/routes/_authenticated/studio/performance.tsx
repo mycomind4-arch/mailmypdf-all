@@ -147,6 +147,6 @@ function PerformancePage() {
 }
 
 export const Route = createFileRoute("/_authenticated/studio/performance")({
-  head: () => ({ meta: [{ title: "Performance — MailMyPDF Studio" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Performance — MailaPDF Studio" }, { name: "robots", content: "noindex" }] }),
   component: PerformancePage,
 });

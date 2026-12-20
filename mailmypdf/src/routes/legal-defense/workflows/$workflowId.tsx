@@ -6,7 +6,7 @@ import { STOLEN_VEHICLE_WORKFLOW, WORKFLOW_STEPS } from "@mailmypdf/legal-defens
 export const Route = createFileRoute("/legal-defense/workflows/$workflowId")({
   head: ({ params }) => ({
     meta: [
-      { title: params.workflowId === STOLEN_VEHICLE_WORKFLOW.id ? `${STOLEN_VEHICLE_WORKFLOW.title} | MailMyPDF` : "Legal Defense Workflow | MailMyPDF" },
+      { title: params.workflowId === STOLEN_VEHICLE_WORKFLOW.id ? `${STOLEN_VEHICLE_WORKFLOW.title} | MailaPDF` : "Legal Defense Workflow | MailaPDF" },
       { name: "description", content: "Reconstruct the stop, arrest, search, vehicle purchase record, and derivative evidence into an attorney-ready defense intelligence packet." },
       { name: "robots", content: params.workflowId === STOLEN_VEHICLE_WORKFLOW.id ? "index,follow" : "noindex,nofollow" },
     ],

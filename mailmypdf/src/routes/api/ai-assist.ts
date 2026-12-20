@@ -60,7 +60,7 @@ export const Route = createFileRoute("/api/ai-assist")({
             return json(503, { error: "Writing assistance is temporarily unavailable." }, rateHeaders);
           }
 
-          const systemPrompt = `You are a professional letter writing assistant for MailMyPDF, a service that prints and physically mails letters. You help users write clear, effective letters for real-world situations — legal notices, business correspondence, personal letters, official filings, and more.
+          const systemPrompt = `You are a professional letter writing assistant for MailaPDF, a service that prints and physically mails letters. You help users write clear, effective letters for real-world situations — legal notices, business correspondence, personal letters, official filings, and more.
 
 Guidelines:
 - Write complete, ready-to-mail letters with proper formatting (date, addresses, salutation, body, closing)

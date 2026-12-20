@@ -11,7 +11,7 @@ import {
 export const Route = createFileRoute("/_authenticated/admin/publications")({
   head: () => ({
     meta: [
-      { title: "Publications — MailMyPDF Studio" },
+      { title: "Publications — MailaPDF Studio" },
       { name: "robots", content: "noindex" },
     ],
   }),

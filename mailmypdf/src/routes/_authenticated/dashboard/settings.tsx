@@ -40,7 +40,7 @@ function SettingsPage() {
   const [privacyBusy, setPrivacyBusy] = useState(false);
 
   async function requestDocumentDeletion() {
-    if (!window.confirm("Request deletion of all uploaded MailMyPDF documents? This cannot be undone.")) return;
+    if (!window.confirm("Request deletion of all uploaded MailaPDF documents? This cannot be undone.")) return;
     setPrivacyBusy(true);
     setPrivacyMessage(null);
     try {

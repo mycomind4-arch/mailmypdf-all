@@ -73,7 +73,7 @@ export function ConnectedApps({ api = connectedAppsApi }: { api?: ConnectedAppsA
         </button>
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        Manage apps you’ve authorized to use MailMyPDF, including AI assistants.
+        Manage apps you’ve authorized to use MailaPDF, including AI assistants.
         App names are supplied by the app, not a verified publisher badge.
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -92,7 +92,7 @@ export function ConnectedApps({ api = connectedAppsApi }: { api?: ConnectedAppsA
               <p className="mt-1 break-all text-xs text-muted-foreground">Client ID: {grant.client.id}</p>
               <p className="mt-2 text-sm text-muted-foreground">
                 Identity permissions: {grant.scopes.length ? grant.scopes.join(", ") : "None listed"}.
-                These are not read-only restrictions on your MailMyPDF account.
+                These are not read-only restrictions on your MailaPDF account.
               </p>
               {confirming === grant.client.id ? (
                 <div className="mt-3 space-y-2">

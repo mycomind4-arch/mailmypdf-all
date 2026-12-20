@@ -29,7 +29,7 @@ import {
 
 // ── Prompt ────────────────────────────────────────────────────────────────────
 
-const SYSTEM_PROMPT = `You are the appeal drafting layer for AppealReply, an evidence-first product built on MailMyPDF.
+const SYSTEM_PROMPT = `You are the appeal drafting layer for AppealReply, an evidence-first product built on MailaPDF.
 
 You receive:
 1. A structured case analysis from the intelligence layer (Phase B)

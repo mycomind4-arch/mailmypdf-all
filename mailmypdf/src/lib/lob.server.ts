@@ -69,7 +69,7 @@ export async function createLobLetter(args: {
   apiKey?: string;
 }): Promise<LobLetter> {
   const form = new URLSearchParams();
-  form.set("description", args.description || `MailMyPDF order ${args.orderId.slice(0, 8)}`);
+  form.set("description", args.description || `MailaPDF order ${args.orderId.slice(0, 8)}`);
   form.set("file", args.pdfUrl);
   form.set("color", args.color ? "true" : "false");
   form.set("double_sided", "false");

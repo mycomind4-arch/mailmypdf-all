@@ -1,5 +1,5 @@
 /**
- * Canonical MailMyPDF section topology.
+ * Canonical MailaPDF section topology.
  *
  * Root-level sections are the public product architecture. Navigation, legacy
  * vertical compatibility, topology verification, and section-level discovery

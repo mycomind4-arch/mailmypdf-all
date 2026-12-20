@@ -14,7 +14,7 @@ const FOOTER_COLUMNS: { to: string; label: string }[][] = [
     { to: "/products", label: "Products" },
     { to: "/ecosystem", label: "Workflows" },
     { to: "/how-it-works", label: "How It Works" },
-    { to: "/chatgpt", label: "Use MailMyPDF in ChatGPT" },
+    { to: "/chatgpt", label: "Use MailaPDF in ChatGPT" },
   ],
   [
     { to: "/security", label: "Security" },
@@ -42,7 +42,7 @@ export function SiteFooter() {
           <Link to="/" className="flex items-center gap-2.5">
             <Logo />
             <span className="font-sans text-[22px] font-bold leading-none tracking-[-0.03em] text-navy">
-              mailmy<span className="text-brand">pdf</span>
+              maila<span className="text-brand">pdf</span>
             </span>
           </Link>
           <p className="mt-2.5 pl-[50px] text-[12px] text-ink-soft">Real Letters. Real Progress.</p>
@@ -59,7 +59,7 @@ export function SiteFooter() {
           </ul>
         ))}
         <p className="self-end text-[11px] text-ink-soft md:text-right">
-          © {new Date().getFullYear()} MailMyPDF. All rights reserved.
+          © {new Date().getFullYear()} MailaPDF. All rights reserved.
         </p>
       </div>
     </footer>

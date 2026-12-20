@@ -7,7 +7,7 @@ const REVIEWED = "2026-09-21";
  * mailed IRS notice or letter in general (balance-due, income-matching,
  * math-error, or collection track). Deliberately kept broader than the
  * separate notice/cp2000-response workflow, which covers one specific
- * notice type in depth. Scope follows MailMyPDF's product boundary: this
+ * notice type in depth. Scope follows MailaPDF's product boundary: this
  * prepares and mails a written response, it does not give tax or legal
  * advice, calculate what is owed, or represent anyone before the IRS.
  */
@@ -25,7 +25,7 @@ const entry: AuthoredWorkflowSeoEntry = {
       "how to respond to an irs letter by mail",
       "is my irs notice a scam",
     ],
-    seoTitle: "Respond to an IRS Notice or Letter | MailMyPDF",
+    seoTitle: "Respond to an IRS Notice or Letter | MailaPDF",
     h1: "How to respond to an IRS notice or letter",
     metaDescription:
       "Received an IRS notice or letter? Identify what it actually says, compare it against your own records, and prepare a written response and evidence packet before its deadline.",
@@ -222,7 +222,7 @@ const entry: AuthoredWorkflowSeoEntry = {
       {
         question: "Can this workflow represent me before the IRS?",
         answer:
-          "No. MailMyPDF prepares and mails a written response on your behalf as the sender, but it does not represent you in a call, meeting, or proceeding with the IRS, which requires a licensed representative acting under a power of attorney.",
+          "No. MailaPDF prepares and mails a written response on your behalf as the sender, but it does not represent you in a call, meeting, or proceeding with the IRS, which requires a licensed representative acting under a power of attorney.",
       },
       {
         question: "What happens if I miss the deadline printed on the notice?",
@@ -291,7 +291,7 @@ const entry: AuthoredWorkflowSeoEntry = {
     ],
     reviewedAt: REVIEWED,
     disclaimer:
-      "MailMyPDF is not a law firm, a CPA, or an enrolled agent, and does not provide tax or legal advice. This workflow organizes the notice you received and the records you supply into a written response and mailing packet for your review and approval. It does not calculate what you owe, represent you before the IRS, or file anything with the IRS on your behalf.",
+      "MailaPDF is not a law firm, a CPA, or an enrolled agent, and does not provide tax or legal advice. This workflow organizes the notice you received and the records you supply into a written response and mailing packet for your review and approval. It does not calculate what you owe, represent you before the IRS, or file anything with the IRS on your behalf.",
   },
 };
 

@@ -6,7 +6,7 @@ import { PACKET_REVIEW_RESOURCE } from "../../src/lib/mcp/packet-review-resource
 
 const pdf = await PDFDocument.create();
 const font = await pdf.embedFont(StandardFonts.Helvetica);
-pdf.addPage().drawText("MailMyPDF local review fixture - no real mailing", { x: 40, y: 740, size: 14, font });
+pdf.addPage().drawText("MailaPDF local review fixture - no real mailing", { x: 40, y: 740, size: 14, font });
 const bytes = await pdf.save();
 const sha256 = createHash("sha256").update(bytes).digest("hex");
 const sender = { name: "Example Consulting", line1: "123 Example St", city: "Austin", state: "TX", postal: "78701" };

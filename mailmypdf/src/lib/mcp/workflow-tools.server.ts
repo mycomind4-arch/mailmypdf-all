@@ -25,6 +25,7 @@ import {
   getMcpTool,
 } from "./tool-catalog";
 import { probeMcpToolBindingHealth } from "./connector-binding-health.server";
+import { probeMcpToolStorageHealth } from "./tool-storage-readiness";
 import {
   executeDurableConnectorOperation,
   getOwnedConnectorOperation,
@@ -227,7 +228,7 @@ async function callRuntime(
     const message =
       payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
         ? payload.error
-        : "MailMyPDF workflow runtime rejected the request";
+        : "MailaPDF workflow runtime rejected the request";
     throw new McpToolExecutionError(response.status, message, payload);
   }
   return payload;
@@ -255,7 +256,7 @@ async function callRuntimeForm(
     const message =
       payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
         ? payload.error
-        : "MailMyPDF workflow runtime rejected the request";
+        : "MailaPDF workflow runtime rejected the request";
     throw new McpToolExecutionError(response.status, message, payload);
   }
   return payload;
@@ -277,7 +278,7 @@ function uploadedDocument(payload: unknown): {
   const document = object(root.document, "document");
   const sizeBytes = document.sizeBytes;
   if (typeof sizeBytes !== "number" || !Number.isFinite(sizeBytes) || sizeBytes < 1) {
-    throw new McpToolExecutionError(500, "MailMyPDF returned invalid document size metadata");
+    throw new McpToolExecutionError(500, "MailaPDF returned invalid document size metadata");
   }
   return {
     id: requiredString(document.id, "document.id"),
@@ -326,7 +327,15 @@ export async function executeMcpTool(
 
   if (name === "find_workflow") {
     const query = requiredString(args.query, "query");
-    return { workflows: findWorkflowMatches(query, boundedLimit(args.limit)) };
+    return {
+      workflows: findWorkflowMatches(query, boundedLimit(args.limit)).map((workflow) => ({
+        ...workflow,
+        chatExecution: {
+          protocol: "mailmypdf.workflow/v1",
+          certified: getMcpWorkflowProtocolRegistration(workflow.workflowId)?.certification.certified === true,
+        },
+      })),
+    };
   }
 
   if (name === "get_workflow") {
@@ -527,18 +536,42 @@ export async function executeMcpTool(
       capabilities: initial.resolved,
       ...(readinessMatterId ? { matterId: readinessMatterId } : {}),
     });
-    const readiness = assessMcpToolReadiness(toolName, {
+    const capabilityReadiness = assessMcpToolReadiness(toolName, {
       actor: "authenticated",
       ownership,
       ...(approvalPresent ? { approvedCapabilities: ["approval" as const] } : {}),
       bindingHealth: health.bindingHealth,
     });
+    const storageHealth = await probeMcpToolStorageHealth(toolName, async (table) => {
+      const client = table === "account_billing_profiles"
+        ? (await import("@/integrations/supabase/client.server")).supabaseAdmin
+        : context.supabase;
+      const { error } = await client
+        .from(table)
+        .select("owner_id")
+        .eq("owner_id", context.user.id)
+        .limit(1);
+      return !error;
+    });
+    const readiness = storageHealth?.health === "unavailable"
+      ? {
+          ...capabilityReadiness,
+          ready: false,
+          diagnostics: [...capabilityReadiness.diagnostics, {
+            capability: toolName,
+            code: "BINDING_UNAVAILABLE" as const,
+            severity: "error" as const,
+            message: "Connector storage for this tool is unavailable.",
+          }],
+        }
+      : capabilityReadiness;
 
     return {
       toolName,
       sideEffectsPerformed: false,
       readiness,
       bindingHealth: health.probes,
+      ...(storageHealth ? { storageHealth } : {}),
       checkedAt: health.checkedAt,
     };
   }
@@ -905,7 +938,7 @@ export async function executeMcpTool(
     if (args.processing_consent !== true) {
       throw new McpToolExecutionError(
         400,
-        "processing_consent must be true after the user explicitly asks MailMyPDF to process the attachment",
+        "processing_consent must be true after the user explicitly asks MailaPDF to process the attachment",
       );
     }
 
@@ -1063,7 +1096,7 @@ export async function executeMcpTool(
         nextAction:
           readiness === "ready"
             ? "The document is cleared for workflow analysis."
-            : "The document is quarantined. Call get_document_status until MailMyPDF marks it clean before analysis.",
+            : "The document is quarantined. Call get_document_status until MailaPDF marks it clean before analysis.",
       };
     });
   }

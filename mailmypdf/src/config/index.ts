@@ -1,5 +1,5 @@
 /**
- * Centralized configuration for MailMyPDF.
+ * Centralized configuration for MailaPDF.
  *
  * All `process.env` access should go through this module.
  * Configuration is validated at startup — critical missing values
@@ -184,7 +184,7 @@ export function getConfig(): AppConfig {
     },
     email: {
       resendApiKey,
-      fromAddress: optional("RESEND_FROM_ADDRESS") ?? "MailMyPDF <mail@mailmypdf.ai>",
+      fromAddress: optional("RESEND_FROM_ADDRESS") ?? "MailaPDF <mail@mailmypdf.ai>",
       supportEmail: optional("RESEND_SUPPORT_EMAIL") ?? "support@mailmypdf.ai",
     },
     storage: {

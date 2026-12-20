@@ -20,7 +20,7 @@ export type AppealAnalysis = {
   warnings: string[];
 };
 
-export const APPEAL_ANALYSIS_PROMPT = `You are the document-analysis layer for AppealReply, an evidence-first correspondence product built on MailMyPDF.
+export const APPEAL_ANALYSIS_PROMPT = `You are the document-analysis layer for AppealReply, an evidence-first correspondence product built on MailaPDF.
 
 Analyze the uploaded decision or denial document. Extract only information supported by the document. Do not invent legal conclusions, deadlines, appeal rights, or facts.
 

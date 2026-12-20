@@ -59,7 +59,7 @@ export const Route = createFileRoute("/api/v1/documents/")({
           }
 
           // Trusted workflow drafts may arrive as plain text. Normalize them
-          // to a real PDF at the MailMyPDF boundary before storage/provider use.
+          // to a real PDF at the MailaPDF boundary before storage/provider use.
           const ALLOWED_INPUT_TYPES = [
             "application/pdf",
             "image/png",

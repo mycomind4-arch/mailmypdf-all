@@ -48,7 +48,7 @@ export class EvidenceQueueError extends Error {
 
 function repository(): string {
   const project = findStudioProject("mailmypdf");
-  if (!project) throw new EvidenceQueueError("MailMyPDF Studio project is not configured.", 500);
+  if (!project) throw new EvidenceQueueError("MailaPDF Studio project is not configured.", 500);
   const url = new URL(project.repoUrl);
   const [owner, name] = url.pathname.replace(/^\/+|\/+$/g, "").replace(/\.git$/, "").split("/");
   if (url.hostname !== "github.com" || !owner || !name) throw new EvidenceQueueError("Studio project repository is not a GitHub repository.", 500);
@@ -106,7 +106,7 @@ async function readRemoteFile(path: string): Promise<{ text: string; sha: string
 async function localRoot(): Promise<string> {
   const { resolveProjectRoot } = await import("@/studio/domain/studio-project");
   const project = findStudioProject("mailmypdf");
-  if (!project) throw new EvidenceQueueError("MailMyPDF Studio project is not configured.", 500);
+  if (!project) throw new EvidenceQueueError("MailaPDF Studio project is not configured.", 500);
   return resolveProjectRoot(project);
 }
 

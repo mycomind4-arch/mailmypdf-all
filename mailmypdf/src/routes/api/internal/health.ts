@@ -1,5 +1,5 @@
 /**
- * Health check endpoint for MailMyPDF.
+ * Health check endpoint for MailaPDF.
  *
  * GET /api/internal/health
  *

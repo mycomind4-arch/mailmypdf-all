@@ -432,13 +432,19 @@ it(`car-insurance-appeal / ${scenarioId}`, async () => {
     const mustContainMisses = (loadedScenario.expected.mustContain ?? []).filter((needle) => !content.text.includes(needle));
     const mustNotContainHits = (loadedScenario.expected.mustNotContain ?? []).filter((needle) => content.text.toLowerCase().includes(needle.toLowerCase()));
 
-    manifest.items[0].pages = structure.pageCount;
+    const attachmentPages = (mailedDocument.packetManifest ?? []).reduce((sum, entry) => sum + entry.pageCount, 0);
+    manifest.items[0].pages = Math.max(0, structure.pageCount - attachmentPages);
+    for (const item of manifest.items) {
+      if (item.type !== "user_upload") continue;
+      item.pages = mailedDocument.packetManifest?.find((entry) => entry.sha256 === item.sha256)?.pageCount ?? 0;
+    }
     artifacts.writeJson("packet-manifest.json", manifest);
 
-    const preflightOk = structure.parses && structure.pageCount > 0 && !structure.encrypted && placeholders.length === 0 && mustContainMisses.length === 0 && mustNotContainHits.length === 0;
+    const minPageCount = loadedScenario.expected.minPageCount ?? 1;
+    const preflightOk = structure.parses && structure.pageCount >= minPageCount && !structure.encrypted && placeholders.length === 0 && mustContainMisses.length === 0 && mustNotContainHits.length === 0;
     checks.push({ name: "pdfPreflight", status: preflightOk ? "pass" : "fail" });
     if (!structure.parses) failures.push({ code: "PDF_INVALID", message: `Mailed PDF does not parse: ${structure.error}`, severity: "hard_failure" });
-    if (structure.parses && structure.pageCount === 0) failures.push({ code: "PDF_INVALID", message: "Mailed PDF has zero pages.", severity: "hard_failure" });
+    if (structure.parses && structure.pageCount < minPageCount) failures.push({ code: "PDF_INVALID", message: `Mailed PDF has ${structure.pageCount} pages; expected at least ${minPageCount}.`, severity: "hard_failure" });
     if (placeholders.length) failures.push({ code: "PDF_PLACEHOLDER_PRESENT", message: `Mailed PDF contains unresolved placeholder text: ${placeholders.join(", ")}`, severity: "hard_failure" });
     if (mustContainMisses.length) failures.push({ code: "EXPECTATION_NOT_MET", message: `Mailed PDF is missing required content: ${mustContainMisses.join(", ")}`, severity: "hard_failure" });
     if (mustNotContainHits.length) failures.push({ code: "EXPECTATION_NOT_MET", message: `Mailed PDF contains forbidden content: ${mustNotContainHits.join(", ")}`, severity: "hard_failure" });

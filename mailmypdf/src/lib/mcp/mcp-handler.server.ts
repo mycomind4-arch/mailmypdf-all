@@ -116,7 +116,7 @@ async function requireToolAuth(request: Request, toolName: string, id: unknown):
   } catch (error) {
     if (!(error instanceof AuthenticationError)) throw error;
     return json(
-      rpcError(id, -32001, "MailMyPDF account connection required"),
+      rpcError(id, -32001, "MailaPDF account connection required"),
       401,
       { "www-authenticate": authChallenge(request, scopes) },
     );
@@ -131,7 +131,7 @@ function completeToolResult(value: unknown) {
     isError: false,
     _meta: {
       "io.modelcontextprotocol/serverInfo": {
-        name: "MailMyPDF",
+        name: "MailaPDF",
         version: MCP_CONNECTOR_VERSION,
       },
     },
@@ -150,7 +150,7 @@ function failedToolResult(message: string, details?: unknown) {
     isError: true,
     _meta: {
       "io.modelcontextprotocol/serverInfo": {
-        name: "MailMyPDF",
+        name: "MailaPDF",
         version: MCP_CONNECTOR_VERSION,
       },
     },
@@ -164,7 +164,7 @@ export async function handleMailMyPdfMcpRequest(request: Request): Promise<Respo
   if (request.method === "GET") {
     return json(
       {
-        name: "MailMyPDF MCP",
+        name: "MailaPDF MCP",
         version: MCP_CONNECTOR_VERSION,
         protocol: MCP_PROTOCOL_VERSION,
         endpoint: "/api/mcp",
@@ -217,7 +217,7 @@ export async function handleMailMyPdfMcpRequest(request: Request): Promise<Respo
     return json(rpcResult(message.id, {
       protocolVersion: SUPPORTED_MCP_VERSIONS.some((version) => version === requested) ? requested : "2025-11-25",
       capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false } },
-      serverInfo: { name: "MailMyPDF", version: MCP_CONNECTOR_VERSION },
+      serverInfo: { name: "MailaPDF", version: MCP_CONNECTOR_VERSION },
       instructions: CONVERSATIONAL_MAILING_INSTRUCTIONS,
     }));
   }
@@ -237,7 +237,7 @@ export async function handleMailMyPdfMcpRequest(request: Request): Promise<Respo
       cacheScope: "public",
       _meta: {
         "io.modelcontextprotocol/serverInfo": {
-          name: "MailMyPDF",
+          name: "MailaPDF",
           version: MCP_CONNECTOR_VERSION,
         },
         "mailmypdf/connectorContract": {
@@ -348,7 +348,7 @@ export async function handleMailMyPdfMcpRequest(request: Request): Promise<Respo
       } catch (error) {
         if (error instanceof AuthenticationError) {
           return json(
-            rpcError(message.id, -32001, "MailMyPDF account connection required"),
+            rpcError(message.id, -32001, "MailaPDF account connection required"),
             401,
             {
               "www-authenticate": authChallenge(
@@ -410,7 +410,7 @@ export async function handleMailMyPdfMcpRequest(request: Request): Promise<Respo
       if (error instanceof workflowTools.McpToolExecutionError) {
         if (error.status === 401) {
           return json(
-            rpcError(message.id, -32001, "MailMyPDF account connection required"),
+            rpcError(message.id, -32001, "MailaPDF account connection required"),
             401,
             { "www-authenticate": authChallenge(request, toolScopes(toolName)) },
           );
@@ -419,12 +419,12 @@ export async function handleMailMyPdfMcpRequest(request: Request): Promise<Respo
       }
       if (error instanceof AuthenticationError) {
         return json(
-          rpcError(message.id, -32001, "MailMyPDF account connection required"),
+          rpcError(message.id, -32001, "MailaPDF account connection required"),
           401,
           { "www-authenticate": authChallenge(request, toolScopes(toolName)) },
         );
       }
-      return json(rpcResult(message.id, failedToolResult("MailMyPDF could not complete this request. Please retry or contact support.")));
+      return json(rpcResult(message.id, failedToolResult("MailaPDF could not complete this request. Please retry or contact support.")));
     }
   }
 

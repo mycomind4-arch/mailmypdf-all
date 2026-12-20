@@ -4,7 +4,7 @@
  * Appeal denials of government benefits: Social Security disability,
  * unemployment, SNAP/food assistance, Medicaid, veterans benefits,
  * housing assistance, and more. AI drafts a formal appeal letter,
- * they review, and MailMyPDF mails it certified before the deadline.
+ * they review, and MailaPDF mails it certified before the deadline.
  */
 
 export const benefitsAppealProduct = {

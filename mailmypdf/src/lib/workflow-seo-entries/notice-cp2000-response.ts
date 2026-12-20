@@ -151,7 +151,7 @@ const entry: AuthoredWorkflowSeoEntry = {
       "notice-respond/deadline-extension-request",
     ],
     reviewedAt: REVIEWED,
-    disclaimer: "MailMyPDF is a document preparation and mailing service, not a law firm, CPA firm, enrolled agent, or tax preparer, and does not provide tax or legal advice. For complex underreporting, amended-return, or deficiency questions, consider consulting a tax professional.",
+    disclaimer: "MailaPDF is a document preparation and mailing service, not a law firm, CPA firm, enrolled agent, or tax preparer, and does not provide tax or legal advice. For complex underreporting, amended-return, or deficiency questions, consider consulting a tax professional.",
   },
 };
 

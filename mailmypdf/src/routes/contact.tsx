@@ -5,8 +5,8 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact & Support | MailMyPDF" },
-      { name: "description", content: "Contact MailMyPDF support about an order, workflow, privacy request, or product question." },
+      { title: "Contact & Support | MailaPDF" },
+      { name: "description", content: "Contact MailaPDF support about an order, workflow, privacy request, or product question." },
       { name: "robots", content: "index,follow" },
     ],
     links: [{ rel: "canonical", href: "/contact" }],
@@ -20,7 +20,7 @@ function ContactPage() {
       <SiteHeader />
       <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24">
         <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-cobalt">Contact & Support</div>
-        <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">Get help with MailMyPDF.</h1>
+        <h1 className="mt-4 max-w-3xl font-serif text-5xl leading-tight sm:text-6xl">Get help with MailaPDF.</h1>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">
           For an order, workflow, account, privacy request, or product question, contact the support address below.
           Do not send passwords, payment-card details, or unnecessary sensitive documents by email.

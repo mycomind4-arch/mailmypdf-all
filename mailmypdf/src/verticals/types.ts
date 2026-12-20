@@ -1,7 +1,7 @@
 /**
  * Canonical Vertical Type Definitions
  *
- * These types define the contract every MailMyPDF vertical must conform to.
+ * These types define the contract every MailaPDF vertical must conform to.
  * The vertical registry (registry.ts) provides concrete instances of these types.
  *
  * Design principles:
@@ -111,7 +111,7 @@ export interface VerticalSeo {
 // ── Vertical Definition ───────────────────────────────────────────────────────
 
 /**
- * The canonical definition of a MailMyPDF vertical.
+ * The canonical definition of a MailaPDF vertical.
  *
  * This is static configuration — NOT a database table. Product metadata
  * does not need user-specific state. The registry is imported directly

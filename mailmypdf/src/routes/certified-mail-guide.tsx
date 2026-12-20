@@ -3,13 +3,13 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { faqJsonLd } from "@/components/seo-landing";
 
 const PATH = "/certified-mail-guide";
-const TITLE = "Certified Mail Guide: What It Is and When People Use It | MailMyPDF";
-const DESC = "Learn what certified mail is, when people use it, and how it differs from standard mail. MailMyPDF offers certified and registered mail as add-on options at checkout.";
+const TITLE = "Certified Mail Guide: What It Is and When People Use It | MailaPDF";
+const DESC = "Learn what certified mail is, when people use it, and how it differs from standard mail. MailaPDF offers certified and registered mail as add-on options at checkout.";
 
 const FAQ = [
   {
-    q: "Does MailMyPDF offer certified mail?",
-    a: "Yes. MailMyPDF offers Certified Mail (delivery tracking + confirmation) and Registered Mail (insured + tracking) as add-on options at checkout.",
+    q: "Does MailaPDF offer certified mail?",
+    a: "Yes. MailaPDF offers Certified Mail (delivery tracking + confirmation) and Registered Mail (insured + tracking) as add-on options at checkout.",
   },
   {
     q: "What is certified mail used for?",
@@ -17,11 +17,11 @@ const FAQ = [
   },
   {
     q: "Can I use standard mail instead of certified mail?",
-    a: "It depends on your situation. MailMyPDF does not provide legal, tax, financial, or professional advice. You are responsible for confirming what mailing method is required.",
+    a: "It depends on your situation. MailaPDF does not provide legal, tax, financial, or professional advice. You are responsible for confirming what mailing method is required.",
   },
   {
-    q: "Does MailMyPDF guarantee delivery?",
-    a: "No. MailMyPDF helps print and mail your document, but we do not guarantee delivery, acceptance, or recipient action.",
+    q: "Does MailaPDF guarantee delivery?",
+    a: "No. MailaPDF helps print and mail your document, but we do not guarantee delivery, acceptance, or recipient action.",
   },
   {
     q: "Can I choose between standard and certified mail?",
@@ -111,7 +111,7 @@ function CertifiedMailGuidePage() {
             from sending a standard physical letter.
           </p>
           <div className="mt-6 rounded-md border border-rule/70 bg-paper-deep/60 p-4 text-sm text-foreground">
-            <span className="font-semibold text-cobalt">Good news:</span> MailMyPDF offers Certified Mail (delivery tracking + confirmation) and Registered Mail (insured + tracking) as add-on options at checkout.
+            <span className="font-semibold text-cobalt">Good news:</span> MailaPDF offers Certified Mail (delivery tracking + confirmation) and Registered Mail (insured + tracking) as add-on options at checkout.
           </div>
         </div>
       </section>
@@ -182,7 +182,7 @@ function CertifiedMailGuidePage() {
                   <td className="px-4 py-3">May cost more</td>
                 </tr>
                 <tr className="border-t border-rule/70">
-                  <td className="px-4 py-3">Available through MailMyPDF</td>
+                  <td className="px-4 py-3">Available through MailaPDF</td>
                   <td className="px-4 py-3">Available as an add-on at checkout</td>
                 </tr>
               </tbody>
@@ -191,22 +191,22 @@ function CertifiedMailGuidePage() {
         </div>
       </section>
 
-      {/* Does MailMyPDF offer certified mail? */}
+      {/* Does MailaPDF offer certified mail? */}
       <section className="border-t border-rule/60">
         <div className="mx-auto max-w-4xl px-6 py-20">
           <div className="postmark w-fit">Service</div>
-          <h2 className="mt-4 text-3xl md:text-4xl">Does MailMyPDF offer certified mail?</h2>
+          <h2 className="mt-4 text-3xl md:text-4xl">Does MailaPDF offer certified mail?</h2>
           <p className="mt-6 text-lg text-ink-soft">
-            Yes. MailMyPDF offers Certified Mail (delivery tracking + confirmation) and Registered Mail (insured + tracking) as add-on options at checkout. You can choose your preferred mail class when placing your order.
+            Yes. MailaPDF offers Certified Mail (delivery tracking + confirmation) and Registered Mail (insured + tracking) as add-on options at checkout. You can choose your preferred mail class when placing your order.
           </p>
         </div>
       </section>
 
-      {/* Can I still use MailMyPDF? */}
+      {/* Can I still use MailaPDF? */}
       <section className="border-t border-rule/60 bg-paper-deep/40">
         <div className="mx-auto max-w-4xl px-6 py-20">
           <div className="postmark w-fit">Standard mail</div>
-          <h2 className="mt-4 text-3xl md:text-4xl">Can I still use MailMyPDF to mail important documents?</h2>
+          <h2 className="mt-4 text-3xl md:text-4xl">Can I still use MailaPDF to mail important documents?</h2>
           <p className="mt-6 text-lg text-ink-soft">
             Yes, if standard physical mail is acceptable for your situation. Users are responsible for confirming
             whether standard mail, certified mail, or another delivery method is required.
@@ -219,7 +219,7 @@ function CertifiedMailGuidePage() {
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="max-w-2xl">
             <div className="postmark w-fit">Process</div>
-            <h2 className="mt-4 text-3xl md:text-4xl">How MailMyPDF works</h2>
+            <h2 className="mt-4 text-3xl md:text-4xl">How MailaPDF works</h2>
           </div>
           <div className="mt-10 grid gap-6 md:grid-cols-4">
             {STEPS.map((s) => (
@@ -239,7 +239,7 @@ function CertifiedMailGuidePage() {
           <div className="postmark mx-auto w-fit">Send now</div>
           <h2 className="mt-4 text-3xl md:text-4xl">Need to mail a PDF?</h2>
           <p className="mt-4 text-lg text-ink-soft">
-            If standard U.S. domestic mail works for your document, MailMyPDF lets you upload your PDF and send it as a
+            If standard U.S. domestic mail works for your document, MailaPDF lets you upload your PDF and send it as a
             physical letter without a printer, envelope, stamp, or post office trip.
           </p>
           <div className="mt-8 flex justify-center">
@@ -292,7 +292,7 @@ function CertifiedMailGuidePage() {
           <div className="rounded-md border border-rule/70 bg-paper-deep/40 p-6 text-sm text-muted-foreground">
             <div className="font-mono text-xs uppercase tracking-widest text-cobalt">Disclaimer</div>
             <p className="mt-2">
-              MailMyPDF provides document printing and mailing tools. We do not provide legal, tax, financial, or
+              MailaPDF provides document printing and mailing tools. We do not provide legal, tax, financial, or
               professional advice. Users are responsible for confirming whether standard mail, certified mail, or
               another delivery method is required for their situation.
             </p>

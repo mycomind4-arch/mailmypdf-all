@@ -10,7 +10,7 @@ import {
 export const Route = createFileRoute("/records/idaho-birth-certificate")({
   head: () => ({
     meta: [
-      { title: "Request an Idaho Birth Certificate by Mail | MailMyPDF" },
+      { title: "Request an Idaho Birth Certificate by Mail | MailaPDF" },
       {
         name: "description",
         content:
@@ -202,7 +202,7 @@ function IdahoBirthCertificateWorkflow() {
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
               <p className="text-xs font-semibold uppercase tracking-[.16em] text-amber-800">Physical payment required</p>
               <p className="mt-2 text-sm leading-6 text-amber-900/80">
-                Idaho currently requires a signed check or money order with a mailed request. MailMyPDF can prepare this packet, but end-to-end platform mailing stays disabled until a compliant physical-payment enclosure is supported.
+                Idaho currently requires a signed check or money order with a mailed request. MailaPDF can prepare this packet, but end-to-end platform mailing stays disabled until a compliant physical-payment enclosure is supported.
               </p>
             </div>
 
@@ -298,7 +298,7 @@ function IdahoBirthCertificateWorkflow() {
                   </div>
                   <pre className="max-h-[640px] overflow-auto whitespace-pre-wrap rounded-2xl border border-black/10 bg-[#fbfaf7] p-5 font-mono text-xs leading-6">{letter}</pre>
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950/80">
-                    <strong>Do not mail this request by itself.</strong> Print and sign the request, include the required ID copy, and include a signed check or money order for {money(fee)} payable to Idaho Vital Records. MailMyPDF's automated mailing action is disabled for this workflow until the physical payment enclosure can be handled correctly.
+                    <strong>Do not mail this request by itself.</strong> Print and sign the request, include the required ID copy, and include a signed check or money order for {money(fee)} payable to Idaho Vital Records. MailaPDF's automated mailing action is disabled for this workflow until the physical payment enclosure can be handled correctly.
                   </div>
                   <div className="grid gap-3 sm:grid-cols-3">
                     <button onClick={() => setStep(0)} className="rounded-full border border-black/15 px-5 py-3 text-sm font-semibold">← Edit</button>

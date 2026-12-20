@@ -11,7 +11,7 @@ import { calculateTotalPrice, MAIL_CLASS_LABELS, mailClassSurchargeLabel, type M
 export const Route = createFileRoute("/future-self")({
   head: () => ({
     meta: [
-      { title: "Write a letter to your future self — MailMyPDF" },
+      { title: "Write a letter to your future self — MailaPDF" },
       { name: "description", content: "Write a letter today and have it delivered to yourself up to 5 years from now. Color printing and certified mail available." },
     ],
   }),

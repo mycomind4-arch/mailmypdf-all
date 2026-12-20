@@ -16,7 +16,7 @@ import { calculateTotalPrice, MAIL_CLASS_LABELS, type MailClass } from "@/lib/pr
 export const Route = createFileRoute("/send")({
   head: () => ({
     meta: [
-      { title: "Send a letter — MailMyPDF" },
+      { title: "Send a letter — MailaPDF" },
       {
         name: "description",
         content: "Upload a PDF, enter the addresses, and pay to have your letter mailed.",
@@ -741,7 +741,7 @@ function ReviewStep({
           className="mt-0.5 h-4 w-4 accent-cobalt"
         />
         <span className="text-muted-foreground">
-          I reviewed my document and both addresses. I understand MailMyPDF will print and mail this
+          I reviewed my document and both addresses. I understand MailaPDF will print and mail this
           document exactly as submitted, with no edits or refunds after payment.
         </span>
       </label>
@@ -754,7 +754,7 @@ function ReviewStep({
           className="mt-0.5 h-4 w-4 accent-cobalt"
         />
         <span className="text-muted-foreground">
-          I agree not to use MailMyPDF to send unlawful, threatening, fraudulent, abusive, or spam
+          I agree not to use MailaPDF to send unlawful, threatening, fraudulent, abusive, or spam
           content, and I'm authorized to send this document.
         </span>
       </label>
@@ -823,7 +823,7 @@ function PayStep({
       <div className="postmark mx-auto w-fit">Secure payment</div>
       <h1 className="mt-4 text-center font-serif text-4xl">Pay {formatUSD(priceCents)}</h1>
       <p className="mx-auto mt-2 max-w-md text-center text-muted-foreground">
-        Card details are collected and processed by our payment provider — MailMyPDF never sees
+        Card details are collected and processed by our payment provider — MailaPDF never sees
         them.
       </p>
 

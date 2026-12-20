@@ -2,10 +2,10 @@
  * AppealReply Mail Appeal — Phase D integration
  *
  * Takes the finalized appeal letter + sender/recipient addresses + email
- * and creates a MailMyPDF order via the existing MailService.
+ * and creates a MailaPDF order via the existing MailService.
  *
  * This is the bridge between AppealReply (intelligence + drafting) and
- * MailMyPDF (physical mailing + proof of delivery). It does NOT duplicate
+ * MailaPDF (physical mailing + proof of delivery). It does NOT duplicate
  * any mailing logic — it reuses MailService.createOrderFromLetter().
  *
  * After the order is created, the user proceeds to Stripe checkout via

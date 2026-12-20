@@ -1,4 +1,4 @@
-// Subscription logic for MailMyPDF Pro.
+// Subscription logic for MailaPDF Pro.
 // Pro members get 5 free standard letters/month, then $3.99/letter.
 // Add-ons (color, certified, registered) are always charged at normal rates.
 
@@ -8,7 +8,7 @@ import { logger } from "@/lib/logger";
 
 // ── Plan constants ────────────────────────────────────────────────────────────
 
-export const PRO_PLAN_NAME = "MailMyPDF Pro";
+export const PRO_PLAN_NAME = "MailaPDF Pro";
 export const PRO_FREE_LETTERS_PER_MONTH = 5;
 export const PRO_MEMBER_RATE_CENTS = 399; // $3.99 per letter after free tier
 export const PRO_MONTHLY_PRICE_CENTS = 999; // $9.99/month

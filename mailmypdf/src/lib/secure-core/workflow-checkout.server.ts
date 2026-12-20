@@ -252,7 +252,7 @@ export async function ensureCheckoutSession(input: {
       price_data: {
         currency: "usd",
         product_data: {
-          name: "MailMyPDF approved response packet",
+          name: "MailaPDF approved response packet",
           description: `${input.workflowId} · approved packet`,
         },
         unit_amount: input.order.price_cents,

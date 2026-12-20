@@ -82,7 +82,7 @@ export async function publishPersistentFactoryProposal(input: {
   assertPublishable(current);
 
   const project = findStudioProject("mailmypdf");
-  if (!project) throw new Error("MailMyPDF Studio project is not configured.");
+  if (!project) throw new Error("MailaPDF Studio project is not configured.");
 
   const rootDir = await resolveProjectRoot(project);
   const repository = repositoryFromUrl(project.repoUrl);

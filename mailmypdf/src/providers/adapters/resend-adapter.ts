@@ -15,7 +15,7 @@ import {
 } from "@/providers/interfaces";
 
 const RESEND_API_BASE = "https://api.resend.com/emails";
-const DEFAULT_FROM = "MailMyPDF <onboarding@resend.dev>";
+const DEFAULT_FROM = "MailaPDF <onboarding@resend.dev>";
 
 export class ResendAdapter implements NotificationProvider {
   readonly name = "resend";

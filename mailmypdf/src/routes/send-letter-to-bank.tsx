@@ -4,7 +4,7 @@ import { relatedFor } from "@/lib/seo-pages";
 
 const PATH = "/send-letter-to-bank";
 const TITLE = "Send a Letter to Your Bank Online | Print and Mail a PDF";
-const DESC = "Mail signed forms and letters to your bank without a printer. Upload your PDF and MailMyPDF will print and mail it.";
+const DESC = "Mail signed forms and letters to your bank without a printer. Upload your PDF and MailaPDF will print and mail it.";
 
 export const Route = createFileRoute("/send-letter-to-bank")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/send-letter-to-bank")({
     <SeoLandingPage
       eyebrow="Mail to a bank"
       h1="Send a letter to your bank online"
-      intro="Banks and credit unions often require a signed letter by mail. MailMyPDF prints and mails your PDF so you don't need a printer or a trip to the branch."
+      intro="Banks and credit unions often require a signed letter by mail. MailaPDF prints and mails your PDF so you don't need a printer or a trip to the branch."
       whatYouCanSend={{
         heading: "Common bank letters",
         items: [
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/send-letter-to-bank")({
           "Responses to bank notices",
         ],
       }}
-      disclaimer="MailMyPDF is not a bank and does not provide financial or legal advice. You are responsible for confirming the correct mailing address and any requirements your bank has for signed correspondence."
+      disclaimer="MailaPDF is not a bank and does not provide financial or legal advice. You are responsible for confirming the correct mailing address and any requirements your bank has for signed correspondence."
       relatedLinks={relatedFor(PATH)}
     />
   ),
